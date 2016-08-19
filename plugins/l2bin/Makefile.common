@@ -1,0 +1,19 @@
+
+
+# the name of the plugin
+PLUGIN_NAME = l2bin
+
+WORKSPACE_PATH=C:\devt\wireshark-1.8.6
+
+
+# the dissector sources (without any helpers)
+DISSECTOR_SRC = \
+        l2_bin_dissector.c
+DISSECTOR_SRC_CPP = \
+        binarylogXmlReader.cpp
+
+# corresponding headers
+DISSECTOR_INCLUDES =  \
+    /I$(WORKSPACE_PATH)\plugins\l2bin\binarylogXmlReader.hpp \
+    /I$(WORKSPACE_PATH)\plugins\l2bin\include \
+    /I$(WORKSPACE_PATH)\plugins\l2bin\
