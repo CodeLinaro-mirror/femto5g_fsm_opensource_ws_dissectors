@@ -1,0 +1,22 @@
+
+
+# the name of the plugin
+PLUGIN_NAME = binlog
+
+WORKSPACE_PATH=C:\dissector\wireshark-1.8.6\
+
+
+
+# the dissector sources (without any helpers)
+DISSECTOR_SRC = \
+        bindissect.c
+
+DISSECTOR_SRC_CPP = \
+		binarylogWindowsHelper.cpp \
+        binarylogXmlReader.cpp
+
+# corresponding headers
+DISSECTOR_INCLUDES =  \
+    /I$(WORKSPACE_PATH)\plugins\binlog\binarylogXmlReader.hpp \
+    /I$(WORKSPACE_PATH)\plugins\binlog\include \
+    /I$(WORKSPACE_PATH)\plugins\binlog\
