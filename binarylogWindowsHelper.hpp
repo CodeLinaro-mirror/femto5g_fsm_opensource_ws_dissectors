@@ -257,6 +257,7 @@ namespace Qct
             DissectorLogModData dLogModData;
             std::map<QctUint16_t,std::string> logLevelStrValues_;
             std::map<int,DisplayFormat> dFormat;
+            dissector_handle_t  sctpHandle;
     };
 }
 #endif

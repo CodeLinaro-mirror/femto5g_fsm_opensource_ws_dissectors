@@ -257,6 +257,8 @@ extern "C" hf_register_info hf[MAX_HF_NUM]=
 extern "C" int numhf = 18;
 extern "C" int idx = numhf;
 
+#define ETH_AND_IP_OFFSET 34
+
 extern "C"
 bool WsToXmlReader(void)
 {
@@ -374,7 +376,7 @@ namespace Qct
         logLevelStrValues_[6]="DEBUG";
         logLevelStrValues_[7]="DEVEL";
         logLevelStrValues_[8]="ALWAYS";
-
+        sctpHandle = find_dissector("sctp");
     }
     QctInt32_t
     BinaryLogWindowsHelper::processWsPacket(tvbuff_t *tvb,
@@ -445,6 +447,18 @@ namespace Qct
                     offset,
                     recordSubtree);
             break;
+            case WIRESHARK_ETH_PACKET_TYPE:
+            {
+                if (sctpHandle != 0)
+                {
+                    tvbuff_t *sctpTvb = tvb_new_subset_remaining(tvb, offset+ETH_AND_IP_OFFSET);
+                    if(sctpTvb != 0)
+                    {
+                        call_dissector_only(sctpHandle, sctpTvb, pinfo, tree);
+                        return 0;
+                    }
+                }
+            }
             default:
             break;
         }
