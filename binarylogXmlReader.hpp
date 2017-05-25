@@ -1,6 +1,6 @@
 /*
 binarylogXmlReader.hpp
-Copyright (c) 2016, The Linux Foundation. All rights reserved.
+Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -38,15 +38,14 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <libxml/tree.h>
 #include <libxml/xmlmemory.h>
 #include "logOsal.h"
+#include "binarylogDisplay.hpp"
 
 namespace Qct
 {
-    enum DisplayFormat
-    {
-        DISPLAY_HEX,
-        DISPLAY_INT,
-        DISPLAY_SFN
-    };
+    const std::string DISPLAY_HEX = "hex";
+    const std::string DISPLAY_INT = "int";
+    const std::string DISPLAY_SFN = "SF-SFN";
+    const std::string DISPLAY_DEFAULT = "DefaultDisplay";
 
     template < typename TYPE>
     struct QctLogParam
@@ -54,7 +53,7 @@ namespace Qct
         std::string tag;
         TYPE value;
         QctUint32_t length;
-        DisplayFormat dType;
+        std::string dType;
         std::string displayValue;
     };
 
@@ -162,6 +161,12 @@ namespace Qct
             void
             getParsedData(LogAllData &logallData,
                           ModAllData& modAllData);
+            int
+            getDisplay(
+                        const std::string& dFormat,
+                        const std::string& currValue,
+                        std::string& displayValue) const;
+
         private:
             bool isGood_;
             std::string xmlPath_;
@@ -239,6 +244,8 @@ namespace Qct
             /// for incrementing as and when LogId tag is obtained
             QctUint16_t currLogId_;
             std::vector<std::string> binLogFileList_;
+            std::vector<std::string> binDisplayFileList_;
+            BinaryLogDisplayFormatter binLogDisplay_;
     };
 }
 #endif

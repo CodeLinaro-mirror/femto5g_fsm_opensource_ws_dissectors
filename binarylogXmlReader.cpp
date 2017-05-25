@@ -1,6 +1,6 @@
 /*
 binarylogXmlReader.cpp
-Copyright (c) 2016, The Linux Foundation. All rights reserved.
+Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -96,7 +96,25 @@ namespace Qct
             {
                 continue;
             }
-            binLogFileList_.push_back(xmlPath_+binXmlFilename);
+            //Format of xml files are binlog or bindisplay and find a substring
+            //in filename to push it to appropriate list.
+            std::string tmpFile=binXmlFilename;
+            std::string searchParam="binlog";
+            transform( tmpFile.begin(), tmpFile.end(), tmpFile.begin(), ::tolower );
+            std::size_t binlogpos = tmpFile.find(searchParam);
+            if(binlogpos != std::string::npos)
+            {
+                binLogFileList_.push_back(xmlPath_+binXmlFilename);
+            }
+            else
+            {
+                searchParam="bindisplay";
+                std::size_t binDisplay = tmpFile.find(searchParam);
+                if(binDisplay != std::string::npos)
+                {
+                    binDisplayFileList_.push_back(xmlPath_+binXmlFilename);
+                }
+            }
         }
         closedir (binXmlFileDir);
         if(binLogFileList_.empty())
@@ -140,6 +158,7 @@ namespace Qct
             xmlFreeDoc(binDoc);
             xmlCleanupParser();
         }
+        binLogDisplay_.readDisplayXml(binDisplayFileList_);
         return 0;
     }
 
@@ -401,7 +420,6 @@ namespace Qct
         }
         return 0;
     }
-
     int
     BinaryLogXmlReader::tokenizeAndPushToList(
                     const std::string& nameList,
@@ -412,14 +430,15 @@ namespace Qct
                     std::vector<std::string>& pList)
     {
 
-        DisplayFormat dType = DISPLAY_INT;
+        std::string dType = DISPLAY_DEFAULT;
+
         if(!displayFormat.empty())
         {
             if( (displayFormat == "hex") &&
-                (typeTag == QctUint8_tag ||
-                 typeTag == QctUint16_tag ||
-                 typeTag == QctUint32_tag ||
-                 typeTag == QctUint64_tag))
+                    (typeTag == QctUint8_tag ||
+                     typeTag == QctUint16_tag ||
+                     typeTag == QctUint32_tag ||
+                     typeTag == QctUint64_tag))
             {
                 dType = DISPLAY_HEX;
             }
@@ -427,6 +446,14 @@ namespace Qct
             {
                 dType = DISPLAY_SFN;
             }
+            else
+            {
+                dType = displayFormat;
+            }
+        }
+        else
+        {
+            dType = DISPLAY_DEFAULT;
         }
         char *splitStr;
         char *savePtr;
@@ -501,12 +528,14 @@ namespace Qct
                 {
                     strParam.length = BINLOG_MAX_LOG_STR_LEN;
                 }
+                strParam.dType = dType;
                 fParams.strParams.push_back(strParam);
             }
             else if(typeTag == binarystring_tag)
             {
                 BinaryStringParam bstrParam;
                 bstrParam.tag = splitStr;
+                bstrParam.dType = dType;
                 if(!sSize.empty())
                 {
                     bstrParam.length = atoi(sSize.c_str());
@@ -514,9 +543,9 @@ namespace Qct
                 }
                 else
                 {
-                     fprintf(stderr,
-                             "Size cannot be empty for binary string\n");
-                     return -1;
+                    fprintf(stderr,
+                            "Size cannot be empty for binary string\n");
+                    return -1;
                 }
             }
             pList.push_back(splitStr);
@@ -652,5 +681,14 @@ namespace Qct
     {
         logallData = logDetails_;
         modAllData = moduleDetails_;
+    }
+
+    int
+    BinaryLogXmlReader::getDisplay(
+        const std::string& dFormat,
+        const std::string& currValue,
+        std::string& displayValue) const
+    {
+        return binLogDisplay_.getDisplay(dFormat,currValue,displayValue);
     }
 }

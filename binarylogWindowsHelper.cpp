@@ -1,6 +1,6 @@
 /*
 binarylogWindowsHelper.cpp
-Copyright (c) 2016, The Linux Foundation. All rights reserved.
+Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14,6 +14,7 @@ met:
     * Neither the name of The Linux Foundation nor the names of its
       contributors may be used to endorse or promote products derived
       from this software without specific prior written permission.
+
 
 THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
 WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
@@ -34,6 +35,9 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Qct::BinaryLogXmlReader *xmlReaderPtr_ = NULL;
 Qct::BinaryLogWindowsHelper *xmlBinLogWinHelperPtr_ = NULL;
+
+#define IPPROTO_UDP 17
+#define IPPROTO_SCTP 132
 
 //Entry point points for WS dissector
 extern "C" bool WsToXmlReader(void);
@@ -258,6 +262,8 @@ extern "C" int numhf = 18;
 extern "C" int idx = numhf;
 
 #define ETH_AND_IP_OFFSET 34
+#define PROTOCOL_OFFSET 23
+#define UDP_OFFSET 8
 
 extern "C"
 bool WsToXmlReader(void)
@@ -388,7 +394,8 @@ namespace Qct
         QctUint32_t binLogHdrPacketType = 0;
         QctUint32_t binLogHdrBinLogId =0;
         QctUint16_t binLogHdrVersion = 0;
-
+        proto_tree *recordItem = NULL;
+        proto_tree *recordSubtree = NULL;
         if (pinfo->destport == binlogUdpPort)
         {
             offset+=  16 ;
@@ -405,20 +412,23 @@ namespace Qct
             return -1;
         }
 
-        proto_tree *recordItem = proto_tree_add_item(tree,
-                                    hf_enb_recordContents,
-                                    tvb,
-                                    offset,
-                                    -1,
-                                    ENC_NA);
-        if(recordItem == NULL)
+        if(binLogHdrPacketType != WIRESHARK_ETH_PACKET_TYPE)
         {
-            return -1;
-        }
-        proto_tree *recordSubtree = proto_item_add_subtree(recordItem, ett_enb);
-        if(recordSubtree == NULL)
-        {
-            return -1;
+            recordItem = proto_tree_add_item(tree,
+                    hf_enb_recordContents,
+                    tvb,
+                    offset,
+                    -1,
+                    ENC_NA);
+            if(recordItem == NULL)
+            {
+                return -1;
+            }
+            recordSubtree = proto_item_add_subtree(recordItem, ett_enb);
+            if(recordSubtree == NULL)
+            {
+                return -1;
+            }
         }
         switch(binLogHdrPacketType)
         {
@@ -449,13 +459,17 @@ namespace Qct
             break;
             case WIRESHARK_ETH_PACKET_TYPE:
             {
-                if (sctpHandle != 0)
+                guint8 protocol = tvb_get_guint8(tvb, offset+PROTOCOL_OFFSET);
+                if (protocol == IPPROTO_SCTP)
                 {
-                    tvbuff_t *sctpTvb = tvb_new_subset_remaining(tvb, offset+ETH_AND_IP_OFFSET);
-                    if(sctpTvb != 0)
+                    if (sctpHandle != 0)
                     {
-                        call_dissector_only(sctpHandle, sctpTvb, pinfo, tree);
-                        return 0;
+                        tvbuff_t *sctpTvb = tvb_new_subset_remaining(tvb, offset+ETH_AND_IP_OFFSET);
+                        if(sctpTvb != 0)
+                        {
+                            call_dissector_only(sctpHandle, sctpTvb, pinfo, tree);
+                            return 0;
+                        }
                     }
                 }
             }
@@ -637,11 +651,11 @@ namespace Qct
                         //present in certain module header,
                         //pick from the displayFormat maps based on the hfIdx as
                         //the hf table cannot provide this information.
-                        DisplayFormat dispFormat = DISPLAY_INT;
-                        std::map<int,DisplayFormat>::iterator dItr = dFormat.find(hfIdx);
+                        std::string dispFormat = DISPLAY_INT;
+                        std::map<int,OrigTypeFormat>::iterator dItr = dFormat.find(hfIdx);
                         if(dItr != dFormat.end())
                         {
-                            dispFormat = dItr->second;
+                            dispFormat = dItr->second.second;
                         }
                         if(dispFormat == DISPLAY_SFN)
                         {
@@ -666,11 +680,12 @@ namespace Qct
                         }
                         else
                         {
-                            getTvbValueToString(&hf[hfIdx],
-                                tvb,
-                                offset,
-                                size,
-                                moduleHdrvalueStr);
+                            getTvbValueToString(hf[hfIdx].hfinfo.type,
+                                    hf[hfIdx].hfinfo.display,
+                                    tvb,
+                                    offset,
+                                    size,
+                                    moduleHdrvalueStr);
                             moduleHeaderParamsString = moduleHeaderParamsString +
                                 hf[hfIdx].hfinfo.name +
                                 "=" +
@@ -684,15 +699,49 @@ namespace Qct
                     else if(1 == modHeaderDetails.moduleHeaderDispSeq[cnt].isStr
                         && 0 != hfIdx)
                     {
-                        proto_tree_add_item(subtree_moduleHeaderIE,
-                        *(hf[hfIdx].p_id), tvb, offset, size, ENC_ASCII);
+                        //Fields that have displayFormats are set as strings and
+                        //here the values from the fields are converted to display
+                        //values
+                        std::map<int,OrigTypeFormat>::iterator dItr = dFormat.find(hfIdx);
+                        if(dItr != dFormat.end() &&
+                                dItr->second.second != DISPLAY_HEX &&
+                                dItr->second.second != DISPLAY_DEFAULT)
+                        {
+                            std::string displayValue;
+                            std::string dispFormat = dItr->second.second;
+                            ftenum fType=dItr->second.first;
 
-                        getTvbValueToString(&hf[hfIdx],
-                            tvb,
-                            offset,
-                            size,
-                            moduleHdrvalueStr);
+                            getTvbValueToString(fType,
+                                    BASE_DEC,
+                                    tvb,
+                                    offset,
+                                    size,
+                                    moduleHdrvalueStr);
 
+                            xmlReaderPtr_->getDisplay(dispFormat,moduleHdrvalueStr,displayValue);
+
+                            moduleHdrvalueStr=displayValue;
+
+                            proto_tree_add_string(subtree_moduleHeaderIE,
+                                    *(hf[hfIdx].p_id),
+                                    tvb,
+                                    offset,
+                                    size,
+                                    moduleHdrvalueStr.c_str());
+
+                        }
+                        else
+                        {
+                            proto_tree_add_item(subtree_moduleHeaderIE,
+                                    *(hf[hfIdx].p_id), tvb, offset, size, ENC_ASCII);
+
+                            getTvbValueToString(hf[hfIdx].hfinfo.type,
+                                    hf[hfIdx].hfinfo.display,
+                                    tvb,
+                                    offset,
+                                    size,
+                                    moduleHdrvalueStr);
+                        }
                         moduleHeaderParamsString =
                             moduleHeaderParamsString +
                             hf[hfIdx].hfinfo.name +
@@ -744,29 +793,67 @@ namespace Qct
             std::vector<TagValue> paramData;
             for(cnt = 0; cnt < LogIdDetails.numBinLogEntries; cnt++)
             {
-                std::string logValueStr;
                 hfIdx = LogIdDetails.binLogPackDispSeq[cnt].hfIdx;
                 size = LogIdDetails.binLogPackDispSeq[cnt].size;
+                ftenum fType=hf[hfIdx].hfinfo.type;
+                int display = hf[hfIdx].hfinfo.display;
+                std::string logValueStr;
+                std::string dispFormat = DISPLAY_DEFAULT;
                 if(0 == LogIdDetails.binLogPackDispSeq[cnt].isStr && 0 != hfIdx)
                 {
                     proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
-                    tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
-                    size, ENC_LITTLE_ENDIAN);
+                            tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                            size, ENC_LITTLE_ENDIAN);
 
                 }
                 else if(1 == LogIdDetails.binLogPackDispSeq[cnt].isStr && 0 != hfIdx)
                 {
-                    proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
-                    tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
-                    size, ENC_ASCII);
+                    //Fields that have displayFormats are set as strings and
+                    //here the values from the fields are converted to display
+                    //values
+                    std::map<int,OrigTypeFormat>::iterator dItr = dFormat.find(hfIdx);
+                    if(dItr != dFormat.end() &&
+                            dItr->second.second != DISPLAY_HEX &&
+                            dItr->second.second != DISPLAY_DEFAULT)
+                    {
+                        std::string displayValue;
+                        dispFormat = dItr->second.second;
+                        fType=dItr->second.first;
+                        getTvbValueToString(fType,
+                                BASE_DEC,
+                                tvb,
+                                modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                size,
+                                logValueStr);
+
+                        xmlReaderPtr_->getDisplay(dispFormat,logValueStr,displayValue);
+
+                        logValueStr=displayValue;
+
+                        proto_tree_add_string(logSubTree,
+                                *(hf[hfIdx].p_id),
+                                tvb,
+                                modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                size,
+                                logValueStr.c_str());
+
+                    }
+                    else
+                    {
+                        proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
+                                tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                size, ENC_ASCII);
+                    }
                 }
-
-                getTvbValueToString(&hf[hfIdx],
-                    tvb,
-                    modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
-                    size,
-                    logValueStr);
-
+                if(dispFormat == DISPLAY_DEFAULT)
+                {
+                    getTvbValueToString(fType,
+                            display,
+                            tvb,
+                            modHdrOffset+LogIdDetails.binLogPackDispSeq[cnt].offset,
+                            size,
+                            logValueStr);
+                }
                 TagValue tmp;
                 tmp.tag = hf[hfIdx].hfinfo.name;
                 tmp.value = logValueStr;
@@ -1243,48 +1330,61 @@ namespace Qct
     }
     void BinaryLogWindowsHelper::populateParam(enum ftenum ftType,
         QctUint32_t paramSize,
-        std::string paramStr,
+        const std::string& paramStr,
         QctUint32_t strSize,
-        DisplayFormat displayFormat,
+        const std::string& displayFormat,
         QctUint32_t& numEntries,
         QctUint32_t& offset,
         tagVsDetails& tagDetailMap,
         IfLogHfDataOffDetails* dispSeq)
     {
+        int isStr=0;
+        ftenum origType = ftType;
+        IfLogParamDetails param;
+        param.hfIdx   = numhf;
+        param.name    = (char*) paramStr.c_str();
 
-            IfLogParamDetails param;
-            param.hfIdx   = numhf;
-            param.name    = (char*) paramStr.c_str();
+        if(displayFormat == DISPLAY_HEX)
+        {
+            param.display = basehexdec;
+        }
+        else  if(displayFormat != DISPLAY_DEFAULT && displayFormat != DISPLAY_SFN)
+        {
+            //When displayFormats are specified they become strings except
+            //internally computed formats
+            isStr=1;
+            ftType = ftstr;
+        }
+        else
+        {
+            param.display = basedec;
+        }
 
-            if(displayFormat == DISPLAY_HEX)
-            {
-                param.display = basehexdec;
-            }
-            else
-            {
-                param.display = basedec;
-            }
-            dFormat[param.hfIdx] = displayFormat;
-            dispSeq[numEntries].hfIdx  = numhf;
-            dispSeq[numEntries].offset = offset;
-            dispSeq[numEntries].isStr  = 0;
+        OrigTypeFormat tmpTypeFormat = std::make_pair(origType,displayFormat);
+        dFormat[param.hfIdx] = tmpTypeFormat;
+        dispSeq[numEntries].hfIdx  = numhf;
+        dispSeq[numEntries].offset = offset;
+        dispSeq[numEntries].isStr  = isStr;
 
-            IfLogHfDataOffDetails ws;
-            ws.hfIdx      = numhf;
-            ws.offset     = offset;
-            ws.isStr      = 0;
+        IfLogHfDataOffDetails ws;
+        ws.hfIdx      = numhf;
+        ws.offset     = offset;
+        ws.isStr      = 0;
 
+        param.fType   = ftType;
+        populateHfParams(param);
+        dispSeq[numEntries].size   = paramSize;
+        ws.size                    = paramSize;
+        if(ftType == ftstr || ftType == ftbinstr)
+        {
+            dispSeq[numEntries].isStr = 1;
+            ws.isStr      = 1;
             param.fType   = ftType;
+            param.display = basenone;
             populateHfParams(param);
-            dispSeq[numEntries].size   = paramSize;
-            ws.size                    = paramSize;
-            if(ftType == ftstr || ftType == ftbinstr)
+            //Use the size only when the display is default
+            if(displayFormat == DISPLAY_DEFAULT)
             {
-                dispSeq[numEntries].isStr = 1;
-                ws.isStr      = 1;
-                param.fType   = ftType;
-                param.display = basenone;
-                populateHfParams(param);
                 if(strSize != 0)
                 {
                     dispSeq[numEntries].size = strSize * sizeof(uint8_t);
@@ -1295,10 +1395,11 @@ namespace Qct
                 }
                 ws.size   = dispSeq[numEntries].size;
             }
-            tagDetailMap[param.name] = ws;
-            offset += dispSeq[numEntries].size;
-            numhf+=1;
-            numEntries += 1;
+        }
+        tagDetailMap[param.name] = ws;
+        offset += dispSeq[numEntries].size;
+        numhf+=1;
+        numEntries += 1;
     }
     int
     BinaryLogWindowsHelper::fillDissectorModData(
@@ -1526,6 +1627,12 @@ namespace Qct
             {
                 *modHeaderDetails = mDetails.IfDetails;
             }
+            else
+            {
+                *modHeaderDetails = mDetails.IfDetails;
+                modHeaderDetails->moduleHeaderLen = 0;
+            }
+
         }
 
         if(lModIdMapItr != dLogModData.end())
@@ -1615,6 +1722,7 @@ namespace Qct
                 std::string searchParam =
                     logDataDisplayStr.substr(startParam+1,endParam-startParam-1);
                 std::vector<TagValue>::const_iterator lItr = paramData.begin();
+                bool pFound=false;
                 for(;lItr!=paramData.end();lItr++)
                 {
                     const TagValue& tVal = *lItr;
@@ -1624,14 +1732,21 @@ namespace Qct
                         logDataDisplayStr.replace(startParam,
                                 endParam-startParam+1,
                                 displayValue);
+                        pFound = true;
                         break;
                     }
+                }
+                if(pFound == false)
+                {
+                    logDataDisplayStr.replace(startParam,
+                            endParam-startParam+1,
+                            "<Parameter:" +searchParam + " not found>");
                 }
                 startParam = logDataDisplayStr.find("{");
                 endParam   = logDataDisplayStr.find("}");
                 if(startParam == std::string::npos || endParam == std::string::npos)
                 {
-                        break;
+                    break;
                 }
             }while(1);
         }
@@ -1664,112 +1779,132 @@ namespace Qct
 
     void
     BinaryLogWindowsHelper::getTvbValueToString(
-    hf_register_info *hfRegInfo,
+    enum ftenum fType,
+    int display,
     tvbuff_t *tvb,
     QctUint32_t offset,
     QctUint32_t size,
     std::string& value)
     {
-        guint64 dataVal;
-        char tmpStr[500]={0};
-        char *strBuff;
-        switch (hfRegInfo->hfinfo.type)
-        {
-            case FT_UINT8:
-                dataVal = tvb_get_guint8(tvb,offset);
-                if(BASE_HEX_DEC == hfRegInfo->hfinfo.display)
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%x", dataVal);
-                }
-                else
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%u", dataVal);
-                }
-                break;
-            case FT_UINT16:
-                dataVal = tvb_get_ntohs(tvb,offset);
-                if(BASE_HEX_DEC == hfRegInfo->hfinfo.display)
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%x", dataVal);
-                }
-                else
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%u", dataVal);
-                }
-                break;
-            case FT_UINT32:
-                dataVal = tvb_get_ntohl(tvb,offset);
-                if(BASE_HEX_DEC == hfRegInfo->hfinfo.display)
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lx", dataVal);
-                }
-                else
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lu", dataVal);
-                }
-
-            break;
-            case FT_UINT64:
-                dataVal = tvb_get_ntoh64(tvb,offset);
-                if(BASE_HEX_DEC == hfRegInfo->hfinfo.display)
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%llx", dataVal);
-                }
-                else
-                {
-                    _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%llu", dataVal);
-                }
-            break;
-            case FT_INT8:
-                dataVal = tvb_get_guint8(tvb,offset);
-                _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%d", dataVal);
-                break;
-            case FT_INT16:
-                dataVal = tvb_get_ntohs(tvb,offset);
-                _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%d", dataVal);
-                break;
-            case FT_INT32:
-                dataVal = tvb_get_ntohl(tvb,offset);
-                _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%ld", dataVal);
-                break;
-            case FT_INT64:
-                dataVal = tvb_get_ntoh64(tvb,offset);
-                _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lld", dataVal);
-                break;
-            case FT_STRING:
-                strBuff = (char*) tvb_get_string(tvb,offset,size);
-                _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%s",strBuff);
-                if(strBuff)
-                {
-                    g_free(strBuff);
-                }
-                break;
-            case FT_BYTES:
-                strBuff = (char*) tvb_get_string(tvb,offset,size);
-                char buf[5];
-                std::string displayValue;
-                for (size_t i=0; i < size; ++i)
-                {
-                    _snprintf_s(buf,sizeof(buf),sizeof(buf),"%02x", strBuff[i]);
-                    displayValue += buf;
-                    if (i < (size - 1))
+            guint64 dataVal;
+            char tmpStr[500]={0};
+            char *strBuff;
+            switch (fType)
+            {
+                case FT_UINT8:
                     {
-                       displayValue  += ":";
+                        dataVal = tvb_get_guint8(tvb,offset);
+                        if(BASE_HEX_DEC == display)
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%x", dataVal);
+                        }
+                        else
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%u", dataVal);
+                        }
                     }
-                }
-                _snprintf_s(tmpStr,
-                    sizeof(tmpStr),
-                    sizeof(tmpStr),
-                    "%s",
-                    displayValue.c_str());
-                if(strBuff)
-                {
-                    g_free(strBuff);
-                }
-                break;
+                    break;
+                case FT_UINT16:
+                    {
+                        dataVal = tvb_get_ntohs(tvb,offset);
+                        if(BASE_HEX_DEC == display)
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%x", dataVal);
+                        }
+                        else
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%u", dataVal);
+                        }
+                    }
+                    break;
+                case FT_UINT32:
+                    {
+                        dataVal = tvb_get_ntohl(tvb,offset);
+                        if(BASE_HEX_DEC == display)
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lx", dataVal);
+                        }
+                        else
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lu", dataVal);
+                        }
+                    }
+                    break;
+                case FT_UINT64:
+                    {
+                        dataVal = tvb_get_ntoh64(tvb,offset);
+                        if(BASE_HEX_DEC == display)
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%llx", dataVal);
+                        }
+                        else
+                        {
+                            _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%llu", dataVal);
+                        }
+                    }
+                    break;
+                case FT_INT8:
+                    {
+                        char dataVal = tvb_get_guint8(tvb,offset);
+                        _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%d", dataVal);
+                    }
+                    break;
+                case FT_INT16:
+                    {
+                        short dataVal  = tvb_get_letohs(tvb,offset);
+                        _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%d", dataVal);
+                    }
+                    break;
+                case FT_INT32:
+                    {
+                        int dataVal = tvb_get_ntohl(tvb,offset);
+                        _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%ld", dataVal);
+                    }
+                    break;
+                case FT_INT64:
+                    {
+                        int64_t dataVal = tvb_get_ntoh64(tvb,offset);
+                        _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%lld", dataVal);
+                    }
+                    break;
+                case FT_STRING:
+                    {
+                        strBuff = (char*) tvb_get_string(tvb,offset,size);
+                        _snprintf_s(tmpStr,sizeof(tmpStr),sizeof(tmpStr), "%s",strBuff);
+                        if(strBuff)
+                        {
+                            g_free(strBuff);
+                        }
+                    }
+                    break;
+                case FT_BYTES:
+                    {
+                        strBuff = (char*) tvb_get_string(tvb,offset,size);
+                        char buf[5];
+                        std::string displayValue;
+                        for (size_t i=0; i < size; ++i)
+                        {
+                            _snprintf_s(buf,sizeof(buf),sizeof(buf),"%02x", strBuff[i]);
+                            displayValue += buf;
+                            if (i < (size - 1))
+                            {
+                                displayValue  += ":";
+                            }
+                        }
+                        _snprintf_s(tmpStr,
+                                sizeof(tmpStr),
+                                sizeof(tmpStr),
+                                "%s",
+                                displayValue.c_str());
+                        if(strBuff)
+                        {
+                            g_free(strBuff);
+                        }
+                        break;
+                    }
             }
             value = tmpStr;
-    }
+        }
 
     void
     BinaryLogWindowsHelper::createLegacyLogDisplayString(std::string& colStr,

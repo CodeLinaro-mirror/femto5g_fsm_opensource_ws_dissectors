@@ -1,6 +1,6 @@
 /*
 binarylogWindowsHelper.hpp
-Copyright (c) 2016, The Linux Foundation. All rights reserved.
+Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -130,6 +130,7 @@ namespace Qct
     typedef std::map<QctUint16_t,DissectorLogDetails> DissectorLogData;
     typedef std::map<QctUint16_t,DissectorLogData> DissectorLogModData;
     typedef std::map<QctUint16_t,DissectorModuleDetails> DissectorModData;
+    typedef std::pair<ftenum,std::string> OrigTypeFormat;
 
     class BinaryLogWindowsHelper
     {
@@ -196,7 +197,8 @@ namespace Qct
                             IfModuleHeaderDetails* modHeaderDetails);
 
             void
-            getTvbValueToString(hf_register_info *hfRegInfo,
+            getTvbValueToString(enum ftenum fType,
+                        int display,
                         tvbuff_t *tvb,
                         QctUint32_t offset,
                         QctUint32_t size,
@@ -222,9 +224,9 @@ namespace Qct
             void
             populateParam(enum ftenum ftType,
                     QctUint32_t paramSize,
-                    std::string paramStr,
+                    const std::string& paramStr,
                     QctUint32_t strSize,
-                    DisplayFormat displayFormat,
+                    const std::string& displayFormat,
                     QctUint32_t& numEntries,
                     QctUint32_t& offset,
                     tagVsDetails& tagDetailMap,
@@ -256,7 +258,8 @@ namespace Qct
             DissectorModData dModData;
             DissectorLogModData dLogModData;
             std::map<QctUint16_t,std::string> logLevelStrValues_;
-            std::map<int,DisplayFormat> dFormat;
+            std::map<int,OrigTypeFormat> dFormat;
+
             dissector_handle_t  sctpHandle;
     };
 }

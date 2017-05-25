@@ -13,10 +13,12 @@ DISSECTOR_SRC = \
 
 DISSECTOR_SRC_CPP = \
 		binarylogWindowsHelper.cpp \
+		binarylogDisplay.cpp \
         binarylogXmlReader.cpp
 
 # corresponding headers
 DISSECTOR_INCLUDES =  \
     /I$(WORKSPACE_PATH)\plugins\binlog\binarylogXmlReader.hpp \
+	/I$(WORKSPACE_PATH)\plugins\binlog\binarylogDisplay.hpp \
     /I$(WORKSPACE_PATH)\plugins\binlog\include \
     /I$(WORKSPACE_PATH)\plugins\binlog\
