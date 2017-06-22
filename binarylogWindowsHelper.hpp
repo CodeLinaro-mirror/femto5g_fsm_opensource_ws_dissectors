@@ -73,6 +73,7 @@ namespace Qct
 
     extern "C" enum ftenum ftstr;
     extern "C" enum ftenum ftbinstr;
+    extern "C" enum ftenum ftvarbinstr;
 
     extern "C" enum ftenum basenone;
     extern "C" enum ftenum basehexdec;
@@ -130,7 +131,7 @@ namespace Qct
     typedef std::map<QctUint16_t,DissectorLogDetails> DissectorLogData;
     typedef std::map<QctUint16_t,DissectorLogData> DissectorLogModData;
     typedef std::map<QctUint16_t,DissectorModuleDetails> DissectorModData;
-    typedef std::pair<ftenum,std::string> OrigTypeFormat;
+    typedef std::pair<std::string,std::string> OrigTypeFormat;
 
     class BinaryLogWindowsHelper
     {
@@ -222,15 +223,31 @@ namespace Qct
                 QctUint16_t subsystemModId);
 
             void
-            populateParam(enum ftenum ftType,
-                    QctUint32_t paramSize,
-                    const std::string& paramStr,
-                    QctUint32_t strSize,
-                    const std::string& displayFormat,
-                    QctUint32_t& numEntries,
-                    QctUint32_t& offset,
-                    tagVsDetails& tagDetailMap,
-                    IfLogHfDataOffDetails* dispSeq);
+            populateParam(
+                        const std::string& bType,
+                        enum ftenum ftType,
+                        QctUint32_t paramSize,
+                        const std::string& paramStr,
+                        QctUint32_t strSize,
+                        const std::string& displayFormat,
+                        QctUint32_t& numEntries,
+                        QctUint32_t& offset,
+                        tagVsDetails& tagDetailMap,
+                        IfLogHfDataOffDetails* dispSeq);
+
+            void
+            populateParamArray(
+                        const std::string& bType,
+                        enum ftenum ftType,
+                        QctUint32_t paramSize,
+                        const std::string& paramStr,
+                        QctUint32_t strSize,
+                        const std::string& displayFormat,
+                        QctUint32_t& numEntries,
+                        QctUint32_t& offset,
+                        tagVsDetails& tagDetailMap,
+                        IfLogHfDataOffDetails* dispSeq);
+
             int
             getLogDetailsForLogId(
                 QctUint32_t binLogId,
@@ -239,6 +256,10 @@ namespace Qct
                 IfLogIdDetails* LogIdDetails,
                 IfModuleHeaderDetails* ModHeaderDetails,
                 std::string &error);
+
+            bool
+            checkDisplayFormatAsn(std::string& displayFormat,
+                        dissector_handle_t& asnHandle);
 
         private:
             void
@@ -260,7 +281,9 @@ namespace Qct
             std::map<QctUint16_t,std::string> logLevelStrValues_;
             std::map<int,OrigTypeFormat> dFormat;
 
-            dissector_handle_t  sctpHandle;
+            dissector_handle_t ethHandle;
+            std::map<std::string, dissector_handle_t> lteRrcAsnHandlerMap;
+            std::map<std::string,enum ftenum> bTypeMap;
     };
 }
 #endif

@@ -67,6 +67,7 @@ namespace Qct
     typedef struct QctLogParam<QctInt64_t> QctInt64Param;
     typedef struct QctLogParam<std::string>  StringParam;
     typedef struct QctLogParam<std::string> BinaryStringParam;
+    typedef struct QctLogParam<std::string> VarBinaryStringParam;
 
 
     typedef std::map<std::string,std::string> DisplayData;
@@ -83,6 +84,7 @@ namespace Qct
         std::vector<QctInt8Param> int8Params;
         std::vector<StringParam> strParams;
         std::vector<BinaryStringParam> binstrParams;
+        std::vector<BinaryStringParam> varbinstrParams;
     }FlexiParams;
 
     typedef struct
@@ -138,6 +140,7 @@ namespace Qct
     const std::string QctInt64_tag ="QctInt64_t";
     const std::string string_tag ="string";
     const std::string binarystring_tag ="binarystring";
+    const std::string varbinarystring_tag ="varbinarystring";
 
 
     #define BINLOG_MAX_LOG_INT_VALUES 5
@@ -227,10 +230,16 @@ namespace Qct
             int tokenizeAndPushToList(
                     const std::string& nameList,
                     const std::string& typeTag,
+                    const std::string& count,
                     const std::string& strSize,
                     const std::string& displayFormat,
                     FlexiParams &fParams,
                     std::vector<std::string>& pList);
+
+            template< typename FlexiParam>
+            int
+            getSizeOfParams(
+                std::vector<FlexiParam>& fParams);
 
             /// Log ids are constructed as follows:
             ///

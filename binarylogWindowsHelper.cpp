@@ -32,13 +32,15 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "config.h"
 #endif
 #include "binarylogWindowsHelper.hpp"
-
+#include "stdlib.h"
 Qct::BinaryLogXmlReader *xmlReaderPtr_ = NULL;
 Qct::BinaryLogWindowsHelper *xmlBinLogWinHelperPtr_ = NULL;
 
 #define IPPROTO_UDP 17
 #define IPPROTO_SCTP 132
-
+#define ETHERTYPE_IP            0x0800
+#define ETHERTYPE_IPV6          0x86dd
+#define MAX_TMP_BUFF_SIZE       200
 //Entry point points for WS dissector
 extern "C" bool WsToXmlReader(void);
 extern "C" void dissect_binLog(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree);
@@ -262,7 +264,9 @@ extern "C" int numhf = 18;
 extern "C" int idx = numhf;
 
 #define ETH_AND_IP_OFFSET 34
-#define PROTOCOL_OFFSET 23
+#define ETH_PROTOCOL_OFFSET   12
+#define IPV4_PROTOCOL_OFFSET 23
+#define IPV6_PROTOCOL_OFFSET 20
 #define UDP_OFFSET 8
 
 extern "C"
@@ -382,7 +386,25 @@ namespace Qct
         logLevelStrValues_[6]="DEBUG";
         logLevelStrValues_[7]="DEVEL";
         logLevelStrValues_[8]="ALWAYS";
-        sctpHandle = find_dissector("sctp");
+        ethHandle = find_dissector("eth_withoutfcs");
+        bTypeMap[QctUint8_tag]=FT_UINT8;
+        bTypeMap[QctInt8_tag]=FT_INT8;
+        bTypeMap[QctUint16_tag]=FT_UINT16;
+        bTypeMap[QctInt16_tag]=FT_INT16;
+        bTypeMap[QctUint32_tag]=FT_UINT32;
+        bTypeMap[QctInt32_tag]=FT_INT32;
+        bTypeMap[QctUint64_tag]=FT_UINT64;
+        bTypeMap[QctInt64_tag]=FT_INT64;
+        bTypeMap[string_tag]=FT_STRING;
+        bTypeMap[binarystring_tag]=FT_BYTES;
+        bTypeMap[varbinarystring_tag]=FT_BYTES;
+        lteRrcAsnHandlerMap["lte_rrc.bcch_dl_sch"] =find_dissector("lte_rrc.bcch_dl_sch");
+        lteRrcAsnHandlerMap["lte_rrc.bcch_bch"]    = find_dissector("lte_rrc.bcch_bch");
+        lteRrcAsnHandlerMap["lte_rrc.ul_ccch"]     = find_dissector("lte_rrc.ul_ccch");
+        lteRrcAsnHandlerMap["lte_rrc.dl_ccch"]     = find_dissector("lte_rrc.dl_ccch");
+        lteRrcAsnHandlerMap["lte_rrc.ul_dcch"]     = find_dissector("lte_rrc.ul_dcch");
+        lteRrcAsnHandlerMap["lte_rrc.dl_dcch"]     = find_dissector("lte_rrc.dl_dcch");
+        lteRrcAsnHandlerMap["lte-rrc.pcch"]        = find_dissector("lte-rrc.pcch");
     }
     QctInt32_t
     BinaryLogWindowsHelper::processWsPacket(tvbuff_t *tvb,
@@ -459,15 +481,20 @@ namespace Qct
             break;
             case WIRESHARK_ETH_PACKET_TYPE:
             {
-                guint8 protocol = tvb_get_guint8(tvb, offset+PROTOCOL_OFFSET);
+                guint16 ipv4_ipv6 = tvb_get_bits16(tvb, (offset+ETH_PROTOCOL_OFFSET)*8,16,ENC_LITTLE_ENDIAN);
+                guint8 protocol = tvb_get_guint8(tvb, offset+IPV4_PROTOCOL_OFFSET);
+                if(ipv4_ipv6 == ETHERTYPE_IPV6)
+                {
+                    protocol = tvb_get_guint8(tvb, offset+IPV6_PROTOCOL_OFFSET);
+                }
                 if (protocol == IPPROTO_SCTP)
                 {
-                    if (sctpHandle != 0)
+                    if (ethHandle != 0)
                     {
-                        tvbuff_t *sctpTvb = tvb_new_subset_remaining(tvb, offset+ETH_AND_IP_OFFSET);
+                        tvbuff_t *sctpTvb = tvb_new_subset_remaining(tvb, offset);
                         if(sctpTvb != 0)
                         {
-                            call_dissector_only(sctpHandle, sctpTvb, pinfo, tree);
+                            call_dissector_only(ethHandle, sctpTvb, pinfo, tree);
                             return 0;
                         }
                     }
@@ -709,7 +736,7 @@ namespace Qct
                         {
                             std::string displayValue;
                             std::string dispFormat = dItr->second.second;
-                            ftenum fType=dItr->second.first;
+                            ftenum fType=bTypeMap[dItr->second.first];
 
                             getTvbValueToString(fType,
                                     BASE_DEC,
@@ -799,6 +826,7 @@ namespace Qct
                 int display = hf[hfIdx].hfinfo.display;
                 std::string logValueStr;
                 std::string dispFormat = DISPLAY_DEFAULT;
+                std::map<int,OrigTypeFormat>::iterator dItr = dFormat.find(hfIdx);
                 if(0 == LogIdDetails.binLogPackDispSeq[cnt].isStr && 0 != hfIdx)
                 {
                     proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
@@ -808,17 +836,38 @@ namespace Qct
                 }
                 else if(1 == LogIdDetails.binLogPackDispSeq[cnt].isStr && 0 != hfIdx)
                 {
+                    dissector_handle_t asnHandle=0;
                     //Fields that have displayFormats are set as strings and
                     //here the values from the fields are converted to display
                     //values
-                    std::map<int,OrigTypeFormat>::iterator dItr = dFormat.find(hfIdx);
-                    if(dItr != dFormat.end() &&
-                            dItr->second.second != DISPLAY_HEX &&
+
+                    // check displayForamt is ASN type and get ASN handle
+                    if(true == checkDisplayFormatAsn(dItr->second.second,asnHandle))
+                    {
+                        QctUint32_t varbinaryStringSize=0;
+                        dispFormat = dItr->second.second;
+                        if(dItr->second.first == varbinarystring_tag)
+                        {
+                            varbinaryStringSize = VAR_BINARY_STRING_HEADER_SIZE;
+                            // varbinarystring type, first 2 bytes will have size of varbinarystring field
+                        }
+                        if(asnHandle != 0)
+                        {
+                            tvbuff_t *asnTvb = tvb_new_subset_remaining(tvb,
+                                    modHdrOffset +
+                                    LogIdDetails.binLogPackDispSeq[cnt].offset+varbinaryStringSize);
+                            if(asnTvb != 0)
+                            {
+                                call_dissector_only(asnHandle, asnTvb, pinfo, logSubTree);
+                            }
+                        }
+                    }
+                    else if(dItr->second.second != DISPLAY_HEX &&
                             dItr->second.second != DISPLAY_DEFAULT)
                     {
                         std::string displayValue;
                         dispFormat = dItr->second.second;
-                        fType=dItr->second.first;
+                        fType=bTypeMap[dItr->second.first];
                         getTvbValueToString(fType,
                                 BASE_DEC,
                                 tvb,
@@ -840,19 +889,61 @@ namespace Qct
                     }
                     else
                     {
-                        proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
-                                tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
-                                size, ENC_ASCII);
+                        fType=bTypeMap[dItr->second.first];
+                        if(dItr->second.first == varbinarystring_tag)
+                        {
+                            getTvbValueToString(FT_UINT16,
+                                    BASE_DEC,
+                                    tvb,
+                                    modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                    VAR_BINARY_STRING_HEADER_SIZE,//Size of Uint16
+                                    logValueStr);
+
+                            QctUint16_t bSize = atoi(logValueStr.c_str());
+
+                            proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
+                                    tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset +2,
+                                    bSize, ENC_ASCII);
+                        }
+                        else
+                        {
+                            proto_tree_add_item(logSubTree, *(hf[hfIdx].p_id),
+                                    tvb, modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                    size, ENC_ASCII);
+                        }
                     }
                 }
                 if(dispFormat == DISPLAY_DEFAULT)
                 {
-                    getTvbValueToString(fType,
-                            display,
-                            tvb,
-                            modHdrOffset+LogIdDetails.binLogPackDispSeq[cnt].offset,
-                            size,
-                            logValueStr);
+                    if(dItr->second.first == varbinarystring_tag)
+                    {
+                        fType=bTypeMap[dItr->second.first];
+
+                        getTvbValueToString(FT_UINT16,
+                                BASE_DEC,
+                                tvb,
+                                modHdrOffset + LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                VAR_BINARY_STRING_HEADER_SIZE,//Size of Uint16
+                                logValueStr);
+
+                        QctUint16_t bSize = atoi(logValueStr.c_str());
+
+                        getTvbValueToString(fType,
+                                display,
+                                tvb,
+                                modHdrOffset+LogIdDetails.binLogPackDispSeq[cnt].offset+2,
+                                bSize,
+                                logValueStr);
+                    }
+                    else
+                    {
+                        getTvbValueToString(fType,
+                                display,
+                                tvb,
+                                modHdrOffset+LogIdDetails.binLogPackDispSeq[cnt].offset,
+                                size,
+                                logValueStr);
+                    }
                 }
                 TagValue tmp;
                 tmp.tag = hf[hfIdx].hfinfo.name;
@@ -1151,193 +1242,298 @@ namespace Qct
     }
     void
     BinaryLogWindowsHelper::scanParams(FlexiParams &fParam,
-        QctUint32_t& numEntries,
-        QctUint32_t& offset,
-        tagVsDetails& tagDetailMap,
-        IfLogHfDataOffDetails* dispSeq)
+                QctUint32_t& numEntries,
+                QctUint32_t& offset,
+                tagVsDetails& tagDetailMap,
+                IfLogHfDataOffDetails* dispSeq)
     {
-
-        if(fParam.uint64Params.size()>0)
-        {
-            std::vector<QctUint64Param>::iterator itr= fParam.uint64Params.begin();
-            for(;itr!=fParam.uint64Params.end();itr++)
+            if(fParam.uint64Params.size()>0)
             {
+                std::vector<QctUint64Param>::iterator itr= fParam.uint64Params.begin();
+                for(;itr!=fParam.uint64Params.end();itr++)
+                {
                     QctUint64Param &curParam = *itr;
-                    populateParam(ftuint64,
-                        sizeof(uint64_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctUint64_tag,
+                            ftuint64,
+                            sizeof(uint64_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.int64Params.size()>0)
-        {
-            std::vector<QctInt64Param>::iterator itr= fParam.int64Params.begin();
-            for(;itr!=fParam.int64Params.end();itr++)
+            if(fParam.int64Params.size()>0)
             {
+                std::vector<QctInt64Param>::iterator itr= fParam.int64Params.begin();
+                for(;itr!=fParam.int64Params.end();itr++)
+                {
                     QctInt64Param &curParam = *itr;
-                    populateParam(ftint64,
-                        sizeof(int64_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctInt64_tag,
+                            ftint64,
+                            sizeof(int64_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.uint32Params.size()>0)
-        {
-            std::vector<QctUint32Param>::iterator itr= fParam.uint32Params.begin();
-            for(;itr!=fParam.uint32Params.end();itr++)
+            if(fParam.uint32Params.size()>0)
             {
+                std::vector<QctUint32Param>::iterator itr= fParam.uint32Params.begin();
+                for(;itr!=fParam.uint32Params.end();itr++)
+                {
                     QctUint32Param &curParam = *itr;
-                    populateParam(ftuint32,
-                        sizeof(QctUint32_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctUint32_tag,
+                            ftuint32,
+                            sizeof(QctUint32_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.int32Params.size()>0)
-        {
-            std::vector<QctInt32Param>::iterator itr= fParam.int32Params.begin();
-            for(;itr!=fParam.int32Params.end();itr++)
+            if(fParam.int32Params.size()>0)
             {
+                std::vector<QctInt32Param>::iterator itr= fParam.int32Params.begin();
+                for(;itr!=fParam.int32Params.end();itr++)
+                {
                     QctInt32Param &curParam = *itr;
-                    populateParam(ftint32,
-                        sizeof(int32_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctInt32_tag,
+                            ftint32,
+                            sizeof(int32_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.uint16Params.size()>0)
-        {
-            std::vector<QctUint16Param>::iterator itr= fParam.uint16Params.begin();
-            for(;itr!=fParam.uint16Params.end();itr++)
+            if(fParam.uint16Params.size()>0)
             {
+                std::vector<QctUint16Param>::iterator itr= fParam.uint16Params.begin();
+                for(;itr!=fParam.uint16Params.end();itr++)
+                {
                     QctUint16Param &curParam = *itr;
-                    populateParam(ftuint16,
-                        sizeof(QctUint16_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctUint16_tag,
+                            ftuint16,
+                            sizeof(QctUint16_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.int16Params.size()>0)
-        {
-            std::vector<QctInt16Param>::iterator itr= fParam.int16Params.begin();
-            for(;itr!=fParam.int16Params.end();itr++)
+            if(fParam.int16Params.size()>0)
             {
+                std::vector<QctInt16Param>::iterator itr= fParam.int16Params.begin();
+                for(;itr!=fParam.int16Params.end();itr++)
+                {
                     QctInt16Param &curParam = *itr;
-                    populateParam(ftint16,
-                        sizeof(int16_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(QctInt16_tag,
+                            ftint16,
+                            sizeof(int16_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.uint8Params.size()>0)
-        {
-            std::vector<QctUint8Param>::iterator itr= fParam.uint8Params.begin();
-            for(;itr!=fParam.uint8Params.end();itr++)
+            if(fParam.uint8Params.size()>0)
             {
+                std::vector<QctUint8Param>::iterator itr= fParam.uint8Params.begin();
+                for(;itr!=fParam.uint8Params.end();itr++)
+                {
                     QctUint8Param &curParam = *itr;
-                    populateParam(ftuint8,
-                        sizeof(uint8_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(
+                            QctUint8_tag,
+                            ftuint8,
+                            sizeof(uint8_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.int8Params.size()>0)
-        {
-            std::vector<QctInt8Param>::iterator itr= fParam.int8Params.begin();
-            for(;itr!=fParam.int8Params.end();itr++)
+            if(fParam.int8Params.size()>0)
             {
+                std::vector<QctInt8Param>::iterator itr= fParam.int8Params.begin();
+                for(;itr!=fParam.int8Params.end();itr++)
+                {
                     QctInt8Param &curParam = *itr;
-                    populateParam(ftint8,
-                        sizeof(int8_t),
-                        curParam.tag,
-                        0,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(
+                            QctInt8_tag,
+                            ftint8,
+                            sizeof(int8_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.strParams.size()>0)
-        {
-            std::vector<StringParam>::iterator itr= fParam.strParams.begin();
-            for(;itr!=fParam.strParams.end();itr++)
+            if(fParam.strParams.size()>0)
             {
+                std::vector<StringParam>::iterator itr= fParam.strParams.begin();
+                for(;itr!=fParam.strParams.end();itr++)
+                {
                     StringParam &curParam = *itr;
-                    populateParam(ftstr,
-                        sizeof(uint8_t),
-                        curParam.tag,
-                        curParam.length,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(
+                            string_tag,
+                            ftstr,
+                            sizeof(uint8_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
-        }
-        if(fParam.binstrParams.size()>0)
-        {
-            std::vector<BinaryStringParam>::iterator itr= fParam.binstrParams.begin();
-            for(;itr!=fParam.binstrParams.end();itr++)
+            if(fParam.binstrParams.size()>0)
             {
+                std::vector<BinaryStringParam>::iterator itr= fParam.binstrParams.begin();
+                for(;itr!=fParam.binstrParams.end();itr++)
+                {
                     BinaryStringParam &curParam = *itr;
-                    populateParam(ftbinstr,
-                        sizeof(uint8_t),
-                        curParam.tag,
-                        curParam.length,
-                        curParam.dType,
-                        numEntries,
-                        offset,
-                        tagDetailMap,
-                        dispSeq);
+                    populateParam(
+                            binarystring_tag,
+                            ftbinstr,
+                            sizeof(uint8_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
             }
+            if(fParam.varbinstrParams.size()>0)
+            {
+                std::vector<VarBinaryStringParam>::iterator itr= fParam.varbinstrParams.begin();
+                for(;itr!=fParam.varbinstrParams.end();itr++)
+                {
+                    VarBinaryStringParam &curParam = *itr;
+                    populateParam(
+                            varbinarystring_tag,
+                            ftvarbinstr,
+                            sizeof(uint8_t),
+                            curParam.tag,
+                            curParam.length,
+                            curParam.dType,
+                            numEntries,
+                            offset,
+                            tagDetailMap,
+                            dispSeq);
+                }
+            }
+    }
+
+    void BinaryLogWindowsHelper::populateParamArray(
+            const std::string& bType,
+            enum ftenum ftType,
+            QctUint32_t paramSize,
+            const std::string& paramStr,
+            QctUint32_t noOfElements,
+            const std::string& displayFormat,
+            QctUint32_t& numEntries,
+            QctUint32_t& offset,
+            tagVsDetails& tagDetailMap,
+            IfLogHfDataOffDetails* dispSeq)
+    {
+        //Convert the variable name which is of an array to varName_index  format
+        for(int i=0;i<noOfElements;i++)
+        {
+            IfLogParamDetails param;
+            param.hfIdx   = numhf;
+            char buff[MAX_TMP_BUFF_SIZE]={0};
+            //WS names which can be filterable cannot have [ or ], so using _ format
+            _snprintf_s(buff,
+                    sizeof(buff),
+                    sizeof(buff),
+                    "%s_%d",
+                    paramStr.c_str(),
+                    i);
+            param.name    = buff;
+            if(displayFormat == DISPLAY_HEX)
+            {
+                param.display = basehexdec;
+            }
+            else
+            {
+                param.display = basedec;
+            }
+            OrigTypeFormat tmpTypeFormat = std::make_pair(bType,displayFormat);
+            dFormat[param.hfIdx] = tmpTypeFormat;
+            dispSeq[numEntries].hfIdx  = numhf;
+            dispSeq[numEntries].offset = offset;
+            dispSeq[numEntries].isStr  = 0;
+
+            IfLogHfDataOffDetails ws;
+            ws.hfIdx      = numhf;
+            ws.offset     = offset;
+            ws.isStr      = 0;
+
+            param.fType   = ftType;
+            populateHfParams(param);
+            dispSeq[numEntries].size   = paramSize;
+            ws.size                    = paramSize;
+            tagDetailMap[param.name] = ws;
+            offset += dispSeq[numEntries].size;
+            numhf+=1;
+            numEntries += 1;
         }
     }
-    void BinaryLogWindowsHelper::populateParam(enum ftenum ftType,
-        QctUint32_t paramSize,
-        const std::string& paramStr,
-        QctUint32_t strSize,
-        const std::string& displayFormat,
-        QctUint32_t& numEntries,
-        QctUint32_t& offset,
-        tagVsDetails& tagDetailMap,
-        IfLogHfDataOffDetails* dispSeq)
+    void BinaryLogWindowsHelper::populateParam(
+            const std::string& bType,
+            enum ftenum ftType,
+            QctUint32_t paramSize,
+            const std::string& paramStr,
+            QctUint32_t size,
+            const std::string& displayFormat,
+            QctUint32_t& numEntries,
+            QctUint32_t& offset,
+            tagVsDetails& tagDetailMap,
+            IfLogHfDataOffDetails* dispSeq)
     {
+        if(size > 1 && ftType != ftstr && ftType != ftbinstr && ftType != ftvarbinstr)
+        {
+            populateParamArray(
+                    bType,
+                    ftType,
+                    paramSize,
+                    paramStr,
+                    size,
+                    displayFormat,
+                    numEntries,
+                    offset,
+                    tagDetailMap,
+                    dispSeq);
+            return;
+        }
         int isStr=0;
         ftenum origType = ftType;
         IfLogParamDetails param;
@@ -1360,7 +1556,7 @@ namespace Qct
             param.display = basedec;
         }
 
-        OrigTypeFormat tmpTypeFormat = std::make_pair(origType,displayFormat);
+        OrigTypeFormat tmpTypeFormat = std::make_pair(bType,displayFormat);
         dFormat[param.hfIdx] = tmpTypeFormat;
         dispSeq[numEntries].hfIdx  = numhf;
         dispSeq[numEntries].offset = offset;
@@ -1375,7 +1571,7 @@ namespace Qct
         populateHfParams(param);
         dispSeq[numEntries].size   = paramSize;
         ws.size                    = paramSize;
-        if(ftType == ftstr || ftType == ftbinstr)
+        if(ftType == ftstr || ftType == ftbinstr || ftType == ftvarbinstr)
         {
             dispSeq[numEntries].isStr = 1;
             ws.isStr      = 1;
@@ -1385,9 +1581,9 @@ namespace Qct
             //Use the size only when the display is default
             if(displayFormat == DISPLAY_DEFAULT)
             {
-                if(strSize != 0)
+                if(size != 0)
                 {
-                    dispSeq[numEntries].size = strSize * sizeof(uint8_t);
+                    dispSeq[numEntries].size = size * sizeof(uint8_t);
                 }
                 else
                 {
@@ -1501,10 +1697,10 @@ namespace Qct
             FlexiParams &fParam = lDetails.params;
 
             scanParams(fParam,
-                curLogDetails.IfDetails.numLegacyEntries,
+                curLogDetails.IfDetails.numBinLogEntries,
                 curLogDetails.tempOffset,
                 curLogDetails.tagVsWsLogParamDetail,
-                &(curLogDetails.IfDetails.legacyPackDispSeq[0]));
+                &(curLogDetails.IfDetails.binLogPackDispSeq[0]));
 
             size_t startParam = curLogDetails.logString.find("{");
             size_t endParam = curLogDetails.logString.find("}");
@@ -1512,13 +1708,16 @@ namespace Qct
             {
                 //For log without display format, display sequentially what is
                 //specified in the xml
-                for(unsigned int i=0;i<curLogDetails.IfDetails.numLegacyEntries;i++)
+                for(unsigned int i=0;i<curLogDetails.IfDetails.numBinLogEntries;i++)
                 {
-                    curLogDetails.IfDetails.binLogPackDispSeq[i] =
-                        curLogDetails.IfDetails.legacyPackDispSeq[i];
+                    if(i < MAX_LOG_INT_VALUES + MAX_LOG_UCHAR_VALUES + MAX_LOG_STR_VALUES)
+                    {
+                        curLogDetails.IfDetails.legacyPackDispSeq[i] =
+                            curLogDetails.IfDetails.binLogPackDispSeq[i];
+                    }
                 }
-                curLogDetails.IfDetails.numBinLogEntries =
-                    curLogDetails.IfDetails.numLegacyEntries;
+                curLogDetails.IfDetails.numLegacyEntries =
+                    curLogDetails.IfDetails.numBinLogEntries;
             }
             else
             {
@@ -1972,6 +2171,18 @@ namespace Qct
         colStr += moduleHeaderParamsString;
         colStr += " ";
         colStr += logDataDisplayStr;
+    }
+    bool
+    BinaryLogWindowsHelper::checkDisplayFormatAsn(std::string& displayFormat,
+        dissector_handle_t& asnHandle)
+    {
+        bool retVal=true;
+
+        asnHandle = lteRrcAsnHandlerMap[displayFormat];
+        if(asnHandle == 0)
+            retVal =false;
+
+        return retVal;
     }
 }
 

@@ -101,6 +101,41 @@ the Qualcomm Technologies, Inc dissectors are being compiled.
 1.4.9  Copy the files CMakeLists,Makefile.am,Makefile.common,Makefile.nmake to
 	   C:\<your_development_directory>\wireshark-1.8.6\plugins\binlog\
 
+        1.4.9.1  Optional: Wireshark1.8.6 supports 3GPP Rel-10.5.0.
+         Till 3GPP Rel-10.5.0, This step is not needed to perform.
+         To dissect LTE_RRC ASN msgs above Rel-10.5.0,
+         Following steps need  to be performed.
+
+            1.4.9.1.1  Refer https://wiki.wireshark.org/LTE%20RRC Discussion
+               section to generate updated ASN dissector code as per 3GPP Rel.
+
+            *    Download the 36331-xxx specification as Word document,
+                open it and in "View" panel, select "normal" or "web layout"
+                (needed to remove page header and footer)
+                - Save it to asn1\lte-rrc directory as a text file.
+
+            *    Call the asn1 extractor:
+                perl ..\..\tools\extract_asn1_from_spec.pl 36331-xxx.txt
+                It should generate EUTRA-RRC-Definitions.asn,
+                EUTRA-UE-Variables.asn and EUTRA-InterNodeDefinitions.asn
+
+            *    Run asn2wrs: ../../tools/asn2wrs.py -L -p lte-rrc -c ./lte-rrc.cnf
+                 -s ./packet-lte-rrc-template -D .
+                 -O ../../epan/dissectors EUTRA-RRC-Definitions.asn
+                 EUTRA-UE-Variables.asn EUTRA-InterNodeDefinitions.asn
+
+                To make it compilable, Please comment following
+                variable/function in epan\dissectors\packet-lte-rrc.c
+
+                **      Comment line which has dissect_xxx_LogMeasInfoList2_r10
+                **      Comment VarMeasReportList_r12_sequence_of variable
+                **      Comment dissect_lte_rrc_VarMeasReportList_r12 funcation
+
+            *    Distclean Wireshark and rebuild on visual studio command prompt Or
+                open all.vcproj and rebuild it.
+
+        1.4.9.1.2   copy epan/libwireshark.ddl to wireshark1.8.6/
+
 1.4.10  Open the all.vcproj from the folder C:\<your_development_director\wireshark-1>\wireshark-1.8.6\
 		and build it.
 

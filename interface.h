@@ -62,6 +62,7 @@ extern "C" {
                                MAX_LOG_FLOAT_VALUES + \
                                MAX_LOG_STR_VALUES
 
+#define VAR_BINARY_STRING_HEADER_SIZE 2
 //WS <-> XmlReader interface structures
 
 //IfLogHfDetailsT structure holds

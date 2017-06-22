@@ -62,6 +62,7 @@ enum ftenum ftint64 = FT_INT64;
 enum ftenum ftuint64 = FT_UINT64;
 enum ftenum ftstr = FT_STRING;
 enum ftenum ftbinstr = FT_BYTES;
+enum ftenum ftvarbinstr = FT_BYTES;
 enum field_display_e basenone = BASE_NONE;
 enum field_display_e basehexdec = BASE_HEX_DEC;
 enum field_display_e basedec = BASE_DEC;

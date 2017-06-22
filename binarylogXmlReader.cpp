@@ -325,20 +325,21 @@ namespace Qct
         if((mDetails.params.int64Params.size()>0) ||
                 (mDetails.params.uint64Params.size()>0))
         {
-            QctUint32_t intCurrSize =
-                mDetails.params.uint32Params.size() * sizeof(QctUint32_t) +
-                mDetails.params.int32Params.size() * sizeof(QctInt32_t)  +
-                mDetails.params.uint16Params.size()  * sizeof(QctUint16_t) +
-                mDetails.params.int16Params.size() * sizeof(QctInt16_t)  +
-                mDetails.params.uint8Params.size()  * sizeof(QctUint8_t) +
-                mDetails.params.int8Params.size() * sizeof(QctInt8_t);
+            QctUint32_t intCurrSize = getSizeOfParams(mDetails.params.uint32Params) +
+                getSizeOfParams(mDetails.params.int32Params) +
+                getSizeOfParams(mDetails.params.uint16Params) +
+                getSizeOfParams(mDetails.params.int16Params) +
+                getSizeOfParams(mDetails.params.uint8Params) +
+                getSizeOfParams(mDetails.params.int8Params) ;
+
 
             QctUint32_t totalSize = intCurrSize +
-                                    strSize +
-                                    binstrSize;
-             mDetails.moduleHeaderLen =
-                mDetails.params.int64Params.size() * sizeof(int64_t) +
-                mDetails.params.uint64Params.size() * sizeof(uint64_t) +
+                strSize +
+                binstrSize;
+
+            mDetails.moduleHeaderLen =
+                getSizeOfParams(mDetails.params.uint64Params) +
+                getSizeOfParams(mDetails.params.int64Params) +
                 totalSize;
 
             QctUint32_t offset = totalSize % sizeof(QctUint64_t);
@@ -349,18 +350,18 @@ namespace Qct
         }
         else
         {
-            QctUint32_t intCurrSize =
-                mDetails.params.uint16Params.size()  * sizeof(QctUint16_t) +
-                mDetails.params.int16Params.size() * sizeof(QctInt16_t)  +
-                mDetails.params.uint8Params.size()  * sizeof(QctUint8_t) +
-                mDetails.params.int8Params.size() * sizeof(QctInt8_t);
+            QctUint32_t intCurrSize = getSizeOfParams(mDetails.params.uint16Params) +
+                getSizeOfParams(mDetails.params.int16Params) +
+                getSizeOfParams(mDetails.params.uint8Params) +
+                getSizeOfParams(mDetails.params.int8Params) ;
 
             QctUint32_t totalSize = intCurrSize +
                                     strSize +
                                     binstrSize;
+
             mDetails.moduleHeaderLen =
-                mDetails.params.int32Params.size() * sizeof(int32_t) +
-                mDetails.params.uint32Params.size() * sizeof(uint32_t) +
+                getSizeOfParams(mDetails.params.uint32Params) +
+                getSizeOfParams(mDetails.params.int32Params) +
                 totalSize;
 
             QctUint32_t offset = totalSize % sizeof(QctUint32_t);
@@ -371,6 +372,28 @@ namespace Qct
         }
         mDetails.mHeaderAvailable = true;
         return 0;
+    }
+
+    template< typename FlexiParam>
+    int
+    BinaryLogXmlReader::getSizeOfParams(
+        std::vector<FlexiParam>& fParams)
+    {
+        int size = 0;
+        typename std::vector<FlexiParam>::iterator fItr=fParams.begin();
+        for(;fItr!=fParams.end();fItr++)
+        {
+            FlexiParam &tvRef = *fItr;
+            if(tvRef.length == 0)
+            {
+                size = size + sizeof(tvRef.value);
+            }
+            else
+            {
+                size = size + (sizeof(tvRef.value) *tvRef.length);
+            }
+        }
+        return size;
     }
 
     int
@@ -384,6 +407,7 @@ namespace Qct
         {
             std::string typeTag;
             std::string nameList;
+            std::string count="0";
             std::string strSize;
             std::string displayFormat;
             for (xmlAttributePtr currAttr(currElem->attributes);
@@ -401,6 +425,10 @@ namespace Qct
                 {
                     nameList = (char*)value;
                 }
+                if(xmlStrcmp(currAttr->name,(const xmlChar*)"count")==0)
+                {
+                    count = (char*)value;
+                }
                 if(xmlStrcmp(currAttr->name,(const xmlChar*)"size")==0)
                 {
                     strSize = (char*)value;
@@ -413,6 +441,7 @@ namespace Qct
             }
             tokenizeAndPushToList(nameList,
                     typeTag,
+                    count,
                     strSize,
                     displayFormat,
                     mDetails.params,
@@ -424,6 +453,7 @@ namespace Qct
     BinaryLogXmlReader::tokenizeAndPushToList(
                     const std::string& nameList,
                     const std::string& typeTag,
+                    const std::string& count,
                     const std::string& sSize,
                     const std::string& displayFormat,
                     FlexiParams &fParams,
@@ -465,6 +495,7 @@ namespace Qct
                 QctUint8Param ui8p;
                 ui8p.tag = splitStr;
                 ui8p.dType = dType;
+                ui8p.length = atoi(count.c_str());
                 fParams.uint8Params.push_back(ui8p);
             }
             else if(typeTag == QctInt8_tag)
@@ -472,6 +503,7 @@ namespace Qct
                 QctInt8Param i8p;
                 i8p.tag = splitStr;
                 i8p.dType = dType;
+                i8p.length = atoi(count.c_str());
                 fParams.int8Params.push_back(i8p);
             }
             else if(typeTag == QctUint16_tag)
@@ -479,6 +511,7 @@ namespace Qct
                 QctUint16Param ui16p;
                 ui16p.tag = splitStr;
                 ui16p.dType = dType;
+                ui16p.length = atoi(count.c_str());
                 fParams.uint16Params.push_back(ui16p);
             }
             else if(typeTag == QctInt16_tag)
@@ -486,6 +519,7 @@ namespace Qct
                 QctInt16Param i16p;
                 i16p.tag = splitStr;
                 i16p.dType = dType;
+                i16p.length = atoi(count.c_str());
                 fParams.int16Params.push_back(i16p);
             }
             else if(typeTag == QctUint32_tag)
@@ -493,6 +527,7 @@ namespace Qct
                 QctUint32Param ui32p;
                 ui32p.tag = splitStr;
                 ui32p.dType = dType;
+                ui32p.length = atoi(count.c_str());
                 fParams.uint32Params.push_back(ui32p);
             }
             else if(typeTag == QctInt32_tag)
@@ -500,6 +535,7 @@ namespace Qct
                 QctInt32Param i32p;
                 i32p.tag = splitStr;
                 i32p.dType = dType;
+                i32p.length = atoi(count.c_str());
                 fParams.int32Params.push_back(i32p);
             }
             else if(typeTag == QctUint64_tag)
@@ -507,6 +543,7 @@ namespace Qct
                 QctUint64Param ui64p;
                 ui64p.tag = splitStr;
                 ui64p.dType = dType;
+                ui64p.length = atoi(count.c_str());
                 fParams.uint64Params.push_back(ui64p);
             }
             else if(typeTag == QctInt64_tag)
@@ -514,6 +551,7 @@ namespace Qct
                 QctInt64Param i64p;
                 i64p.tag = splitStr;
                 i64p.dType = dType;
+                i64p.length = atoi(count.c_str());
                 fParams.int64Params.push_back(i64p);
             }
             else if(typeTag == string_tag)
@@ -545,6 +583,23 @@ namespace Qct
                 {
                     fprintf(stderr,
                             "Size cannot be empty for binary string\n");
+                    return -1;
+                }
+            }
+            else if(typeTag == varbinarystring_tag)
+            {
+                VarBinaryStringParam varbstrParam;
+                varbstrParam.tag = splitStr;
+                varbstrParam.dType = dType;
+                if(!sSize.empty())
+                {
+                    varbstrParam.length = atoi(sSize.c_str());
+                    fParams.varbinstrParams.push_back(varbstrParam);
+                }
+                else
+                {
+                    fprintf(stderr,
+                            "Size cannot be empty for variable binary string\n");
                     return -1;
                 }
             }
@@ -639,6 +694,7 @@ namespace Qct
         {
             std::string typeTag;
             std::string nameList;
+            std::string count="0";
             std::string strSize;
             std::string displayFormat;
             for (xmlAttributePtr currAttr(currElem->attributes);
@@ -660,6 +716,10 @@ namespace Qct
                 {
                     strSize = (char*)value;
                 }
+                if(xmlStrcmp(currAttr->name,(const xmlChar*)"count")==0)
+                {
+                    count = (char*)value;
+                }
                 if(xmlStrcmp(currAttr->name,(const xmlChar*)"displayFormat")==0)
                 {
                     displayFormat= (char*)value;
@@ -668,6 +728,7 @@ namespace Qct
             }
             tokenizeAndPushToList(nameList,
                     typeTag,
+                    count,
                     strSize,
                     displayFormat,
                     lDetails.params,
