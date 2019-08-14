@@ -45,6 +45,7 @@ void proto_reg_handoff_sci_sdk(void)
   static unsigned int old_udp_port;
  if (!initialized)
   {
+    rfapi_sdk_handle = find_dissector("rfapi_sdk");
     fapi_sdk_handle = find_dissector("fapi_sdk");
     dan_lte_sdk_handle = find_dissector("dan_lte_sdk");
     qmi_sdk_handle = find_dissector("qmi_sdk");
@@ -383,6 +384,14 @@ dissect_sci_pi(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32 sdk_
  //End Fragmentation
   parse_frag = TRUE;
   next_tvb = tvb;
+  if(pi_e_type == PI_MSG_TYPE_FAPI_RF)
+  {
+    new_tvb = tvb_new_subset_remaining(next_tvb, len);
+    DISSECTOR_ASSERT(new_tvb != NULL);
+    call_dissector_only(rfapi_sdk_handle, new_tvb, pinfo, tree);
+    pinfo->fragmented = save_fragmented;
+    parse_frag = FALSE;
+  }
   if (parse_frag && pi_e_type == PI_MSG_TYPE_FAPI_L1)
   {
    new_tvb = tvb_new_subset_remaining(next_tvb, len);

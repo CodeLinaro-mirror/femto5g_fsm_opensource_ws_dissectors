@@ -87,6 +87,7 @@ static const enum_val_t global_sci_sdk_frag_dissecting_enum[] =
 /* Wireshark ID of the SCI Main SDK protocol */
 static int proto_sci_main_sdk = -1;
 
+static dissector_handle_t rfapi_sdk_handle;
 static dissector_handle_t sci_udp_handle;
 static dissector_handle_t sci_eth_handle;
 static dissector_handle_t fapi_sdk_handle;

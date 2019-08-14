@@ -1,0 +1,203 @@
+/* packetFapiSdk.h
+* Copyright (c) 2019 The Linux Foundation. All rights reserved.
+* This program is free software; you can redistribute it and/or
+* modify it under the terms of the GNU General Public License
+* as published by the Free Software Foundation; version 2
+* of the License only
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*/
+#define ENDIANESS  LITTLE_ENDIAN
+#define PROTO_TAG_rfapi_sdk     "RFAPI_SDK"
+#if ENDIANESS == BIG_ENDIAN
+#define htons(A) (A)
+#define htonl(A) (A)
+#define ntohs(A) (A)
+#define ntohl(A) (A)
+#elif ENDIANESS == LITTLE_ENDIAN
+#define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
+                         (((unsigned short)(A) & 0x00ff) << 8))
+#define htonl(A) ((((unsigned long)(A) & 0xff000000) >> 24) | \
+                         (((unsigned long)(A) & 0x00ff0000) >> 8)  | \
+                         (((unsigned long)(A) & 0x0000ff00) << 8)  | \
+                         (((unsigned long)(A) & 0x000000ff) << 24))
+#define ntohs  htons
+#define ntohl  htonl
+#else
+#error: "Must define one of BIG_ENDIAN or LITTLE_ENDIAN"
+#endif
+#define ntohll(x) (((_int64)(ntohl((int)((x << 32) >> 32))) << 32) | (unsigned int)ntohl(((int)(x >> 32))))
+#define htonll(x) ntohll(x)
+#define NUM_SYMBOLS_PER_SLOT  14
+#define MAX_ANTS_PER_LAYER    8
+#define MAX_TRX_DEVICES       8
+
+typedef enum
+{
+  RF_ENABLE_REQ = 0x0b,
+  RF_ENABLE_RSP = 0x0c,
+  RF_DISABLE_REQ = 0x0d,
+  RF_DISABLE_RSP = 0x0e,
+  RF_SET_TX_POWER_REQ = 0x0f,
+  RF_SET_TX_POWER_RSP = 0x010,
+  RF_CONFIG_REQ = 0x09,
+  RF_CONFIG_RSP = 0x0a,
+  RF_SET_HW_CONFIG_REQ = 0x01,
+  RF_SET_HW_CONFIG_RSP = 0x02,
+  RF_START_REQ = 0x05,
+  RF_START_RSP = 0x06,
+  RF_STOP_REQ = 0x07,
+  RF_STOP_RSP = 0x08,
+  RF_LOAD_BEAM_REQ = 0x0015,
+  RF_LOAD_BEAM_RSP = 0x0016,
+  RF_TRX_DEVICE_CTRL_REQ = 0x0017,
+  RF_TRX_DEVICE_CTRL_RSP = 0x0018,
+  RF_SET_SLOT_CONFIG_REQ = 0x0019,
+  RF_SET_SLOT_CONFIG_RSP = 0x001a,
+  RF_SET_BEAM_TABLE_REQ = 0x0011,
+  RF_SET_BEAM_TABLE_RSP = 0x0012,
+  RF_GET_BEAM_TABLE_REQ = 0x0013,
+  RF_GET_BEAM_TABLE_RSP = 0x0014,
+} RFAPI_E_MSG_TYPE;
+
+
+static const value_string rfapi_scs_freq_string[] = {
+  { 1 , "15kHz"},
+  { 2 , "30kHz"},
+  { 3 , "60kHz"},
+  { 4 , "120kHz"},
+  { 5 , "240kHz"},
+};
+
+static const value_string rfapi_status_string[] = {
+  {0x0000 , "RF_MSG_OK"},
+  {0x0001 , "RF_ERR_NOT_SUPPORTED"},
+  {0x0002 , "RF_ERR_INVALID_MSG"},
+  {0x0003 , "RF_ERR_INVALID_PARAM"},
+  {0x0004 , "RF_ERR_NO_INIT"},
+  {0x0005 , "RF_ERR_DATA_ACCESS"},
+  {0x0006 , "RF_ERR_CARR_CONFIGURED"},
+  {0x0007 , "RF_ERR_CARR_NOT_CONFIGURED"},
+  {0x0008 , "RF_ERR_CARR_ENABLED"},
+  {0x0009 , "RF_ERR_CARR_DISABLED"},
+  {0x000A , "RF_ERR_INTERNAL_FAULT"},
+  {0x000B , "RF_ERR_NULL_POINTER"},
+  {0x000C , "RF_ERR_BAND_NOT_SUPPORTED"},
+  {0x000D , "RF_ERR_PATH_NOT_SUPPORTED"},
+  {0x000E , "RF_ERR_FREQ_NOT_SUPPORTED"},
+  {0x000F , "RF_ERR_EXECTIME_LATE"},
+  {0x00010 , "RF_ERR_BEAM_NOT_ACTIVE"},
+  {0x00011 , "RF_ERR_TRX_DEVICE_FULL"},
+  {0x00012 , "RF_ERR_BEAM_ACTIVE"},
+  {0x00013 , "RF_ERR_INVALID_BEAM_ID"},
+  {0x00014 , "RF_ERR_INVALID_CONFIG"},
+  {0x00015 , "RF_ERR_CALIBRATION_FAULT"},
+  {0x00016 , "RF_ERR_INVALID_REQ"},
+  {0x00017 , "RF_ERR_LAST"},
+};
+
+static const value_string rfapi_msg_header_string[] = {
+  { RF_START_REQ, "RF_START_REQ"},
+  { RF_STOP_RSP, "RF_STOP_RSP"},
+  { RF_START_RSP, "RF_START_RSP"},
+  { RF_ENABLE_REQ, "RF_ENABLE_REQ"},
+  { RF_DISABLE_REQ, "RF_DISABLE_REQ"},
+  { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
+  { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
+  { RF_CONFIG_REQ, "RF_CONFIG_REQ"},
+  { RF_SET_HW_CONFIG_REQ,"RF_SET_HW_CONFIG_REQ"},
+  { RF_STOP_REQ, "RF_STOP_REQ"},
+  { RF_SET_HW_CONFIG_RSP , "RF_SET_HW_CONFIG_RSP"},
+  { RF_CONFIG_RSP, "RF_CONFIG_RSP"},
+  { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
+  { RF_DISABLE_RSP, "RF_DISABLE_RSP"},
+  { RF_ENABLE_RSP, "RF_ENABLE_RSP"},
+  { RF_LOAD_BEAM_REQ, "RF_LOAD_BEAM_REQ"},
+  { RF_LOAD_BEAM_RSP, "RF_LOAD_BEAM_RSP"},
+  { RF_TRX_DEVICE_CTRL_REQ, "RF_TRX_DEVICE_CTRL_REQ"},
+  { RF_TRX_DEVICE_CTRL_RSP, "RF_TRX_DEVICE_CTRL_RSP"},
+  { RF_SET_SLOT_CONFIG_REQ, "RF_SET_SLOT_CONFIG_REQ"},
+  { RF_SET_SLOT_CONFIG_RSP, "RF_SET_SLOT_CONFIG_RSP"},
+  { RF_SET_BEAM_TABLE_REQ, "RF_SET_BEAM_TABLE_REQ"},
+  { RF_SET_BEAM_TABLE_RSP, "RF_SET_BEAM_TABLE_RSP"},
+  { RF_GET_BEAM_TABLE_REQ, "RF_GET_BEAM_TABLE_REQ"},
+  { RF_GET_BEAM_TABLE_RSP, "RF_GET_BEAM_TABLE_RSP"},
+  { 0, NULL },
+};
+
+static gboolean global_rfapi_sdk_BIG_ENDIAN = FALSE;
+static int proto_rfapi_sdk = -1;
+static dissector_handle_t data_handle = NULL;
+static dissector_handle_t rfapi_sdk_handle;
+
+static void dissect_rfapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree);
+
+static gint hf_rfapi_sdk_msg_header_type = -1;
+static gint hf_rfapi_sdk_msg_header_len_ven = -1;
+static gint hf_rfapi_sdk_msg_header_len_body = -1;
+static gint hf_rfapi_sdk_msg_header_len_flag = -1;
+static gint hf_rfapi_sdk_msg_header_len_sequence = -1;
+static gint hf_rfapi_sdk_msg_header_len_timestamp = -1;
+
+static gint  status2 = -1;
+static gint  execnow = -1;
+static gint  scs = -1;
+static gint  slot1 = -1;
+static gint  frame = -1;
+static gint  systemframe = -1;
+static gint  subframe = -1;
+static gint  scs1 = -1;
+static gint  numTxPaths = -1;
+static gint  pathId = -1;
+static gint  txPowerDbm = -1;
+static gint  numCarriers = -1;
+static gint  numPathsPerCarrier = -1;
+static gint  band = -1;
+static gint  pathId1 = -1;
+static gint  bandwidth1 = -1;
+static gint  frequency1 = -1;
+static gint  carrierId = -1;
+static gint  numTrxDevicesh = -1;
+static gint  numAntsPerTrxLayerh = -1;
+static gint  maxNumBeamsPerLayer = -1;
+static gint  maxBeamsPerTrxDeviceLayer = -1;
+static gint  numRfPaths = -1;
+static gint  numBands = -1;
+static gint  minTxPower = -1;
+static gint  maxTxPower = -1;
+static gint  minFreq = -1;
+static gint  maxFreq = -1;
+static gint  minRxGain = -1;
+static gint  maxRxGain = -1;
+static gint  numBeams = -1;
+static gint  newBeamId = -1;
+static gint  oldBeamId = -1;
+static gint  tddSlotMask = -1;
+static gint  numLayers = -1;
+static gint  layerNum = -1;
+static gint  beamSwitchMask = -1;
+static gint  beamId = -1;
+static gint  trxDeviceNum = -1;
+static gint  powerOn = -1;
+static gint  antElement = -1;
+static gint  on_off = -1;
+static gint  rxPhase = -1;
+static gint  rxGain = -1;
+static gint  txPhase = -1;
+static gint  txGain = -1;
+static gint  CodebookIdx = -1;
+static gint  pathId2 = -1;
+
+static gint ett_rfapi_sdk_msg_header = -1;
+static gint ett_rfapi_sdk_msg_phy = -1;
+static gint ett_rfapi_sdk_msg_data = -1;
+static gint ett_rfapi_sdk_msg_data_subtree1 = -1;
+static gint ett_rfapi_sdk_msg_data_subtree2 = -1;
+static gint ett_rfapi_sdk_msg_data_subtree3 = -1;
+static gint ett_rfapi_sdk_msg_data_subtree4 = -1;
+static gint ett_msg_fragment = -1;
+static gint ett_msg_fragments = -1;
+
