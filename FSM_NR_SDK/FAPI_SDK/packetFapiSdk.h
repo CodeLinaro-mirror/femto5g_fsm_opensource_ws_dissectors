@@ -102,6 +102,7 @@ typedef enum
 	PHY_STOP_REQ			= 0x116,
 	PHY_STOP_RESP			= 0x117,
 	TX_CONTROL_MESSAGE  	= 0x140,
+	TX_DATA_MESSAGE  		= 0x143,
 	FAPI_E_SLOT_IND 		= 0x149,
 	FAPI_PDCCH              = 0x150,
 	FAPI_CSI_RS				= 0x151,
@@ -301,6 +302,7 @@ static const value_string fapi_msg_header_string[] = {
 		{PHY_STOP_REQ , "PHY_STOP"},
 		{PHY_STOP_RESP , "PHY_STOP_RESP"},
 		{TX_CONTROL_MESSAGE , "TX_CONTROL_MESSAGE"},
+		{TX_DATA_MESSAGE , "TX_DATA_MESSAGE"},
 		{FAPI_E_SLOT_IND,"FAPI_E_SLOT_IND"},
 		{FAPI_PDCCH,"FAPI_PDCCH"},
 		{FAPI_CSI_RS,"FAPI_CSI_RS"},
@@ -1218,6 +1220,13 @@ static gint hf_fapi_sdk_msg_header_len_numphy = -1;
 static gint hf_fapi_sdk_msg_header_len_phyid =-1;
 static gint hf_fapi_sdk_msg_header_len_phylen=-1;
 /* FAPI msg header ends */
+
+static gint dlPtrsPresent=-1;
+static gint dlDataPduIndex=-1;
+
+static gint PDUcount=-1;
+static gint dlDataPduLength=-1;
+static gint dlDataPduBytes=-1;
 //5G
 static gint PNF_CAPABILITY_RSP_error_code =-1;
 static gint PNF_CAPABILITY_RSP_num_TLV =-1;
@@ -1228,6 +1237,8 @@ static gint ssPbchDigitalBfTechniques= -1;
 static gint prachShortFormats=-1;
 static gint prachRestrictedSets=-1;
 static gint prachMultipleCarriersInABand=-1;
+static gint numberOfPrachSlotsAllowedIna60kHzSlot=-1;
+
 static gint nSsPbchsPerRachOccasion=-1;
 static gint cceMappingType	=-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
@@ -1248,6 +1259,8 @@ static gint pnftype=-1;
 static gint pnfsize=-1;
 static gint pdschMappingTypes=-1;
 static gint pdschAllocationTypes=-1;
+static gint pdschMuMimoOverlap=-1;
+
 static gint pdschVrbToPrbMapping=-1;
 static gint pdschAggregationFactor=-1;
 static gint pdschCbg=-1;
@@ -1267,6 +1280,8 @@ static gint puschDmrsAdditionalPos=-1;
 static gint puschCbg=-1;
 static gint puschMappingTypes=-1;
 static gint puschAllocationTypes=-1;
+static gint puschMuMimoOverlap=-1;
+
 static gint puschVrbToPrbMapping=-1;
 static gint puschAggregationFactor=-1;
 static gint puschLbrm=-1;
@@ -1324,6 +1339,8 @@ static gint  minSsPbchBurstPeriodicity=-1;
 static gint  maxSsPbchBlocksPerSlot=-1;
 //Prach
 static gint  maxPrachFdOccasionsInASlot=-1;
+static gint  maxPrachFdOccasionsInASlotPerCarrier=-1;
+
 static gint  maxRootSequencesPerSlotPerFd=-1;
 static gint  supportedSubcarrierSpacingsPrachShort=-1;
 static gint  supportedSubcarrierSpacingsPrachLong=-1;
@@ -1332,6 +1349,8 @@ static gint  maxPdcchsPerSlot=-1;
 //pucch
 static gint  pucchPolarMaxK=-1;
 static gint  pucchPolarMaxN=-1;
+static gint  pucchUciMaxE=-1;
+
 static gint  maxPucchsPerSlot=-1;
 static gint  P2=-1;
 //pdsch
@@ -1343,10 +1362,18 @@ static gint  K3=-1;
 //pusch
 static gint  maxPuschHarqProcesses=-1;
 static gint  maxPuschTransportBlocks=-1;
+static gint  maxUciOnlyPuschs=-1;
+static gint  puschUciMaxK=-1;
+static gint  puschUciMaxN=-1;
+static gint  puschUciMaxE=-1;
+
+
 static gint  N41=-1;
 static gint  N42=-1;
 static gint  P1=-1;
 static gint  K4=-1;
+static gint  maxDurationWithinReTxInSlots=-1;
+
 //csiRs
 static gint  maxNumPortsNzpTxPerSymbol=-1;
 static gint  maxNumAggrPortsNzpTxPerSlot=-1;
@@ -1357,7 +1384,9 @@ static gint  maxNumRepetitionsPerUe=-1;
 static gint  maxNumAggrPortsPerUe=-1;
 static gint  maxNumAggrPortsPerSlot=-1;
 //Misc
-static gint  usersPerSlot=-1;
+static gint  dlusersPerSlot=-1;
+static gint  ulusersPerSlot=-1;
+
 //pnf_confgi_req
 static gint tag=-1;
 static gint length=-1;
@@ -1421,6 +1450,7 @@ static gint  shiftIndex=-1;
 static gint  precoderGranularity=-1;
 static gint  nId=-1;
 static gint  txnId=-1;
+static gint  nId1=-1;
 static gint  dmrsSubcarrier0Reference=-1;
 static gint  nPdcch=-1;
 static gint  pdcch=-1;
@@ -1432,7 +1462,9 @@ static gint  payloadSizeInBits=-1;
 static gint  payload=-1;
 static gint  betaPdcch=-1;
 static gint  cycleLength=-1;
-static gint  precoderIndices=-1;
+static gint  nCsiRsPorts=-1;
+
+//static gint  precoderIndices=-1;
 static gint  physCellId=-1;
 static gint  digBfIndices=-1;
 static gint  betaPss=-1;
@@ -1471,6 +1503,10 @@ static gint  startSymbol=-1;
 static gint  symbolLength=-1;
 static gint  vrbToPrbMapping=-1;
 static gint  prgSize=-1;
+static gint  precoderCycleLength=-1;
+static gint  precoderIndices=-1;
+
+
 static gint  nPrg=-1;
 static gint  Num_nPrg=-1;
 static gint  pmi=-1;
