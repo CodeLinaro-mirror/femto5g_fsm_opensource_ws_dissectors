@@ -1,4 +1,4 @@
-/* packetFapiSdk.c
+/* packetrfapi.c
 * Copyright (c) 2019 The Linux Foundation. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -207,8 +207,12 @@ void proto_register_rfapi_sdk(void)
     { "oldBeamId", "rfapi_sdk.msg_oldBeamId.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &tddSlotMask,
-    { "tddSlotMask", "rfapi_sdk.msg_tddSlotMask.len_body",
+    { &tddSlotMaskTx,
+    { "tddSlotMaskTx", "rfapi_sdk.msg_tddSlotMaskTx.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &tddSlotMaskRx,
+    { "tddSlotMaskRx", "rfapi_sdk.msg_tddSlotMaskRx.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &numLayers,
@@ -219,12 +223,24 @@ void proto_register_rfapi_sdk(void)
     { "layerNum", "rfapi_sdk.msg_layerNum.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &beamSwitchMask,
-    { "beamSwitchMask", "rfapi_sdk.msg_beamSwitchMask.len_body",
+    { &beamSwitchMaskTx,
+    { "beamSwitchMaskTx", "rfapi_sdk.msg_beamSwitchMaskTx.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &beamSwitchMaskRx,
+    { "beamSwitchMaskRx", "rfapi_sdk.msg_beamSwitchMaskRx.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &beamId,
     { "beamId", "rfapi_sdk.msg_beamId.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &beamIdTx,
+    { "beamIdTx", "rfapi_sdk.msg_beamIdTx.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &beamIdRx,
+    { "beamIdRx", "rfapi_sdk.msg_beamIdRx.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &trxDeviceNum,
@@ -649,9 +665,15 @@ dissect_rf_set_slot_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
   proto_tree* rfapi_sdk_msg_dsc21 = NULL;
   proto_tree* rfapi_sdk_msg_dsc22 = NULL;
   rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  tddSlotMaskt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, tddSlotMaskTx, tvb, *plen, 2, tddSlotMaskt);
+  *plen += 2;
+  tddSlotMaskt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, tddSlotMaskRx, tvb, *plen, 2, tddSlotMaskt);
+  *plen += 2;
   exectime1 = sci_tvb_get_ntohl(tvb, *plen);
   ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen, 4,
-  "execTime: %d",exectime1);
+  "execTimeTx: %d",exectime1);
   rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
   frameT = sci_tvb_get_ntohs(tvb, *plen);
   systemframet = bitExtracted(frameT,10,1);
@@ -666,31 +688,52 @@ dissect_rf_set_slot_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
   scst = tvb_get_guint8(tvb, *plen);
   proto_tree_add_uint(rfapi_sdk_msg_dsc20, scs, tvb, *plen, 1, scst);
   *plen += 1;
-  tddSlotMaskt = sci_tvb_get_ntohs(tvb, *plen);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc20, tddSlotMask, tvb, *plen, 2, tddSlotMaskt);
-  *plen += 2;
+  exectime1 = sci_tvb_get_ntohl(tvb, *plen);
+  ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen, 4,
+  "execTimeRx: %d",exectime1);
+  rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+  frameT = sci_tvb_get_ntohs(tvb, *plen);
+  systemframet = bitExtracted(frameT,10,1);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc20, systemframe, tvb, *plen, 1, systemframet);
+  subframet = bitExtracted(frameT,6,11);
+  *plen += 1;
+  proto_tree_add_uint(rfapi_sdk_msg_dsc20, subframe, tvb, *plen, 1, subframet);
+  *plen += 1;
+  slott = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc20, slot1, tvb, *plen, 1, slott);
+  *plen += 1;
+  scst = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc20, scs, tvb, *plen, 1, scst);
+  *plen += 1;
   numLayerst = tvb_get_guint8(tvb, *plen);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc20, numLayers, tvb, *plen, 1, numLayerst);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, numLayers, tvb, *plen, 1, numLayerst);
   *plen += 1;
   for (num_Layerst = 0; num_Layerst < numLayerst; num_Layerst++)
   {
-    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen, 32,
-    "numLayer[%d]",num_Layerst);
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen,
+          SIZE_OF_DATA_PER_LAYER, "numLayer[%d]",num_Layerst);
     rfapi_sdk_msg_dsc21 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
     layerNumt = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc21, layerNum, tvb, *plen, 2, layerNumt);
     *plen += 2;
     beamSwitchMaskt = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc21, beamSwitchMask, tvb, *plen, 2, beamSwitchMaskt);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc21, beamSwitchMaskTx, tvb, *plen, 2, beamSwitchMaskt);
+    *plen += 2;
+    beamSwitchMaskt = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc21, beamSwitchMaskRx, tvb, *plen, 2, beamSwitchMaskt);
     *plen += 2;
     for (num_Symbols = 0; num_Symbols < NUM_SYMBOLS_PER_SLOT; num_Symbols++)
     {
-      ti2 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc21, proto_rfapi_sdk, tvb, *plen, 2,
-      "symbol[%d]",num_Symbols);
+      ti2 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc21, proto_rfapi_sdk, tvb, *plen,
+            SIZE_OF_DATA_PER_SLOT,"symbol[%d]",num_Symbols);
       rfapi_sdk_msg_dsc22 = proto_item_add_subtree(ti2, ett_rfapi_sdk_msg_data_subtree1);
       beamIdt = sci_tvb_get_ntohs(tvb, *plen);
-      proto_tree_add_uint(rfapi_sdk_msg_dsc22, beamId, tvb, *plen, 2, beamIdt);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc22, beamIdTx, tvb, *plen, 2, beamIdt);
       *plen += 2;
+      beamIdt = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc22, beamIdRx, tvb, *plen, 2, beamIdt);
+      *plen += 2;
+
     }
   }
 }

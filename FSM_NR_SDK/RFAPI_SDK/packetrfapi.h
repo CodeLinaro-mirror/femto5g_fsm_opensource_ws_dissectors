@@ -1,4 +1,4 @@
-/* packetFapiSdk.h
+/* packetrfapi.h
 * Copyright (c) 2019 The Linux Foundation. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -17,6 +17,9 @@
 #define htonl(A) (A)
 #define ntohs(A) (A)
 #define ntohl(A) (A)
+#define SIZE_OF_DATA_PER_SLOT 4
+#define SIZE_OF_DATA_PER_LAYER 62
+
 #elif ENDIANESS == LITTLE_ENDIAN
 #define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
                          (((unsigned short)(A) & 0x00ff) << 8))
@@ -175,11 +178,15 @@ static gint  maxRxGain = -1;
 static gint  numBeams = -1;
 static gint  newBeamId = -1;
 static gint  oldBeamId = -1;
-static gint  tddSlotMask = -1;
+static gint  tddSlotMaskTx = -1;
+static gint  tddSlotMaskRx = -1;
 static gint  numLayers = -1;
 static gint  layerNum = -1;
-static gint  beamSwitchMask = -1;
+static gint  beamSwitchMaskTx = -1;
+static gint  beamSwitchMaskRx = -1;
 static gint  beamId = -1;
+static gint  beamIdTx = -1;
+static gint  beamIdRx = -1;
 static gint  trxDeviceNum = -1;
 static gint  powerOn = -1;
 static gint  antElement = -1;
