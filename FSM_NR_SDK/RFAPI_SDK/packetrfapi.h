@@ -40,32 +40,34 @@
 
 typedef enum
 {
-  RF_ENABLE_REQ = 0x0b,
-  RF_ENABLE_RSP = 0x0c,
-  RF_DISABLE_REQ = 0x0d,
-  RF_DISABLE_RSP = 0x0e,
-  RF_SET_TX_POWER_REQ = 0x0f,
-  RF_SET_TX_POWER_RSP = 0x010,
-  RF_CONFIG_REQ = 0x09,
-  RF_CONFIG_RSP = 0x0a,
-  RF_SET_HW_CONFIG_REQ = 0x01,
-  RF_SET_HW_CONFIG_RSP = 0x02,
-  RF_START_REQ = 0x05,
-  RF_START_RSP = 0x06,
-  RF_STOP_REQ = 0x07,
-  RF_STOP_RSP = 0x08,
-  RF_LOAD_BEAM_REQ = 0x0015,
-  RF_LOAD_BEAM_RSP = 0x0016,
-  RF_TRX_DEVICE_CTRL_REQ = 0x0017,
-  RF_TRX_DEVICE_CTRL_RSP = 0x0018,
-  RF_SET_SLOT_CONFIG_REQ = 0x0019,
-  RF_SET_SLOT_CONFIG_RSP = 0x001a,
-  RF_SET_BEAM_TABLE_REQ = 0x0011,
-  RF_SET_BEAM_TABLE_RSP = 0x0012,
-  RF_GET_BEAM_TABLE_REQ = 0x0013,
-  RF_GET_BEAM_TABLE_RSP = 0x0014,
-} RFAPI_E_MSG_TYPE;
+  RF_SET_HW_CONFIG_REQ     = 0x0001,
+  RF_SET_HW_CONFIG_RSP     = 0x0002,
+  RF_GET_CAPABILITIES_REQ  = 0x0003,
+  RF_GET_CAPABILITIES_RSP  = 0x0004,
+  RF_START_REQ             = 0x0005,
+  RF_START_RSP             = 0x0006,
+  RF_STOP_REQ              = 0x0007,
+  RF_STOP_RSP              = 0x0008,
+  RF_CONFIG_REQ            = 0x0009,
+  RF_CONFIG_RSP            = 0x000a,
+  RF_ENABLE_REQ            = 0x000b,
+  RF_ENABLE_RSP            = 0x000c,
+  RF_DISABLE_REQ           = 0x000d,
+  RF_DISABLE_RSP           = 0x000e,
+  RF_SET_TX_POWER_REQ      = 0x000f,
+  RF_SET_TX_POWER_RSP      = 0x0010,
+  RF_SET_BEAM_TABLE_REQ    = 0x0011,
+  RF_SET_BEAM_TABLE_RSP    = 0x0012,
+  RF_GET_BEAM_TABLE_REQ    = 0x0013,
+  RF_GET_BEAM_TABLE_RSP    = 0x0014,
+  RF_LOAD_BEAM_REQ         = 0x0015,
+  RF_LOAD_BEAM_RSP         = 0x0016,
+  RF_TRX_DEVICE_CTRL_REQ   = 0x0017,
+  RF_TRX_DEVICE_CTRL_RSP   = 0x0018,
+  RF_SET_SLOT_CONFIG_REQ   = 0x0019,
+  RF_SET_SLOT_CONFIG_RSP   = 0x001a,
 
+} RFAPI_E_MSG_TYPE;
 
 static const value_string rfapi_scs_freq_string[] = {
   { 1 , "15kHz"},
@@ -105,6 +107,8 @@ static const value_string rfapi_status_string[] = {
 static const value_string rfapi_msg_header_string[] = {
   { RF_START_REQ, "RF_START_REQ"},
   { RF_STOP_RSP, "RF_STOP_RSP"},
+  { RF_GET_CAPABILITIES_REQ, "RF_GET_CAPABILITIES_REQ"},
+  { RF_GET_CAPABILITIES_RSP, "RF_GET_CAPABILITIES_RSP"},
   { RF_START_RSP, "RF_START_RSP"},
   { RF_ENABLE_REQ, "RF_ENABLE_REQ"},
   { RF_DISABLE_REQ, "RF_DISABLE_REQ"},
@@ -197,6 +201,12 @@ static gint  txPhase = -1;
 static gint  txGain = -1;
 static gint  CodebookIdx = -1;
 static gint  pathId2 = -1;
+static gint  maxBeamSwitchesPerSlot;
+static gint  maxComponentCarriers;
+static gint  maxBeamsInTrxDeviceLayer;
+static gint  maxBeamsInTablePerLayer;
+static gint  minTxSlotLatency;
+static gint  minRxSlotLatency;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;

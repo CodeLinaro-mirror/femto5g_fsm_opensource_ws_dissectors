@@ -279,6 +279,30 @@ void proto_register_rfapi_sdk(void)
     { "CodebookIdx", "rfapi_sdk.msg_CodebookIdx.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &maxBeamSwitchesPerSlot,
+    { "maxBeamSwitchesPerSlot", "rfapi_sdk.msg_maxBeamSwitchesPerSlot.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &maxComponentCarriers,
+    { "maxComponentCarriers", "rfapi_sdk.msg_maxComponentCarriers.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &maxBeamsInTrxDeviceLayer,
+    { "maxBeamsInTrxDeviceLayer", "rfapi_sdk.msg_maxBeamsInTrxDeviceLayer.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &maxBeamsInTablePerLayer,
+    { "maxBeamsInTablePerLayer", "rfapi_sdk.msg_maxBeamsInTablePerLayer.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &minTxSlotLatency,
+    { "minTxSlotLatency", "rfapi_sdk.msg_minTxSlotLatency.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &minRxSlotLatency,
+    { "minRxSlotLatency", "rfapi_sdk.msg_minRxSlotLatency.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
   };
 
   static gint* ett[] = {
@@ -364,6 +388,21 @@ int
 bitExtracted(guint16 number, int k, int p)
 {
   return (((1 << k) - 1) & (number >> (p - 1)));
+}
+
+int
+has_message_data(guint16 header_type)
+{
+  switch(header_type)
+  {
+    case RF_START_REQ:
+    case RF_STOP_REQ:
+    case RF_GET_BEAM_TABLE_REQ:
+    case RF_GET_CAPABILITIES_REQ:
+      return 0;
+    default:
+      return 1;
+  }
 }
 
 static void
@@ -597,6 +636,50 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
     proto_tree_add_int(rfapi_sdk_msg_dsc20, maxRxGain, tvb, *plen, 2, a);
     *plen += 2;
   }
+}
+
+static void
+dissect_rf_get_capabilities_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint8  maxBeamSwitchesPerSlot_temp;
+  guint32  size;
+  guint8  maxComponentCarriers_temp;
+  guint16  maxBeamsInTrxDeviceLayer_temp;
+  guint16  maxBeamsInTablePerLayer_temp;
+  guint16  minTxSlotLatency_temp;
+  guint16  minRxSlotLatency_temp;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  maxBeamSwitchesPerSlot_temp = tvb_get_guint8(tvb, *plen);
+  size = sizeof(maxBeamSwitchesPerSlot_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamSwitchesPerSlot, tvb, *plen, size,
+                      maxBeamSwitchesPerSlot_temp);
+  *plen += size;
+  maxComponentCarriers_temp = tvb_get_guint8(tvb, *plen);
+  size = sizeof(maxComponentCarriers_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxComponentCarriers, tvb, *plen, size,
+                      maxComponentCarriers_temp);
+  *plen += size;
+  maxBeamsInTrxDeviceLayer_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxBeamsInTrxDeviceLayer_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTrxDeviceLayer, tvb, *plen, size,
+                      maxBeamsInTrxDeviceLayer_temp);
+  *plen += size;
+  maxBeamsInTablePerLayer_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxBeamsInTablePerLayer_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTablePerLayer, tvb, *plen, size,
+                      maxBeamsInTablePerLayer_temp);
+  *plen += size;
+  minTxSlotLatency_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minTxSlotLatency_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, minTxSlotLatency, tvb, *plen, size,
+                      minTxSlotLatency_temp);
+  *plen += size;
+  minRxSlotLatency_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minRxSlotLatency_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, minRxSlotLatency, tvb, *plen, size,
+                      minRxSlotLatency_temp);
+  *plen += size;
 }
 
 static void
@@ -1579,71 +1662,74 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
     "Message Data (%s)", val_to_str(msg_type, rfapi_msg_header_string, "Unknown"));
   switch (msg_type)
   {
-  case RF_SET_BEAM_TABLE_REQ:
-    dissect_rf_set_beam_table_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_SLOT_CONFIG_REQ:
-    dissect_rf_set_slot_config_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_TRX_DEVICE_CTRL_REQ:
-    dissect_rf_trx_device_ctrl_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_LOAD_BEAM_REQ:
-    dissect_rf_load_beam_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_ENABLE_REQ:
-    dissect_rf_enable_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_DISABLE_REQ:
-    dissect_rf_disable_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_TX_POWER_REQ:
-    dissect_rf_set_tx_power_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_CONFIG_REQ:
-    dissect_rf_config_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_HW_CONFIG_REQ:
-    dissect_rf_hw_config_req(tvb, pinfo, ti, plen);
-    break;
-  case RF_STOP_RSP:
-    dissect_rf_stop_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_START_RSP:
-    dissect_rf_start_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_HW_CONFIG_RSP:
-    dissect_rf_hw_config_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_CONFIG_RSP:
-    dissect_rf_config_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_TX_POWER_RSP:
-    dissect_rf_set_tx_power_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_DISABLE_RSP:
-    dissect_rf_disable_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_SLOT_CONFIG_RSP:
-    dissect_rf_set_slot_config_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_TRX_DEVICE_CTRL_RSP:
-    dissect_rf_trx_device_ctrl_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_LOAD_BEAM_RSP:
-    dissect_rf_load_beam_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_ENABLE_RSP:
-    dissect_rf_enable_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_SET_BEAM_TABLE_RSP:
-    dissect_rf_set_beam_table_rsp(tvb, pinfo, ti, plen);
-    break;
-  case RF_GET_BEAM_TABLE_RSP:
-    dissect_rf_get_beam_table_rsp(tvb, pinfo, ti, plen);
-    break;
-  default:
-    proto_item_append_text(ti, " Dissecting of this message type is not supported");
+    case RF_SET_BEAM_TABLE_REQ:
+      dissect_rf_set_beam_table_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_SLOT_CONFIG_REQ:
+      dissect_rf_set_slot_config_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_TRX_DEVICE_CTRL_REQ:
+      dissect_rf_trx_device_ctrl_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_LOAD_BEAM_REQ:
+      dissect_rf_load_beam_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_ENABLE_REQ:
+      dissect_rf_enable_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_DISABLE_REQ:
+      dissect_rf_disable_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_TX_POWER_REQ:
+      dissect_rf_set_tx_power_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_CONFIG_REQ:
+      dissect_rf_config_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_HW_CONFIG_REQ:
+      dissect_rf_hw_config_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_STOP_RSP:
+      dissect_rf_stop_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_START_RSP:
+      dissect_rf_start_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_HW_CONFIG_RSP:
+      dissect_rf_hw_config_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_CONFIG_RSP:
+      dissect_rf_config_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_TX_POWER_RSP:
+      dissect_rf_set_tx_power_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_DISABLE_RSP:
+      dissect_rf_disable_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_SLOT_CONFIG_RSP:
+      dissect_rf_set_slot_config_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_TRX_DEVICE_CTRL_RSP:
+      dissect_rf_trx_device_ctrl_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_LOAD_BEAM_RSP:
+      dissect_rf_load_beam_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_ENABLE_RSP:
+      dissect_rf_enable_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_BEAM_TABLE_RSP:
+      dissect_rf_set_beam_table_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_BEAM_TABLE_RSP:
+      dissect_rf_get_beam_table_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_CAPABILITIES_RSP:
+      dissect_rf_get_capabilities_rsp(tvb, pinfo, ti, plen);
+      break;
+    default:
+      proto_item_append_text(ti, " Dissecting of this message type is not supported");
   }
 }
 
@@ -1654,8 +1740,8 @@ dissect_rfapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
   proto_tree* rfapi_sdk_msg_header_tree = NULL;
   guint16 msg_header_val;
   guint8 val8;
-  guint16 msg_header_type1 = 0;
-  guint32 msg_header_type = 0;
+  guint16 msg_header_type = 0;
+  guint32 msg_header_timestamp = 0;
   guint32 len = 0;
   if (tree == NULL) return;
   if (check_col(pinfo->cinfo, COL_PROTOCOL))
@@ -1663,8 +1749,8 @@ dissect_rfapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
   ti = proto_tree_add_protocol_format(tree, proto_rfapi_sdk, tvb, len, 11,
     "Common Message Header");
   rfapi_sdk_msg_header_tree = proto_item_add_subtree(ti, ett_rfapi_sdk_msg_header);
-  msg_header_type1 = sci_tvb_get_ntohs(tvb, len);
-  proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_type, tvb, len, 2, msg_header_type1);
+  msg_header_type = sci_tvb_get_ntohs(tvb, len);
+  proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_type, tvb, len, 2, msg_header_type);
   len += 2;
   vend_spec_len = sci_tvb_get_ntohs(tvb, len);
   proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_len_ven, tvb, len, 2, vend_spec_len);
@@ -1678,11 +1764,11 @@ dissect_rfapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
   msg_header_val = tvb_get_guint8(tvb, len);
   proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_len_sequence, tvb, len, 1, msg_header_val);
   len += 1;
-  msg_header_type = sci_tvb_get_ntohl(tvb, len);
-  proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_len_timestamp, tvb, len, 4, msg_header_type);
+  msg_header_timestamp = sci_tvb_get_ntohl(tvb, len);
+  proto_tree_add_uint(rfapi_sdk_msg_header_tree, hf_rfapi_sdk_msg_header_len_timestamp, tvb, len, 4, msg_header_timestamp);
   len += 4;
-  if(msg_header_type1 != RF_START_REQ && msg_header_type1 != RF_STOP_REQ && msg_header_type1 != RF_GET_BEAM_TABLE_REQ)
+  if(has_message_data(msg_header_type))
   {
-     dissect_rfapi_msg_data(tvb, pinfo, tree, msg_header_type1, &len);
+     dissect_rfapi_msg_data(tvb, pinfo, tree, msg_header_type, &len);
   }
 }
