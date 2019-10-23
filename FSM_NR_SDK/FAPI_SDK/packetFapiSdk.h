@@ -23,21 +23,21 @@
 #define SF_MASK          (0x000F)       /* Sub-frame Number */
 /* Net To Host and Host to Net Macros */
 #if ENDIANESS == BIG_ENDIAN
-  #define htons(A) (A)
-  #define htonl(A) (A)
-  #define ntohs(A) (A)
-  #define ntohl(A) (A)
-#elif ENDIANESS == LITTLE_ENDIAN
-  #define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
-                         (((unsigned short)(A) & 0x00ff) << 8))
-  #define htonl(A) ((((unsigned long)(A) & 0xff000000) >> 24) | \
-                         (((unsigned long)(A) & 0x00ff0000) >> 8)  | \
-                         (((unsigned long)(A) & 0x0000ff00) << 8)  | \
-                         (((unsigned long)(A) & 0x000000ff) << 24))
-  #define ntohs  htons
-  #define ntohl  htonl
-#else
-  #error: "Must define one of BIG_ENDIAN or LITTLE_ENDIAN"
+	#define htons(A) (A)
+	#define htonl(A) (A)
+	#define ntohs(A) (A)
+	#define ntohl(A) (A)
+	#elif ENDIANESS == LITTLE_ENDIAN
+	#define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
+	(((unsigned short)(A) & 0x00ff) << 8))
+	#define htonl(A) ((((unsigned long)(A) & 0xff000000) >> 24) | \
+	(((unsigned long)(A) & 0x00ff0000) >> 8)  | \
+	(((unsigned long)(A) & 0x0000ff00) << 8)  | \
+	(((unsigned long)(A) & 0x000000ff) << 24))
+	#define ntohs  htons
+	#define ntohl  htonl
+	#else
+	#error: "Must define one of BIG_ENDIAN or LITTLE_ENDIAN"
 #endif
 #define ntohll(x) (((_int64)(ntohl((int)((x << 32) >> 32))) << 32) | (unsigned int)ntohl(((int)(x >> 32))))
 #define htonll(x) ntohll(x)
@@ -52,9 +52,9 @@ pdu_lengths_t	dl_pdu_lengths[MAX_DL_TX_PDUS];
 guint32			dl_pdu_lengths_idx = 0;
 pdu_lengths_t	ul_pdu_lengths[MAX_UL_IND_PDUS];
 /*********************************
- *  MAC-PHY Interface message
- *  types
- *********************************/
+	*  MAC-PHY Interface message
+	*  types
+*********************************/
 typedef enum
 {
 	FAPI_E_PARAM_REQ		= 0x00,
@@ -105,7 +105,9 @@ typedef enum
 	TX_CONTROL_MESSAGE  	= 0x140,
 	RX_CONTROL_MESSAGE		= 0x142,
 	TX_DATA_MESSAGE  		= 0x143,
+	ULSCH_Decode_indication = 0x144,
 	RX_DATA_MESSAGE			= 0x145,
+	UCI_INDICATION			= 0x146,
 	FAPI_E_SLOT_IND 		= 0x149,
 	FAPI_PDCCH              = 0x150,
 	FAPI_CSI_RS				= 0x151,
@@ -284,30 +286,32 @@ static const value_string fapi_msg_header_string[] = {
 	{ FAPI_E_RX_VSM_NI_IND  , "FAPI_E_RX_VSM_NI_IND"},
 	{ FAPI_E_VSM_CFG_REPORT , "FAPI_E_CFG_REPORT"},
 	{ FAPI_E_VSM_INFRA_REQ  , "FAPI_E_VSM_INFRA_REQ"},
-		{PNF_CAPABILITY_REQ , "PNF_CAPABILITY_REQ"},
-		{PHY_CAPABILITY_REQ , "PHY_CAPABILITY_REQ"},
-		{FAPI_E_PNF_CAPABILITY_RSP , "PNF_CAPABILITY_RSP"},
-		{PNF_CONFIG_REQ , "PNF_CONFIG_REQ"},
-		{PNF_CONFIG_RESP , "PNF_CONFIG_RESP"},
-		{PNF_Start_request , "PNF_Start_request"},
-		{PNF_START_RESP , "PNF_START_RESP"},
-		{PNF_STOP_REQ , "PNF_STOP_REQ"},
-		{PNF_STOP_RESP , "PNF_STOP_RESP"},
-		{PHY_CAPABILITY_RESP , "PHY_CAPABILITY_RESP"},
-		{PHY_CONFIG_RESP , "PHY_CONFIG_RESP"},
-		{PHY_CONFIG_REQ , "PHY_CONFIG_REQ"},
-		{PHY_START_REQ , "PHY_START"},
-		{PHY_START_RESP , "PHY_START_RESP"},
-		{PHY_STOP_REQ , "PHY_STOP"},
-		{PHY_STOP_RESP , "PHY_STOP_RESP"},
-		{TX_CONTROL_MESSAGE , "TX_CONTROL_MESSAGE"},
-		{Error_Indication	,"Error_Indication	"},
-		{RX_CONTROL_MESSAGE , "RX_CONTROL_MESSAGE"},
-		{TX_DATA_MESSAGE , "TX_DATA_MESSAGE"},
-		{RX_DATA_MESSAGE , "RX_DATA_MESSAGE"},
-		{FAPI_E_SLOT_IND,"FAPI_E_SLOT_IND"},
-		{FAPI_PDCCH,"FAPI_PDCCH"},
-		{FAPI_CSI_RS,"FAPI_CSI_RS"},
+	{PNF_CAPABILITY_REQ , "PNF_CAPABILITY_REQ"},
+	{PHY_CAPABILITY_REQ , "PHY_CAPABILITY_REQ"},
+	{FAPI_E_PNF_CAPABILITY_RSP , "PNF_CAPABILITY_RSP"},
+	{PNF_CONFIG_REQ , "PNF_CONFIG_REQ"},
+	{PNF_CONFIG_RESP , "PNF_CONFIG_RESP"},
+	{PNF_Start_request , "PNF_Start_request"},
+	{PNF_START_RESP , "PNF_START_RESP"},
+	{PNF_STOP_REQ , "PNF_STOP_REQ"},
+	{PNF_STOP_RESP , "PNF_STOP_RESP"},
+	{PHY_CAPABILITY_RESP , "PHY_CAPABILITY_RESP"},
+	{PHY_CONFIG_RESP , "PHY_CONFIG_RESP"},
+	{PHY_CONFIG_REQ , "PHY_CONFIG_REQ"},
+	{PHY_START_REQ , "PHY_START"},
+	{PHY_START_RESP , "PHY_START_RESP"},
+	{PHY_STOP_REQ , "PHY_STOP"},
+	{PHY_STOP_RESP , "PHY_STOP_RESP"},
+	{TX_CONTROL_MESSAGE , "TX_CONTROL_MESSAGE"},
+	{Error_Indication	,"Error_Indication	"},
+	{RX_CONTROL_MESSAGE , "RX_CONTROL_MESSAGE"},
+	{TX_DATA_MESSAGE , "TX_DATA_MESSAGE"},
+	{RX_DATA_MESSAGE , "RX_DATA_MESSAGE"},
+	{FAPI_E_SLOT_IND,"FAPI_E_SLOT_IND"},
+	{UCI_INDICATION,"UCI_INDICATION"},
+	{FAPI_PDCCH,"FAPI_PDCCH"},
+	{FAPI_CSI_RS,"FAPI_CSI_RS"},
+	{ULSCH_Decode_indication,"ULSCH_Decode_indication"},
 	{ 0, NULL }
 };
 /* FAPI Error Codes */
@@ -363,6 +367,19 @@ static const value_string PNF_stop_RESP_error_codes_string[] = {
 	{MSG_OK				, "PNF MSG_OK"},
 	{MSG_INVALID_STATE	, "PNF Stop.response was received when PNF was not in PNF Running state"},
 	{ 0, NULL }
+};
+//pusch_error
+static const value_string FAPI_E_ERROR_CODEs[] = {
+	{0		, "FAPI_E_MSG_OK"},
+	{1		, "FAPI_E_MSG_INVALID_STATE"},
+	{2		, "FAPI_E_MSG_INVALID_CONFIG"},
+	{3	    , "FAPI_E_SFN_OUT_OF_SYNC"},
+	{4		, "FAPI_E_MSG_SLOT_ERR"},
+	{5		, "FAPI_E_MSG_BCH_MISSING"},
+	{6		, "FAPI_E_MSG_INVALID_SFN"},
+	{7	    , "FAPI_E_MSG_UL_DCI_ERR"},
+	{8	    , "FAPI_E_MSG_TX_ERR"},
+	{ 0		, NULL }
 };
 /* FAPI Sub Error Codes */
 static const value_string fapi_msg_sub_error_codes_string[] = {
@@ -777,7 +794,7 @@ static const value_string fapi_msg_data_dl_pdu_type_string[] = {
 	{DLSCH_PDU	 , "DLSCH_PDU" },
 	{PCH_PDU	 , "PCH_PDU"   },
 	{rel8ETM_DLSCH_PDU, "ETM_DLSCH_PDU"},
-    { 0, NULL }
+	{ 0, NULL }
 };
 static const value_string fapi_msg_data_dl_pdu_type_release10_string[] = {
 	{DCI_DL_PDU	 , "DCI_DL_PDU"},
@@ -812,21 +829,21 @@ static const value_string fapi_msg_data_ul_pdu_type_string[] = {
 static const value_string fapi_msg_data_hi_dci0_pdu_type_string[] = {
 	{HI_PDU		, "HI_PDU"    },
 	{DCI_UL_PDU	, "DCI_UL_PDU"},
-    {0, NULL        }
+	{0, NULL        }
 };
 static const value_string fapi_msg_data_dl_ant_method_string[] = {
-        { 0, "Single Ant. Port 0" },
-        { 1, "TX Diversity" },
-        { 2, "Large Delay CDD" },
-        { 3, "CL Spacial Multiplexing" },
-        { 4, "Multi User MIMO" },
-        { 5, "CL Rank 1 Precoding" },
-        { 6, "Single Ant. Port 5" },
-		{ 7, "Single Ant. Port 7" },
-		{ 8, "Single Ant. Port 8" },
-		{ 9, "Dual Layer TX Port 7&8" },
-		{10, "Up to 8 Layer TX" },
-        { 0, NULL }
+    { 0, "Single Ant. Port 0" },
+    { 1, "TX Diversity" },
+    { 2, "Large Delay CDD" },
+    { 3, "CL Spacial Multiplexing" },
+    { 4, "Multi User MIMO" },
+    { 5, "CL Rank 1 Precoding" },
+    { 6, "Single Ant. Port 5" },
+	{ 7, "Single Ant. Port 7" },
+	{ 8, "Single Ant. Port 8" },
+	{ 9, "Dual Layer TX Port 7&8" },
+	{10, "Up to 8 Layer TX" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_ul_ant_method_string[] = {
 	{ 0, "Single Ant. Port 10" },
@@ -834,54 +851,54 @@ static const value_string fapi_msg_data_ul_ant_method_string[] = {
 	{ 0, NULL }
 };
 static const value_string fapi_msg_data_pa_string[] = {
-        { 0, "-6 dB" },
-        { 1, "-4.77 dB" },
-        { 2, "-3 dB" },
-        { 3, "-1.77 dB" },
-        { 4, "0 dB" },
-        { 5, "1 dB" },
-        { 6, "2 dB" },
-        { 7, "3 dB" },
-        { 0, NULL }
+    { 0, "-6 dB" },
+    { 1, "-4.77 dB" },
+    { 2, "-3 dB" },
+    { 3, "-1.77 dB" },
+    { 4, "0 dB" },
+    { 5, "1 dB" },
+    { 6, "2 dB" },
+    { 7, "3 dB" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_dl_dci_format_string[] = {
-        { 0, "1"  },
-        { 1, "1A" },
-        { 2, "1B" },
-        { 3, "1C" },
-        { 4, "1D" },
-        { 5, "2"  },
-        { 6, "2A" },
-		{ 7, "2B" },
-		{ 8, "2C" },
-		{ 0, NULL }
+    { 0, "1"  },
+    { 1, "1A" },
+    { 2, "1B" },
+    { 3, "1C" },
+    { 4, "1D" },
+    { 5, "2"  },
+    { 6, "2A" },
+	{ 7, "2B" },
+	{ 8, "2C" },
+	{ 0, NULL }
 };
 static const value_string fapi_msg_data_ul_dci_format_string[] = {
-        { 0, "0"  },
-        { 1, "3"  },
-        { 2, "3A" },
-		{ 3, "4" },
-        { 0, NULL }
+    { 0, "0"  },
+    { 1, "3"  },
+    { 2, "3A" },
+	{ 3, "4" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_ack_nack_string[] = {
-        { 0, "NACK TB0 & TB1" },
-        { 1, "ACK TB0, NACK TB1" },
-        { 2, "NACK TB0, ACK TB1" },
-        { 3, "ACK TB0 & TB1" },
-        { 0, NULL }
+    { 0, "NACK TB0 & TB1" },
+    { 1, "ACK TB0, NACK TB1" },
+    { 2, "NACK TB0, ACK TB1" },
+    { 3, "ACK TB0 & TB1" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_ack_nack_presence_string[] = {
 	{ 0, "ACK/NACK Not Present" },
 	{ 1, "ACK/NACK Present for TB0" },
-    { 2, "ACK/NACK Present for TB1" },
-    { 3, "ACK/NACK Present for TB0 & TB1" },
+	{ 2, "ACK/NACK Present for TB1" },
+	{ 3, "ACK/NACK Present for TB0 & TB1" },
 	{ 0, NULL }
 };
 static const value_string fapi_msg_data_param_type_string[] = {
-        { 0, "NUM" },
-        { 1, "DATA" },
-        { 2, "NUM ARRAY" },
-        { 0, NULL }
+    { 0, "NUM" },
+    { 1, "DATA" },
+    { 2, "NUM ARRAY" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_all_type_string[] = {
 	{0, "Type 0"},
@@ -904,8 +921,8 @@ static const value_string fapi_msg_data_modulation_string[] = {
 };
 static const value_string fapi_msg_antenna_selection_string[] = {
 	{0, "Not Configured"},
-    {1, "UE port 0"},
-    {2, "UE port 1"},
+	{1, "UE port 0"},
+	{2, "UE port 1"},
 	{0, NULL }
 };
 static const value_string fapi_msg_data_acknack_mode_string[] = {
@@ -915,19 +932,19 @@ static const value_string fapi_msg_data_acknack_mode_string[] = {
 	{0, NULL }
 };
 static const true_false_string fapi_msg_data_ul_tx_mode_tfs = {
-    "MIMO",
-    "SISO/SIMO"
+	"MIMO",
+	"SISO/SIMO"
 };
 static const true_false_string fapi_msg_presence_tfs = {
-    "Present",
-    "Not Present"
+	"Present",
+	"Not Present"
 };
 static const true_false_string fapi_msg_csi_report_type_tfs = {
 	"Aperiodic",
 	"Periodic"
 };
 static const true_false_string fapi_msg_data_swap_flag_tfs = {
-    "TB2/TB1",
+	"TB2/TB1",
 	"TB1/TB2"
 };
 static const true_false_string fapi_msg_data_shift_tfs = {
@@ -959,20 +976,20 @@ static const true_false_string fapi_msg_data_tx_req_tag_tfs = {
 	"Value"
 };
 static const true_false_string fapi_msg_data_highspeedflag_tfs = {
-    "Restricted Set",
-    "Non Restricted Set"
+	"Restricted Set",
+	"Non Restricted Set"
 };
 static const true_false_string fapi_msg_data_trans_comb_tfs = {
-    "Odd",
-    "Even"
+	"Odd",
+	"Even"
 };
 static const true_false_string fapi_msg_data_requested_flag_tfs = {
-    "Requested",
-    "Not Requested"
+	"Requested",
+	"Not Requested"
 };
 static const true_false_string fapi_msg_data_crc_tfs = {
-    "Error",
-    "Correct"
+	"Error",
+	"Correct"
 };
 static const true_false_string fapi_msg_data_pch_mcs_tfs = {
 	"Unknown",
@@ -1002,62 +1019,62 @@ static const value_string fapi_msg_data_harq_type_string[] = {
 	{ 0, NULL          }
 };
 static const value_string fapi_msg_data_config_tlv_tag_string[] = {
-        { 1, "Duplexing Mode" },
-        { 2, "PCFICH Power Offset" },
-        { 3, "P-B" },
-        { 4, "DL Cyclic Prefix Type" },
-        { 5, "UL Cyclic Prefix Type" },
-		/* RF Config */
-        { 6, "DL Channel BW" },
-        { 7, "UL Channel BW" },
-		{ 8, "Reference Signal Power" },
-		{ 9, "Tx Antenna Ports" },
-		{ 10, "Rx Antenna Ports" },
-		/* PHICH Config */
-        { 11, "PHICH Resource" },
-        { 12, "PHICH Duration" },
-        { 13, "PHICH Power Offset" },
-        /* SCH Config */
-        { 14, "Primary Sync. signal EPRE/EPRERS" },
-        { 15, "Secondary Sync. signal EPRE/EPRERS" },
-        { 16, "Physical Cell ID" },
-        /* PRACH Config */
-        { 17, "Config. Index" },
-		{ 18, "Root Sequence Index" },
-		{ 19, "Zero Correlation Zone Config." },
-		{ 20, "High Speed Flag" },
-		{ 21, "Frequency Offset" },
-        /* PUSCH Config */
-        { 22, "Hopping Mode" },
-        { 23, "Hopping Offset" },
-        { 24, "No of Subbands" },
-        /* PUCCH Config */
-        { 25, "Delta PUCCH Shift" },
-        { 26, "No of CQI RBs" },
-        { 27, "N_AN CS" },
-		{ 28, "N1Pucch-AN" },
-		/* SRS Config */
-		{ 29, "BW Config." },
-		{ 30, "MaxUpPTS" },
-		{ 31, "SRS SF Config." },
-        { 32, "SRS-AckNack Simultaneous Transmission" },
-		/* Uplink Reference Signal Config */
-        { 33, "Uplink RS Hopping" },
-        { 34, "Group Assignment" },
-        { 35, "CS 1 for DMRS" },
-		/* TDD Frame Structure Config */
-		{ 36, "Subframe Assignment" },
-		{ 37, "Special Subframe Patterns" },
-		/* Physical capabilities for L2/L3 Software */
-		{ 40, "Downlink Bandwidth Support" },
-		{ 41, "Uplink Bandwidth Support" },
-		{ 42, "Downlink Modulation Support" },
-		{ 43, "Uplink Modulation Support" },
-		{ 44, "PHY Antenna Capability" },
-        { 50, "Data Report Mode" },
-        { 51, "SFN/SF" },
-		{ 60, "PHY State" },
-		{ 0, NULL }
+    { 1, "Duplexing Mode" },
+    { 2, "PCFICH Power Offset" },
+    { 3, "P-B" },
+    { 4, "DL Cyclic Prefix Type" },
+    { 5, "UL Cyclic Prefix Type" },
+	/* RF Config */
+    { 6, "DL Channel BW" },
+    { 7, "UL Channel BW" },
+	{ 8, "Reference Signal Power" },
+	{ 9, "Tx Antenna Ports" },
+	{ 10, "Rx Antenna Ports" },
+	/* PHICH Config */
+    { 11, "PHICH Resource" },
+    { 12, "PHICH Duration" },
+    { 13, "PHICH Power Offset" },
+    /* SCH Config */
+    { 14, "Primary Sync. signal EPRE/EPRERS" },
+    { 15, "Secondary Sync. signal EPRE/EPRERS" },
+    { 16, "Physical Cell ID" },
+    /* PRACH Config */
+    { 17, "Config. Index" },
+	{ 18, "Root Sequence Index" },
+	{ 19, "Zero Correlation Zone Config." },
+	{ 20, "High Speed Flag" },
+	{ 21, "Frequency Offset" },
+    /* PUSCH Config */
+    { 22, "Hopping Mode" },
+    { 23, "Hopping Offset" },
+    { 24, "No of Subbands" },
+    /* PUCCH Config */
+    { 25, "Delta PUCCH Shift" },
+    { 26, "No of CQI RBs" },
+    { 27, "N_AN CS" },
+	{ 28, "N1Pucch-AN" },
+	/* SRS Config */
+	{ 29, "BW Config." },
+	{ 30, "MaxUpPTS" },
+	{ 31, "SRS SF Config." },
+    { 32, "SRS-AckNack Simultaneous Transmission" },
+	/* Uplink Reference Signal Config */
+    { 33, "Uplink RS Hopping" },
+    { 34, "Group Assignment" },
+    { 35, "CS 1 for DMRS" },
+	/* TDD Frame Structure Config */
+	{ 36, "Subframe Assignment" },
+	{ 37, "Special Subframe Patterns" },
+	/* Physical capabilities for L2/L3 Software */
+	{ 40, "Downlink Bandwidth Support" },
+	{ 41, "Uplink Bandwidth Support" },
+	{ 42, "Downlink Modulation Support" },
+	{ 43, "Uplink Modulation Support" },
+	{ 44, "PHY Antenna Capability" },
+    { 50, "Data Report Mode" },
+    { 51, "SFN/SF" },
+	{ 60, "PHY State" },
+	{ 0, NULL }
 };
 static const value_string fapi_msg_data_config_tlv_tag_release10_string[] = {
 	{ 1, "Duplexing Mode" },
@@ -1125,25 +1142,69 @@ static const value_string fapi_msg_data_config_tlv_tag_release10_string[] = {
 	{ 0, NULL }
 };
 static const value_string fapi_msg_data_carrier_bw[] = {
-        { 0, "1.4 MHz" },
-        { 1, "3 MHz" },
-        { 2, "5 MHz" },
-        { 3, "10 MHz" },
-        { 4, "15 MHz" },
-        { 5, "20 MHz" },
-        { 0, NULL }
+    { 0, "1.4 MHz" },
+    { 1, "3 MHz" },
+    { 2, "5 MHz" },
+    { 3, "10 MHz" },
+    { 4, "15 MHz" },
+    { 5, "20 MHz" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_phich_duration[] = {
-        { 0, "Normal" },
-        { 1, "Extended" },
-        { 0, NULL }
+    { 0, "Normal" },
+    { 1, "Extended" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_RX_PDU_TYPEs[] = {
+    { 0, "FAPI_E_PRACH_CMD" },
+    { 1, "FAPI_E_PUSCH_CMD" },
+    { 2, "FAPI_E_PUCCH_CMD" },
+    { 3, "FAPI_E_SRS_CMD" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_TX_PDU_TYPEs[] = {
+    { 0, "FAPI_E_CORESET_CMD" },
+    { 1, "FAPI_E_SSB_CMD" },
+    { 2, "FAPI_E_PDSCH_CMD" },
+    { 3, "FAPI_E_CSIRS_CMD" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_UCI_PDU_TYPE[] = {
+    { 0, "FAPI_E_UCI_PUSCH_PDU" },
+    { 1, "FAPI_E_UCI_PUCCH_PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_RACH_PDU_TYPE[] = {
+    { 0, "FPAI_E_PRACH_PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_PUSCH_PDU_TYPE[] = {
+    { 0, "FAPI_E_PUSCH_DECODER_PDU" },
+    { 1, "FAPI_E_PUSCH_UCI_PDU" },
+    { 2, "FAPI_E_PUSCH_PTRS_PDU" },
+    { 3, "FAPI_E_DFTS_OFDM_PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_RX_DATA_PDU_TYPE[] = {
+    { 0, "FAPI_E_DECODE_STATUS_PDU" },
+    { 1, "FAPI_E_UCI_INDICATION_PUSCH_PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_ULSCH_DECODE[] = {
+    { 0x2160, "Decode Status base PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_RX_TAG[] = {
+    { 0x21B0, "PADDING TAG PDU" },
+    { 0x2150, "Base ULSCH Data PDU" },
+    { 0, NULL }
 };
 static const value_string fapi_msg_data_phich_resource[] = {
-        { 0, "1/6" },
-        { 1, "1/2" },
-        { 2, "1" },
-        { 3, "2" },
-        { 0, NULL }
+    { 0, "1/6" },
+    { 1, "1/2" },
+    { 2, "1" },
+    { 3, "2" },
+    { 0, NULL }
 };
 /* Preferences bool to control whether we are in big or little endians */
 static gboolean global_fapi_sdk_BIG_ENDIAN = FALSE;
@@ -1193,9 +1254,9 @@ static dissector_handle_t fapi_sdk_handle;
 static dissector_handle_t mac_lte_handle;
 static void dissect_fapi_sdk(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree);
 /* The following hf_* variables are used to hold the Wireshark IDs of
- * our header fields; they are filled out when we call
- * proto_register_field_array() in proto_register_fapi_sdk()
- */
+	* our header fields; they are filled out when we call
+	* proto_register_field_array() in proto_register_fapi_sdk()
+*/
 /* FAPI pi-e header*/
 static gint hf_fapi_sdk_pi_e_header_type = -1;
 static gint hf_fapi_sdk_pi_e_header_seq = -1;
@@ -1230,7 +1291,7 @@ static gint PNF_CAPABILITY_RSP_num_TLV =-1;
 static gint ssPbchMultipleCarriersInABand = -1;
 static gint multipleCellSsPbchsInACarrier = -1;
 static gint ssPbchDigitalBfTechniques= -1;
- static gint prachLongFormats=-1;
+static gint prachLongFormats=-1;
 static gint prachShortFormats=-1;
 static gint prachRestrictedSets=-1;
 static gint prachMultipleCarriersInABand=-1;
@@ -1530,6 +1591,8 @@ static gint  sub_error_code=-1;
 static gint  direction=-1;
 static gint  errnti=-1;
 static gint  pdu_type=-1;
+static gint  pdu_type1=-1;
+static gint  pdu_sub_type=-1;
 static gint  target_sfn=-1;
 static gint  current_sfn=-1;
 static gint  target_slot=-1;
@@ -1619,6 +1682,94 @@ static gint  phy_conf_configuredintit=-1;
 static gint  phy_conf_configuredcellstop=-1;
 static gint  sfn=-1;
 static gint  slot=-1;
+//PUCCH
+static gint  pucch_tag=-1;
+static gint  pucch_length=-1;
+static gint  pucch_handle=-1;
+static gint  pucch_nRnti=-1;
+static gint  pucch_multiSlotTxIndicator=-1;
+static gint  upucchFormat=-1;
+static gint  upucchGroupHopping=-1;
+static gint  pucch_hoppingId=-1;
+static gint  pucch_startSymbol=-1;
+static gint  pucch_numSyms=-1;
+static gint  pucch_interSlotFreqHopEnable=-1;
+static gint  pucch_intraSlotFreqHopEnable=-1;
+static gint  pucch_nPucchRb=-1;
+static gint  pucch_startingPrb=-1;
+static gint  pucch_secondHopPrb=-1;
+static gint  pucch_detectType=-1;
+static gint  pucch_harqAckBitLength=-1;
+static gint  pucch_initialCyclicShift=-1;
+static gint  pucch_txDirectCurrentLocation=-1;
+static gint  pucch_orthoSeqIndexFormat1=-1;
+static gint  pucch_nId=-1;
+static gint  scramblingId0=-1;
+static gint  occLengthFormat4=-1;
+static gint  occIndexFormat4=-1;
+static gint  pucchPayloadLengthBits=-1;
+static gint  pucchPayloadLenCSIPart2=-1;
+//
+//ULSCH_DECODE
+static gint  desfn=-1;
+static gint  deslot=-1;
+static gint  denumerology=-1;
+static gint  depduCount=-1;
+static gint  depduType=-1;
+static gint  depduLength=-1;
+static gint  detag=-1;
+static gint  delength=-1;
+static gint  depduBitmap=-1;
+static gint  dehandle=-1;
+static gint  dernti=-1;
+static gint  deharqId=-1;
+static gint  detbCrcStatus=-1;
+static gint  denumCb=-1;
+static gint  decbCrcStatus=-1;
+static gint  deulSnr=-1;
+static gint  detimingAdvance=-1;
+//
+//ULSCH_DATA
+static gint rxdhandle=-1;
+static gint rxdrnti=-1;
+static gint rxdharqId=-1;
+static gint rxdpayloadSize=-1;
+static gint rxdpayload=-1;
+static gint rx_padding_tag=-1;
+static gint rx_length1=-1;
+static gint rx_base_uldsch=-1;
+static gint rx_length2=-1;
+//
+//UCI_INDICATION
+static gint uci_sfn=-1;
+static gint uci_slot=-1;
+static gint uci_numerology=-1;
+static gint uci_pduCount=-1;
+static gint uci_pduType=-1;
+static gint uci_pduLength=-1;
+static gint uci_tag=-1;
+static gint uci_length=-1;
+static gint uci_pduBitmap=-1;
+static gint uci_handle=-1;
+static gint uci_rnti=-1;
+static gint uci_uePucchIndex=-1;
+static gint uci_numUciPayload=-1;
+static gint uci_uciPayloadCrcStatus=-1;
+static gint uciPayloadLength=-1;
+static gint uciBits=-1;
+static gint ulSnr=-1;
+static gint timingAdvance=-1;
+//PUSCH_UCI
+static gint pucch_pduBitmap=-1;
+static gint pucch_Handle=-1;
+static gint pucch_RNTI=-1;
+static gint pucch1_harqAckBitLength=-1;
+static gint pucch_harqAckCrcStatus=-1;
+static gint pucch_harqAckBits=-1;
+static gint pucch_csiPart2BitLength=-1;
+static gint pucch_csiPart2CrcStatus=-1;
+static gint pucch_csiPart2Bits=-1;
+//
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sf = -1;
@@ -2059,7 +2210,7 @@ static void
 dissect_fapi_msg_UL_INIT_TRANS_INFO(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen);
 static void
 dissect_fapi_msg_UL_UCI_PDU(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen,
-							gboolean cqi_flag, gboolean sr_flag, gboolean harq_flag);
+gboolean cqi_flag, gboolean sr_flag, gboolean harq_flag);
 static void
 dissect_fapi_msg_UL_SRS_PDU(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen);
 static void
@@ -2072,7 +2223,7 @@ static void
 dissect_fapi_msg_TX_REQ(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen);
 static void
 dissect_fapi_msg_RX_ULSCH_CQI_IND(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen,
-								  gboolean inc_ri);
+gboolean inc_ri);
 static void
 dissect_fapi_msg_HARQ_IND(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, guint32* plen);
 static void
