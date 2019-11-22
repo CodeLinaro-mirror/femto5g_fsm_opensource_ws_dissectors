@@ -108,6 +108,7 @@ typedef enum
 	ULSCH_Decode_indication = 0x144,
 	RX_DATA_MESSAGE			= 0x145,
 	UCI_INDICATION			= 0x146,
+	RACH_IND                = 0x147,
 	FAPI_E_SLOT_IND 		= 0x149,
 	FAPI_PDCCH              = 0x150,
 	FAPI_CSI_RS				= 0x151,
@@ -312,6 +313,7 @@ static const value_string fapi_msg_header_string[] = {
 	{FAPI_PDCCH,"FAPI_PDCCH"},
 	{FAPI_CSI_RS,"FAPI_CSI_RS"},
 	{ULSCH_Decode_indication,"ULSCH_Decode_indication"},
+	{RACH_IND, "Rach_Ind"},
 	{ 0, NULL }
 };
 /* FAPI Error Codes */
@@ -1404,6 +1406,8 @@ static gint  maxRootSequencesPerSlotPerFd=-1;
 static gint  supportedSubcarrierSpacingsPrachShort=-1;
 static gint  supportedSubcarrierSpacingsPrachLong=-1;
 static gint  N5=-1;
+static gint  prachConfigIdx=-1;
+static gint  cp1=-1;
 //pdcch
 static gint  maxPdcchsPerSlot=-1;
 //pucch
@@ -1464,6 +1468,7 @@ static gint uplinkFrequency=-1;
 static gint uplinkGridStart=-1;
 static gint uplinkGridSize=-1;
 static gint uplinkFrequencyShift7p5khz=-1;
+static gint referenceSsPbchPower=-1;
 static gint BFtag=-1;
 static gint BFlength=-1;
 static gint BFnumEntries=-1;
@@ -1472,7 +1477,8 @@ static gint numColumns=-1;
 static gint digBeamValReal=-1;
 static gint digBeamValImag=-1;
 static gint phyCellId=-1;
-static gint ssPbchPower=-1;
+static gint nPrachConfigs=-1;
+static gint nPrachConfigs1=-1;
 static gint prachConfig=-1;
 static gint prachSequenceLength=-1;
 static gint deltaFRa=-1;
@@ -1481,6 +1487,7 @@ static gint numPrachFdOccasions=-1;
 static gint prachRootSequenceIndex=-1;
 static gint numRootSequences=-1;
 static gint k1 =-1;
+static gint k11 =-1;
 static gint numUnusedRootSequences=-1;
 static gint unusedRootSequences=-1;
 static gint respErrorCode=-1;
@@ -1709,6 +1716,34 @@ static gint  occLengthFormat4=-1;
 static gint  occIndexFormat4=-1;
 static gint  pucchPayloadLengthBits=-1;
 static gint  pucchPayloadLenCSIPart2=-1;
+//PRACH
+static gint prach_tag = -1;
+static gint prach_length = -1;
+static gint prach_phys_cell_id = -1;
+static gint prach_format = -1;
+static gint prach_nRa_Slot_T = -1;
+static gint prach_nRa = -1;
+static gint prach_start_symbol = -1;
+static gint prach_ncs = -1;
+static gint prach_digital_bf_info = -1;
+//
+//RACH_IND
+static gint Prach_sfn = -1;
+static gint Prach_slot = -1;
+static gint Prach_numerology = -1;
+static gint Prach_pdu_count = -1;
+static gint prach_pdu_type = -1;
+static gint prch_pdu_length = -1;
+static gint prach_ind_tag = -1;
+static gint prach_ind_length = -1;
+static gint prach_ind_phys_cell_id = -1;
+static gint prach_ind_occasion_td = -1;
+static gint prach_occasion_fd = -1;
+static gint prach_avg_rssi_ind_db = -1;
+static gint prach_snr_ind_db = -1;
+static gint prach_number_of_preamble = -1;
+static gint prach_detected_premable_indices = -1;
+static gint prach_timing_estimates = -1;
 //
 //ULSCH_DECODE
 static gint  desfn=-1;
