@@ -1,5 +1,5 @@
 /* packetFapiSdk.c
-*Copyright (c) 2019 The Linux Foundation. All rights reserved.
+*Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -55,7 +55,7 @@ void proto_register_fapi_sdk(void)
 	static hf_register_info hf[] = {
 		/* FAPI Message Header */
 		{ &hf_fapi_sdk_msg_header_type,
-		{ "Msg Id", "hf_fapi_sdk.msg_header_type",
+		{ "Msg Id", "common_sdk.msg_header_type",
 		FT_UINT16, BASE_HEX, VALS(fapi_msg_header_string), 0x0,
 		NULL, HFILL } },
 		{ &hf_fapi_sdk_msg_header_len_phyid,

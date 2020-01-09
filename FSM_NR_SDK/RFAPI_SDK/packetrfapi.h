@@ -1,5 +1,5 @@
 /* packetrfapi.h
-* Copyright (c) 2019 The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -19,7 +19,7 @@
 #define ntohl(A) (A)
 #define SIZE_OF_DATA_PER_SLOT 4
 #define SIZE_OF_DATA_PER_LAYER 62
-
+#define SIZE_OF_COMMON_MSG_HEADER 11
 #elif ENDIANESS == LITTLE_ENDIAN
 #define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
                          (((unsigned short)(A) & 0x00ff) << 8))
@@ -34,9 +34,24 @@
 #endif
 #define ntohll(x) (((_int64)(ntohl((int)((x << 32) >> 32))) << 32) | (unsigned int)ntohl(((int)(x >> 32))))
 #define htonll(x) ntohll(x)
-#define NUM_SYMBOLS_PER_SLOT  14
-#define MAX_ANTS_PER_LAYER    8
-#define MAX_TRX_DEVICES       8
+#define NUM_SYMBOLS_PER_SLOT          14
+#define MAX_ANTS_PER_LAYER             8
+#define MAX_TRX_DEVICES                8
+#define MAX_NUM_LAYERS                 2
+#define NUM_PARAMS_SET_BEAM            8
+#define NUM_PARAMS_GET_BEAM            9
+#define NUM_PARAMS_GET_WBRSSI          3
+#define SET_ITERATORS_SET_BEAM_RSP     1
+#define SET_ITERATORS_GET_BEAM_RSP     2
+#define SET_ITERATORS_GET_WBRSSI_IND   3
+#define SIZE_PER_ITR_SET_BEAM_REQ     14
+#define SIZE_PER_ITR_GET_BEAM_RSP     16
+#define NUM_BITS_FOR_SYSTEM_FRAME     10
+#define NUM_BITS_FOR_SUBFRAME          6
+#define START_BIT_FOR_SYSTEM_FRAME     1
+#define START_BIT_FOR_SUBFRAME        11
+#define SECOND_HALF_PACKET_BITS        8
+#define PARAM_IS_BROKEN                1
 
 typedef enum
 {
@@ -66,8 +81,32 @@ typedef enum
   RF_TRX_DEVICE_CTRL_RSP   = 0x0018,
   RF_SET_SLOT_CONFIG_REQ   = 0x0019,
   RF_SET_SLOT_CONFIG_RSP   = 0x001a,
-
+  RF_RXAGC_CTRL_REQ        = 0x0026,
+  RF_RXAGC_CTRL_RSP        = 0x0027,
+  RF_GET_WBRSSI_REQ        = 0x002d,
+  RF_GET_WBRSSI_RSP        = 0x002e,
+  RF_GET_WBRSSI_IND        = 0x002f,
+  RF_GET_TSSI_REQ          = 0x0030,
+  RF_GET_TSSI_RSP          = 0x0031,
+  RF_GET_TSSI_IND          = 0x0032,
 } RFAPI_E_MSG_TYPE;
+
+typedef enum
+{
+  NO_PARAM,
+  FIRST_PARAM,
+  SECOND_PARAM,
+  THIRD_PARAM,
+  FOURTH_PARAM,
+  FIFTH_PARAM,
+  SIXTH_PARAM,
+  SEVENTH_PARAM,
+  EIGHTH_PARAM,
+  NINETH_PARAM,
+  TENTH_PARAM,
+  ELEVENTH_PARAM,
+} RFAPI_PARAM_LOCATION;
+
 
 static const value_string rfapi_scs_freq_string[] = {
   { 1 , "15kHz"},
@@ -75,6 +114,14 @@ static const value_string rfapi_scs_freq_string[] = {
   { 3 , "60kHz"},
   { 4 , "120kHz"},
   { 5 , "240kHz"},
+};
+
+static const value_string rfapi_scs_freq_string_rssi[] = {
+  { 0 , "15kHz"},
+  { 1 , "30kHz"},
+  { 2 , "60kHz"},
+  { 3 , "120kHz"},
+  { 4 , "240kHz"},
 };
 
 static const value_string rfapi_status_string[] = {
@@ -132,6 +179,14 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_SET_BEAM_TABLE_RSP, "RF_SET_BEAM_TABLE_RSP"},
   { RF_GET_BEAM_TABLE_REQ, "RF_GET_BEAM_TABLE_REQ"},
   { RF_GET_BEAM_TABLE_RSP, "RF_GET_BEAM_TABLE_RSP"},
+  { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
+  { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
+  { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
+  { RF_GET_WBRSSI_RSP, "RF_GET_WBRSSI_RSP" },
+  { RF_GET_WBRSSI_IND, "RF_GET_WBRSSI_IND" },
+  { RF_GET_TSSI_REQ, "RF_GET_TSSI_REQ" },
+  { RF_GET_TSSI_RSP, "RF_GET_TSSI_RSP" },
+  { RF_GET_TSSI_IND, "RF_GET_TSSI_IND" },
   { 0, NULL },
 };
 
@@ -201,12 +256,43 @@ static gint  txPhase = -1;
 static gint  txGain = -1;
 static gint  CodebookIdx = -1;
 static gint  pathId2 = -1;
-static gint  maxBeamSwitchesPerSlot;
-static gint  maxComponentCarriers;
-static gint  maxBeamsInTrxDeviceLayer;
-static gint  maxBeamsInTablePerLayer;
-static gint  minTxSlotLatency;
-static gint  minRxSlotLatency;
+static gint  maxBeamSwitchesPerSlot = -1;
+static gint  maxComponentCarriers = -1;
+static gint  maxBeamsInTrxDeviceLayer = -1;
+static gint  maxBeamsInTablePerLayer = -1;
+static gint  minTxSlotLatency = -1;
+static gint  minRxSlotLatency = -1;
+static gint  pathIdRxagc = -1;
+static gint  enableRxagc = -1;
+static gint  forceGainRxagc = -1;
+static gint  gainIdxRxagc = -1;
+static gint  jammerThreshRxagc = -1;
+static gint  jammerGainStepRxagc = -1;
+static gint  jammerHoldoverRxagc = -1;
+static gint  wbrssiPeakWindowRxagc = -1;
+static gint  wbrssiTargetRxagc = -1;
+static gint  wbrssiThresholdRxagc = -1;
+static gint  gainStepRxagc = -1;
+static gint  numRxPathsRxagc = -1;
+static gint  wbrssiReqIdxWbrssi = -1;
+static gint  scsWbrssi = -1;
+static gint  sfnWbrssi = -1;
+static gint  slotWbrssi = -1;
+static gint  numSlotsWbrssi = -1;
+static gint  dataValidWbrssi = -1;
+static gint  symbRSSIdBFSWbrssi = -1;
+static gint  rxGaindBWbrssi = -1;
+static gint  tssiReqIdx = -1;
+static gint  sfnTssi = -1;
+static gint  slotTssi = -1;
+static gint  scsTssi = -1;
+static gint  chainTypeTssi = -1;
+static gint  carrierIdTssi = -1;
+static gint  startSymbolTssi = -1;
+static gint  numSymbolsTssi = -1;
+static gint  avgTssidBfs = -1;
+static gint  eirpdBmTssi = -1;
+static gint  trpdBmTssi = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
