@@ -811,6 +811,7 @@ dissect_rf_get_tssi_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gui
 static void
 dissect_rf_get_tssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
+  guint32      statusTemp;
   guint16      tssiReqIdxTemp;
   guint16      sfnTemp;
   guint8       slotTemp;
@@ -830,6 +831,10 @@ dissect_rf_get_tssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gui
   guint8       sizePerIteration = 0;
 
   rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen,
+                        sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
   tssiReqIdxTemp = sci_tvb_get_ntohs(tvb, *plen);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, tssiReqIdx, tvb, *plen,
                        sizeof(tssiReqIdxTemp), tssiReqIdxTemp);
