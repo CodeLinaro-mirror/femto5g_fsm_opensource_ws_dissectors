@@ -40,10 +40,12 @@
 #define MAX_NUM_LAYERS                 2
 #define NUM_PARAMS_SET_BEAM            8
 #define NUM_PARAMS_GET_BEAM            9
-#define NUM_PARAMS_GET_WBRSSI          3
+#define NUM_PARAMS_GET_WBRSSI          4
 #define SET_ITERATORS_SET_BEAM_RSP     1
 #define SET_ITERATORS_GET_BEAM_RSP     2
 #define SET_ITERATORS_GET_WBRSSI_IND   3
+#define SET_ITERATORS_GET_REG_DATA_RSP 4
+
 #define SIZE_PER_ITR_SET_BEAM_REQ     14
 #define SIZE_PER_ITR_GET_BEAM_RSP     16
 #define NUM_BITS_FOR_SYSTEM_FRAME     10
@@ -89,6 +91,8 @@ typedef enum
   RF_GET_TSSI_REQ          = 0x0030,
   RF_GET_TSSI_RSP          = 0x0031,
   RF_GET_TSSI_IND          = 0x0032,
+  RF_TRX_DEV_REG_DATA_REQ  = 0x0033,
+  RF_TRX_DEV_REG_DATA_RSP  = 0x0034,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -105,6 +109,33 @@ typedef enum
   NINETH_PARAM,
   TENTH_PARAM,
   ELEVENTH_PARAM,
+  TWELFTH_PARAM,
+  THIRTEENTH_PARAM,
+  FOURTEENTH_PARAM,
+  FIFTEENTH_PARAM,
+  SIXTEENTH_PARAM,
+  SEVENTEENTH_PARAM,
+  EIGHTEENTH_PARAM,
+  NINETEENTH_PARAM,
+  TWENTIETH_PARAM,
+  TWENTY_FIRST_PARAM,
+  TWENTY_SECOND_PARAM,
+  TWENTY_THIRD_PARAM,
+  TWENTY_FOURTH_PARAM,
+  TWENTY_FIFTH_PARAM,
+  TWENTY_SIXTH_PARAM,
+  TWENTY_SEVENTH_PARAM,
+  TWENTY_EIGHTH_PARAM,
+  TWENTY_NINTH_PARAM,
+  THIRTIETH_PARAM,
+  THIRTY_FIRST_PARAM,
+  THIRTY_SECOND_PARAM,
+  THIRTY_THIRD_PARAM,
+  THIRTY_FOURTH_PARAM,
+  THIRTY_FIFTH_PARAM,
+  THIRTY_SIXTH_PARAM,
+  THIRTY_SEVENTH_PARAM,
+  THIRTY_EIGHTH_PARAM,
 } RFAPI_PARAM_LOCATION;
 
 
@@ -187,6 +218,8 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TSSI_REQ, "RF_GET_TSSI_REQ" },
   { RF_GET_TSSI_RSP, "RF_GET_TSSI_RSP" },
   { RF_GET_TSSI_IND, "RF_GET_TSSI_IND" },
+  { RF_TRX_DEV_REG_DATA_REQ, "RF_TRX_DEV_REG_DATA_REQ" },
+  { RF_TRX_DEV_REG_DATA_RSP, "RF_TRX_DEV_REG_DATA_RSP" },
   { 0, NULL },
 };
 
@@ -280,6 +313,7 @@ static gint  sfnWbrssi = -1;
 static gint  slotWbrssi = -1;
 static gint  numSlotsWbrssi = -1;
 static gint  dataValidWbrssi = -1;
+static gint  lnaGainStateWbrssi = -1;
 static gint  symbRSSIdBFSWbrssi = -1;
 static gint  rxGaindBWbrssi = -1;
 static gint  tssiReqIdx = -1;
@@ -288,11 +322,51 @@ static gint  slotTssi = -1;
 static gint  scsTssi = -1;
 static gint  chainTypeTssi = -1;
 static gint  carrierIdTssi = -1;
+static gint  txPathIdTssi = -1;
 static gint  startSymbolTssi = -1;
 static gint  numSymbolsTssi = -1;
 static gint  avgTssidBfs = -1;
 static gint  eirpdBmTssi = -1;
 static gint  trpdBmTssi = -1;
+static gint  trxDeviceNumRegData = -1;
+static gint  regDataFetchTypeRegData = -1;
+static gint  beamIdRegData = -1;
+static gint  numTrxDevicesRegData = -1;
+static gint  trxDevReadStatusRegData = -1;
+static gint  rxCodebookIndexRegData = -1;
+static gint  txCodebookIndexRegData = -1;
+static gint  rxBeamIdsRegData = -1;
+static gint  txBeamIdsRegData = -1;
+static gint  rxAntElementOnOffRegData = -1;
+static gint  txAntElementOnOffRegData = -1;
+static gint  numLayersRegData = -1;
+static gint  numCodebookEntriesRegData = -1;
+static gint  codebookIdxRegData = -1;
+static gint  txPhaseShifterQ1Elem12RegData = -1;
+static gint  txPhaseShifterQ1Elem34RegData = -1;
+static gint  txPhaseShifterQ2Elem12RegData = -1;
+static gint  txPhaseShifterQ2Elem34RegData = -1;
+static gint  txEnableQ1RegData = -1;
+static gint  txEnableQ2RegData = -1;
+static gint  txEnableLayer1RegData = -1;
+static gint  txEnableLoVcoRegData = -1;
+static gint  txFineGainQ1Elem12RegData = -1;
+static gint  txFineGainQ1Elem34RegData = -1;
+static gint  txFineGainQ2Elem12RegData = -1;
+static gint  txFineGainQ2Elem34RegData = -1;
+static gint  rxPhaseShifterQ1Elem12RegData = -1;
+static gint  rxPhaseShifterQ1Elem34RegData = -1;
+static gint  rxPhaseShifterQ2Elem12RegData = -1;
+static gint  rxPhaseShifterQ2Elem34RegData = -1;
+static gint  rxFineGainQ1Elem12RegData = -1;
+static gint  rxFineGainQ1Elem34RegData = -1;
+static gint  rxFineGainQ2Elem12RegData = -1;
+static gint  rxFineGainQ2Elem34RegData = -1;
+static gint  rxEnableQ1RegData = -1;
+static gint  rxEnableQ2RegData = -1;
+static gint  rxEnableLayer1RegData = -1;
+static gint  rxEnableLOVCORegData = -1;
+
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
