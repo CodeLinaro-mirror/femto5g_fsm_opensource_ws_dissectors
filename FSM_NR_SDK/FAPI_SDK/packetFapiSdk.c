@@ -55,7 +55,7 @@ void proto_register_fapi_sdk(void)
 	static hf_register_info hf[] = {
 		/* FAPI Message Header */
 		{ &hf_fapi_sdk_msg_header_type,
-		{ "Msg Id", "common_sdk.msg_header_type",
+		{ "Msg Id", "hf_fapi_sdk.msg_header_type",
 		FT_UINT16, BASE_HEX, VALS(fapi_msg_header_string), 0x0,
 		NULL, HFILL } },
 		{ &hf_fapi_sdk_msg_header_len_phyid,
@@ -1663,6 +1663,86 @@ void proto_register_fapi_sdk(void)
 		{ "digBfIndex ", "fapi_sdk.msg_data.TX_CONTROL.digBfIndex",
 		FT_UINT16, BASE_DEC, NULL, 0x0,
 		NULL, HFILL } },
+		{ &infra_pduType,
+		{ "PDU TYPE", "fapi_sdk.msg_data_INFRA_CMD.infra_pduType",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_pduLength,
+		{ "PDU TYPE", "fapi_sdk.msg_data_INFRA_CMD.infra_pduType",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_sfn,
+		{ "SFN", "fapi_sdk.msg_data_INFRA_CMD.infra_sfn",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_slot,
+		{ "Slot", "fapi_sdk.msg_data_INFRA_CMD.infra_slot",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numerology,
+		{ "Numerology", "fapi_sdk.msg_data_INFRA_CMD.infra_numerology",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numPdu,
+		{ "Num PDU", "fapi_sdk.msg_data_INFRA_CMD.infra_numPdu",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_tag,
+		{ "Tag", "fapi_sdk.msg_data_INFRA_CMD.infra_tag",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_length,
+		{ "Length", "fapi_sdk.msg_data_INFRA_CMD.infra_length",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_gpio,
+		{ "Gpio", "fapi_sdk.msg_data_INFRA_CMD.infra_gpio",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_enable,
+		{ "enable", "fapi_sdk.msg_data_INFRA_CMD.enable",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_targetSfn,
+		{ "targetSfn", "fapi_sdk.msg_data_INFRA_CMD.infra_targetSfn",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_targetSlot,
+		{ "targetSlot", "fapi_sdk.msg_data_INFRA_CMD.infra_targetSlot",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_timingAdvance,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_repeat,
+		{ "repeat", "fapi_sdk.msg_data_INFRA_CMD.repeat",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_tag2,
+		{ "tag", "fapi_sdk.msg_data_INFRA_CMD.infra_tag2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_length2,
+		{ "Length", "fapi_sdk.msg_data_INFRA_CMD.infra_length2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_gpio2,
+		{ "Gpio", "fapi_sdk.msg_data_INFRA_CMD.infra_gpio2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_enable2,
+		{ "enable", "fapi_sdk.msg_data_INFRA_CMD.enable2",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_timingAdvance2,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_baudrate,
+		{ "baudrate", "fapi_sdk.msg_data_INFRA_CMD.infra_baudrate",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
 		// { &hf_fapi_sdk_msg_PUSCH_PDU_cqi_nbits_ri1,
 		// { "CQI Num of Bits (RI=1)", "fapi_sdk.msg_data_PUSCH_PDU.cqi_nbits",
 		// FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -1672,6 +1752,36 @@ void proto_register_fapi_sdk(void)
 		// { "CQI Num of Bits (RI=2)", "fapi_sdk.msg_data_PUSCH_PDU.cqi_nbits",
 		// FT_UINT8, BASE_DEC, NULL, 0x0,
 		// NULL, HFILL } },
+		//INFRA_CMD
+		/*
+
+		{ &infra_timingAdvance2,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+
+		*/
+		//
+		{ &infra_sfn2,
+		{ "Sfn", "fapi_sdk.msg_data_INFRA_CMD.infra_Sfn2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_slot2,
+		{ "Slot", "fapi_sdk.msg_data_INFRA_CMD.infra_Slot2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numerology2,
+		{ "numerology", "fapi_sdk.msg_data_INFRA_CMD.infra_numerology2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numDataBits,
+		{ "numDataBits", "fapi_sdk.msg_data_INFRA_CMD.infra_numDataBits",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_data,
+		{ "data", "fapi_sdk.msg_data_INFRA_CMD.infra_data",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
 		{ &yonScid,
 		{ "nScid", "fapi_sdk.msg_data.TX_CONTROL.nScid1",
 		FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -2745,6 +2855,50 @@ void proto_register_fapi_sdk(void)
 		{ "phy_error_Msg_ID", "hf_fapi_sdk_msg_ERROR_IND_expected_sfn_sf",
 		FT_UINT16, BASE_DEC, NULL, 0x0,
 		NULL, HFILL } },
+		{ &HARQ_tag,
+		{ "Tag", "fapi_sdk.msg_data_RX_CONTROL.HARQ_tag",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_length,
+		{ "Length", "fapi_sdk.msg_data_RX_CONTROL.HARQ_Length",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_gpio,
+		{ "Gpio", "fapi_sdk.msg_data_RX_CONTROL.HARQ_gpio",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_enable,
+		{ "enable", "fapi_sdk.msg_data.RX_CONTROL.HARQ_enable",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_timingAdvance,
+		{ "TimingAdvance", "fapi_sdk.msg_data_RX_CONTROL.HARQ_timingAdvance",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_baudrate,
+		{ "baudrate", "fapi_sdk.msg_data_RX_CONTROL.HARQ_baudrate",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_sfn,
+		{ "Sfn", "fapi_sdk.msg_data_RX_CONTROL.HARQ_sfn",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_slot,
+		{ "Slot", "fapi_sdk.msg_data_RX_CONTROL.HARQ_slot",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_numerology,
+		{ "Numerology", "fapi_sdk.msg_data_RX_CONTROL.HARQ_numerology",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_numDataBits,
+		{ "numDataBits", "fapi_sdk.msg_data.RX_CONTROL.HARQ_numDataBits",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &HARQ_data,
+		{ "data", "fapi_sdk.msg_data_RX_CONTROL.HARQ_data",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
 		{ &Error_Code_dependent_values,
 		{ "Error_Code_dependent_values", "hf_fapi_sdk_msg_ERROR_IND_expected_sfn_sf",
 		FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -3295,6 +3449,112 @@ void proto_register_fapi_sdk(void)
 		{ "additionalDmrs", "fapi_sdk.msg_data.RX_CONTROL.additionalDmrs",
 		FT_UINT8, BASE_DEC, NULL, 0x0,
 		NULL, HFILL } },
+		{ &infra_pduType,
+		{ "PDU TYPE", "fapi_sdk.msg_data_INFRA_CMD.infra_pduType",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_pduLength,
+		{ "PDU TYPE", "fapi_sdk.msg_data_INFRA_CMD.infra_pduType",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_sfn,
+		{ "SFN", "fapi_sdk.msg_data_INFRA_CMD.infra_sfn",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		/*
+		{ &infra_slot,
+		{ "Slot", "fapi_sdk.msg_data_INFRA_CMD.infra_slot",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numerology,
+		{ "Numerology", "fapi_sdk.msg_data_INFRA_CMD.infra_numerology",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numPdu,
+		{ "Num PDU", "fapi_sdk.msg_data_INFRA_CMD.infra_numPdu",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_tag,
+		{ "Tag", "fapi_sdk.msg_data_INFRA_CMD.infra_tag",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_length,
+		{ "Length", "fapi_sdk.msg_data_INFRA_CMD.infra_length",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_gpio,
+		{ "Gpio", "fapi_sdk.msg_data_INFRA_CMD.infra_gpio",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_enable,
+		{ "enable", "fapi_sdk.msg_data_INFRA_CMD.enable",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_targetSfn,
+		{ "targetSfn", "fapi_sdk.msg_data_INFRA_CMD.infra_targetSfn",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_targetSlot,
+		{ "targetSlot", "fapi_sdk.msg_data_INFRA_CMD.infra_targetSlot",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_timingAdvance,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_repeat,
+		{ "repeat", "fapi_sdk.msg_data_INFRA_CMD.repeat",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_tag2,
+		{ "tag", "fapi_sdk.msg_data_INFRA_CMD.infra_tag2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_length2,
+		{ "Length", "fapi_sdk.msg_data_INFRA_CMD.infra_length2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_gpio2,
+		{ "Gpio", "fapi_sdk.msg_data_INFRA_CMD.infra_gpio2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_enable2,
+		{ "enable", "fapi_sdk.msg_data_INFRA_CMD.enable2",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_timingAdvance2,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_baudrate,
+		{ "baudrate", "fapi_sdk.msg_data_INFRA_CMD.infra_baudrate",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_timingAdvance2,
+		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_sfn2,
+		{ "Sfn", "fapi_sdk.msg_data_INFRA_CMD.infra_Sfn2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_slot2,
+		{ "Slot", "fapi_sdk.msg_data_INFRA_CMD.infra_Slot2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numerology2,
+		{ "numerology", "fapi_sdk.msg_data_INFRA_CMD.infra_numerology2",
+		FT_UINT16, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_numDataBits,
+		{ "numDataBits", "fapi_sdk.msg_data_INFRA_CMD.infra_numDataBits",
+		FT_UINT8, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		{ &infra_data,
+		{ "data", "fapi_sdk.msg_data_INFRA_CMD.infra_data",
+		FT_UINT32, BASE_DEC, NULL, 0x0,
+		NULL, HFILL } },
+		*/
 	};
 	static gint* ett[] = {
 	&ett_fapi_sdk_msg_header,
@@ -4642,7 +4902,7 @@ dissect_fapi_msg_UL_DCI_PDU(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
 		}
 	}
 } // end of dissect_fapi_msg_UL_DCI_PDU
-static void
+static int
 dissect_fapi_mssg_header(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
 	proto_item* ti;
@@ -4667,6 +4927,7 @@ dissect_fapi_mssg_header(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
 		proto_tree_add_uint(fapi_sdk_msg_pdu_dsc, hf_fapi_sdk_msg_header_len_phylen, tvb, *plen, 2, msg_header_val);
 		*plen += 2;
 	}
+	return n_pdu;
 }
 static void
 dissect_fapi_msg_TX_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
@@ -6268,6 +6529,115 @@ dissect_fapi_vsm_msg(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int ms
 		}
 	}
 }
+void dissect_INFRA_CMD(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+	guint16 val;
+	guint16 type1;
+	guint32 val32;
+	guint8 val8;
+	guint8 val81;
+	guint8 Num1_PDU_TLVs;
+	proto_item* ti1;
+	proto_tree* fapi_sdk_msg_dsc = NULL;
+	proto_tree* fapi_sdk_msg_dsc2 = NULL;
+	proto_tree* fapi_sdk_msg_dsc3 = NULL;
+	proto_tree* fapi_sdk_msg_dsc4 = NULL;
+	proto_item* paramtree3;
+	proto_item* paramtree2;
+	proto_item* paramtree1;
+	fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+	paramtree1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 6,"INFRA CMD");
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, infra_sfn, tvb, *plen, 2, val);
+	*plen += 2;
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, infra_slot, tvb, *plen, 2, val);
+	*plen += 2;
+	val8 = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, infra_numerology, tvb, *plen, 1, val8);
+	*plen += 1;
+	val81 = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, infra_numPdu, tvb, *plen, 1, val81);
+	*plen += 1;
+	for (Num1_PDU_TLVs = 0; Num1_PDU_TLVs < val81; Num1_PDU_TLVs++)
+	{
+		ti1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 4,"NUM IMFRA CMD PDU[%d]", Num1_PDU_TLVs);
+		fapi_sdk_msg_dsc2 = proto_item_add_subtree(ti1, ett_fapi_sdk_msg_data_subtree1);
+		type1 = sci_tvb_get_ntohs(tvb, *plen);
+		proto_tree_add_uint(fapi_sdk_msg_dsc2, infra_pduType, tvb, *plen, 2, type1);
+		*plen += 2;
+		val = sci_tvb_get_ntohs(tvb, *plen);
+		proto_tree_add_uint(fapi_sdk_msg_dsc2, infra_pduLength, tvb, *plen, 2, val);
+		*plen += 2;
+		if(type1==5)
+		{
+			fapi_sdk_msg_dsc3 = proto_item_add_subtree(fapi_sdk_msg_dsc2, ett_fapi_sdk_msg_header);
+			paramtree2= proto_tree_add_protocol_format(fapi_sdk_msg_dsc3, proto_fapi_sdk, tvb, *plen, 6,"FRAME TRIGGER CMD");
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_tag, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_length, tvb, *plen, 2, val);
+			*plen += 2;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_gpio, tvb, *plen, 1, val8);
+			*plen += 1;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_enable, tvb, *plen, 1, val8);
+			*plen += 1;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_targetSfn, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_targetSlot, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_timingAdvance, tvb, *plen, 2, val);
+			*plen += 2;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_repeat, tvb, *plen, 1, val8);
+			*plen += 1;
+		}
+		if(type1==4)
+		{
+		fapi_sdk_msg_dsc4 = proto_item_add_subtree(fapi_sdk_msg_dsc2, ett_fapi_sdk_msg_header);
+			paramtree3= proto_tree_add_protocol_format(fapi_sdk_msg_dsc4, proto_fapi_sdk, tvb, *plen, 6,"HARQ FEEDBACK");
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_tag2, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_length2, tvb, *plen, 2, val);
+			*plen += 2;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_gpio2, tvb, *plen, 1, val8);
+			*plen += 1;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_enable2, tvb, *plen, 1, val8);
+			*plen += 1;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_timingAdvance2, tvb, *plen, 2, val);
+			*plen += 2;
+			val32 = sci_tvb_get_ntohl(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_baudrate, tvb, *plen, 4,val32);
+			*plen += 4;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_sfn2, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_slot2, tvb, *plen, 2, val);
+			*plen += 2;
+			val = sci_tvb_get_ntohs(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_numerology2, tvb, *plen, 2, val);
+			*plen += 2;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_numDataBits, tvb, *plen, 1, val8);
+			*plen += 1;
+			val32 = sci_tvb_get_ntohl(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc4, infra_data, tvb, *plen, 4,val32);
+			*plen += 4;
+		}
+	}
+}
 dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
 	guint16 val;
@@ -6303,10 +6673,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 	proto_tree* fapi_sdk_msg_dsc8 = NULL;
 	proto_tree* fapi_sdk_msg_dsc9 = NULL;
 	proto_tree* fapi_sdk_msg_dsc10 = NULL;
-	proto_item* paramtree1;
 	fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
-	paramtree1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 10,
-	"UCI INDICATION");
 	val = sci_tvb_get_ntohs(tvb, *plen);
 	proto_tree_add_uint(fapi_sdk_msg_dsc, uci_sfn, tvb, *plen, 2, val);
 	*plen += 2;
@@ -6333,42 +6700,37 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 		if(type1==1)
 		{
 			val = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_tag, tvb, *plen, 2, val);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_tag, tvb, *plen, 2, val);
 			*plen += 2;
 			val = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_length, tvb, *plen, 2, val);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_length, tvb, *plen, 2, val);
 			*plen += 2;
 			val_bit = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_pduBitmap, tvb, *plen, 2, val_bit);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_pduBitmap, tvb, *plen, 2, val_bit);
 			*plen += 2;
 			val32 = sci_tvb_get_ntohl(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_handle, tvb, *plen, 4,val32);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_handle, tvb, *plen, 4,val32);
 			*plen += 4;
 			val = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_rnti, tvb, *plen, 2, val);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_rnti, tvb, *plen, 2, val);
 			*plen += 2;
-			val8 = tvb_get_guint8(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_uePucchIndex, tvb, *plen, 1, val8);
-			*plen += 1;
 			valei8 = tvb_get_guint8(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc, uci_numUciPayload, tvb, *plen, 1, valei8);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_numUciPayload, tvb, *plen, 1, valei8);
 			*plen += 1;
 			for (Num1_PDU_TLVs1 = 0; Num1_PDU_TLVs1 < valei8; Num1_PDU_TLVs1++)
 			{
-				ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
-				"FAPI_S_UCI_PAYLOAD[%d]", Num1_PDU_TLVs1);
+				ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,"FAPI_S_UCI_PAYLOAD[%d]", Num1_PDU_TLVs1);
 				fapi_sdk_msg_dsc3 = proto_item_add_subtree(ti2, ett_fapi_sdk_msg_data_subtree1);
 				val8 = tvb_get_guint8(tvb, *plen);
 				proto_tree_add_uint(fapi_sdk_msg_dsc3, uci_uciPayloadCrcStatus, tvb, *plen, 1, val8);
 				*plen += 1;
 			}
 			valq = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(fapi_sdk_msg_dsc3, uciPayloadLength, tvb, *plen, 2, valq);
+			proto_tree_add_uint(fapi_sdk_msg_dsc2, uciPayloadLength, tvb, *plen, 2, valq);
 			*plen += 2;
 			for (Num1_PDU_TLVs2 = 0; Num1_PDU_TLVs2 < ceil((valq+7)/8); Num1_PDU_TLVs2++)
 			{
-				ti1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
-				"uciBits[%d]", Num1_PDU_TLVs2);
+				ti1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,"uciBits[%d]", Num1_PDU_TLVs2);
 				fapi_sdk_msg_dsc4 = proto_item_add_subtree(ti1, ett_fapi_sdk_msg_data_subtree1);
 				val8 = tvb_get_guint8(tvb, *plen);
 				proto_tree_add_uint(fapi_sdk_msg_dsc4, uciBits, tvb, *plen, 1, val8);
@@ -6376,8 +6738,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 			}
 			if(val_bit & 1)
 			{
-				ti3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
-				"pucchMeasurements");
+				ti3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,"pucchMeasurements");
 				fapi_sdk_msg_dsc5 = proto_item_add_subtree(ti3, ett_fapi_sdk_msg_data_subtree1);
 				val8 = tvb_get_guint8(tvb, *plen);
 				val81=(float)val8/2 -64;
@@ -6389,7 +6750,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 			}
 			if(type1==0)
 			{
-				ti4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
+				ti4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,
 				"Base UCI PUSCH PDU");
 				fapi_sdk_msg_dsc6 = proto_item_add_subtree(ti4, ett_fapi_sdk_msg_data_subtree1);
 				val = sci_tvb_get_ntohs(tvb, *plen);
@@ -6412,7 +6773,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 				*plen += 1;
 				for (Num1_PDU_TLVs3 = 0; Num1_PDU_TLVs3 < ceil(valq/8); Num1_PDU_TLVs3++)
 				{
-					ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
+					ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,
 					"pucch_harqAckBits[%d]", Num1_PDU_TLVs3);
 					fapi_sdk_msg_dsc8= proto_item_add_subtree(ti6, ett_fapi_sdk_msg_data_subtree1);
 					val8 = tvb_get_guint8(tvb, *plen);
@@ -6430,7 +6791,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 				*plen += 1;
 				for (Num1_PDU_TLVs4 = 0; Num1_PDU_TLVs4 < ceil(valq/8); Num1_PDU_TLVs4++)
 				{
-					ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
+					ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk, tvb, *plen, 1,
 					"csiPart1Bits[%d]", Num1_PDU_TLVs4);
 					fapi_sdk_msg_dsc10 = proto_item_add_subtree(ti8, ett_fapi_sdk_msg_data_subtree1);
 					val8 = tvb_get_guint8(tvb, *plen);
@@ -6823,7 +7184,6 @@ dissect_FAPI_PUSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 	"PuschDmrs");
 	fapi_sdk_msg_dsc30 = proto_item_add_subtree(paramtree9, ett_fapi_sdk_msg_data_subtree1);
 	val = sci_tvb_get_ntohs(tvb, *plen);
-	val = sci_tvb_get_ntohs(tvb, *plen);
 	proto_tree_add_uint(fapi_sdk_msg_dsc30, ulDmrsSymPositions, tvb, *plen, 2, val);
 	*plen += 2;
 	val8 = tvb_get_guint8(tvb, *plen);
@@ -7014,6 +7374,50 @@ dissect_FAPI_PUSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 		proto_tree_add_uint(fapi_sdk_msg_dsc36, ulPtrsTimeDensityTransformPrecoding, tvb, *plen, 1, val8);
 		*plen += 1;
 	}
+}
+static void
+dissect_FAPI_HARQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+	guint16 val;
+	guint8 val8;
+	guint32 val32;
+	proto_tree* fapi_sdk_msg_dsc = NULL;
+	proto_tree* fapi_sdk_msg_dsc1 = NULL;
+	proto_tree* fapi_sdk_msg_dsc18 = NULL;
+	proto_item* paramtree7;
+	paramtree7 = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, 10,"HARQ CMD ");
+	fapi_sdk_msg_dsc18 = proto_item_add_subtree(paramtree7, ett_fapi_sdk_msg_data_subtree1);
+	fapi_sdk_msg_dsc = proto_item_add_subtree(fapi_sdk_msg_dsc18, ett_fapi_sdk_msg_header);
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_tag, tvb, *plen, 2, val);
+	*plen += 2;
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_length, tvb, *plen, 2, val);
+	*plen += 2;
+	val8 = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_gpio, tvb, *plen, 1, val8);
+	*plen += 1;
+	val8 = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_enable, tvb, *plen, 1, val8);
+	*plen += 1;
+	val32 = sci_tvb_get_ntohl(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_baudrate, tvb, *plen, 4, val32);
+	*plen += 4;
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_sfn, tvb, *plen, 2, val);
+	*plen += 2;
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_slot, tvb, *plen, 2, val);
+	*plen += 2;
+	val = sci_tvb_get_ntohs(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_numerology, tvb, *plen, 2, val);
+	*plen += 2;
+	val8 = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_numDataBits, tvb, *plen, 1, val8);
+	*plen += 1;
+	val32 = sci_tvb_get_ntohl(tvb, *plen);
+	proto_tree_add_uint(fapi_sdk_msg_dsc, HARQ_data, tvb, *plen, 4, val32);
+	*plen += 4;
 }
 static void
 dissect_FAPI_PUCCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
@@ -7341,8 +7745,8 @@ dissect_RX_CONTROL_MESSAGE(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, 
 			case 2:
 			dissect_FAPI_PUCCH(tvb,pinfo,tree,plen);
 			break;
-			case 3:
-			//todo
+			case 4:
+			dissect_FAPI_HARQ(tvb,pinfo,tree,plen);
 			//dissect fapi srs
 			break;
 			default:
@@ -7352,6 +7756,7 @@ dissect_RX_CONTROL_MESSAGE(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, 
 		}
 	}
 }
+static void
 dissect_FAPI_SSB(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
 	guint16 val16;
@@ -7685,7 +8090,6 @@ dissect_FAPI_PDSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 	val = sci_tvb_get_ntohs(tvb, *plen);
 	proto_tree_add_uint(fapi_sdk_msg_dsc18, dlDataPduIndex, tvb, *plen, 2, val);
 	*plen += 2;
-	val8 = tvb_get_guint8(tvb, *plen);
 	val8 = tvb_get_guint8(tvb, *plen);
 	proto_tree_add_uint(fapi_sdk_msg_dsc18, dmrsSeqGenRefPoint, tvb, *plen, 1, val8);
 	*plen += 1;
@@ -8307,6 +8711,12 @@ dissect_PHY_CAP_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint3
 		ti1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 2,
 		"TLV[%d]", numphy_Num_TLVs);
 		TLV_tree = proto_item_add_subtree(ti1, ett_fapi_sdk_msg_data_subtree1);
+		val = sci_tvb_get_ntohs(tvb, *plen);
+		proto_tree_add_uint(TLV_tree, tag, tvb, *plen, 2, val);
+		*plen += 2;
+		val = sci_tvb_get_ntohs(tvb, *plen);
+		proto_tree_add_uint(TLV_tree, length, tvb, *plen, 2, val);
+		*plen += 2;
 		val8 = tvb_get_guint8(tvb, *plen);
 		proto_tree_add_uint(TLV_tree, timingInfoMode, tvb, *plen, 1, val8);
 		*plen += 1;
@@ -8438,8 +8848,8 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 {
 	guint8 val8;
 	gint8 val18;
-	float valq8;
-	float valq18;
+	guint valq8;
+	guint valq18;
 	guint8 num_PhyConfig;
 	guint16 num1PhyConfig;
 	guint16 i;
@@ -8557,7 +8967,7 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 			*plen += 2;
 			valq8 = tvb_get_guint8(tvb, *plen);
 			valq18 = (gint8) valq8;
-			proto_tree_add_float(fapi_sdk_msg_dsc9, nPrachConfigs, tvb, *plen, 1, valq18);
+			proto_tree_add_uint(fapi_sdk_msg_dsc9, nPrachConfigs, tvb, *plen, 1, valq18);
 			*plen += 1;
 			for(q= 0 ;q <valq18 ; q++)
 			{
@@ -9645,146 +10055,248 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
 	*/
 }
 static void
-dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int msg_type, guint32* plen)
+dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int msg_type, guint32* plen , guint8 Num_phy)
 {
 	proto_item* ti;
+	guint8 i=0;
 	/* Specific Message Data Handling */
-	ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
-	"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
 	switch (msg_type)
 	{
 		case FAPI_E_SF_IND:
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
 		dissect_fapi_msg_TTI_EVT(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_CONFIG_REQ:
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
 		dissect_fapi_msg_CONFIG_REQ(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_CONFIG_RSP:
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
 		dissect_fapi_msg_CONFIG_RSP(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_PARAM_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_PARAM_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_PARAM_REQ");
 		break;
-		/*5G starts*/
 		case PNF_CAPABILITY_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_CAPABILITY_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_CAPABILITY_REQ");
 		break;
 		case PHY_CAPABILITY_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_CAPABILITY_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_CAPABILITY_REQ");
 		break;
 		case FAPI_E_PNF_CAPABILITY_RSP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_CAPABILITY_RSP");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_CAPABILITY_RSP");
 		dissect_PNF_RESP(tvb, pinfo, ti, plen);
 		break;
 		case PNF_CONFIG_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_CONFIG_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_CONFIG_REQ");
 		dissect_CONFIG_REQ(tvb, pinfo, ti, plen);
 		break;
 		case PNF_CONFIG_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_CONFIG_RESP");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_CONFIG_RESP");
 		dissect_CONFIG_RESP(tvb, pinfo, ti, plen);
 		break;
 		case PNF_Start_request:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_START_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_START_REQ");
 		break;
 		case PNF_START_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_START_RESP");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_START_RESP");
 		dissect_START_RESP(tvb, pinfo, ti, plen);
 		break;
 		case PNF_STOP_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_STOP_RESP");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_STOP_RESP");
 		dissect_STOP_REQ(tvb, pinfo, ti, plen);
 		break;
 		case PNF_STOP_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PNF_STOP_RESP");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PNF_STOP_RESP");
 		dissect_STOP_RESP(tvb, pinfo, ti, plen);
 		break;
 		case PHY_CAPABILITY_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_CAPABILITY_RESP");
-		dissect_PHY_CAP_RESP(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_CAPABILITY_RESP");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_PHY_CAP_RESP(tvb, pinfo, ti, plen);
+		}
 		break;
 		case PHY_CONFIG_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_CONFIG_REQ");
-		dissect_PHY_CONFIG_REQ(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_CONFIG_REQ");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_PHY_CONFIG_REQ(tvb, pinfo, ti, plen);
+		}
 		break;
 		case PHY_CONFIG_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_CONFIG_RESP");
-		dissect_PHY_CONFIG_RESP(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_CONFIG_RESP");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_PHY_CONFIG_RESP(tvb, pinfo, ti, plen);
+		}
 		break;
-		//case PHY_CONFIG_TLV:
-		//col_append_str (pinfo->cinfo, COL_INFO, "PHY_CONFIG_TLV");
-		//dissect_PHY_CONFIG_TLV(tvb, pinfo, ti, plen);
-		//break;
 		case PHY_START_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_START_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_START_REQ");
 		break;
 		case PHY_STOP_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_STOP_REQ");
+		ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+		"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_STOP_REQ");
 		//dissect_PHY_START(tvb, pinfo, ti, plen);
 		break;
 		case PHY_START_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_START_RESP");
-		dissect_PHY_START(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_START_RESP");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_PHY_START(tvb, pinfo, ti, plen);
+		}
 		break;
 		case PHY_STOP_RESP:
-		col_append_str(pinfo->cinfo, COL_INFO, "PHY_STOP_RESP");
-		dissect_PHY_STOP(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "PHY_STOP_RESP");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_PHY_STOP(tvb, pinfo, ti, plen);
+		}
 		break;
 		case FAPI_E_SLOT_IND:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_E_SLOT_IND");
-		dissect_SLOT_INDI(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_E_SLOT_IND");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_SLOT_INDI(tvb, pinfo, ti, plen);
+		}
 		break;
 		case TX_CONTROL_MESSAGE:
-		col_append_str(pinfo->cinfo, COL_INFO, "TX_CONTROL_MESSAGE");
-		dissect_TX_CONTROL_MESSAGE(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "TX_CONTROL_MESSAGE");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_TX_CONTROL_MESSAGE(tvb, pinfo, ti, plen);
+		}
 		break;
 		case TX_DATA_MESSAGE:
-		col_append_str(pinfo->cinfo, COL_INFO, "TX_DATA_MESSAGE");
-		dissect_TX_DATA_MESSAGE(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "TX_DATA_MESSAGE");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_TX_DATA_MESSAGE(tvb, pinfo, ti, plen);
+		}
 		break;
 		case RX_CONTROL_MESSAGE:
-		col_append_str(pinfo->cinfo, COL_INFO, "RX_CONTROL_MESSAGE");
-		dissect_RX_CONTROL_MESSAGE(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "RX_CONTROL_MESSAGE");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_RX_CONTROL_MESSAGE(tvb, pinfo, ti, plen);
+		}
 		break;
 		case RX_DATA_MESSAGE:
-		col_append_str(pinfo->cinfo, COL_INFO, "RX_DATA_INDICATION");
-		dissect_RX_DATA_MESSAGE(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "RX_DATA_INDICATION");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_RX_DATA_MESSAGE(tvb, pinfo, ti, plen);
+		}
 		break;
 		case Error_Indication:
-		col_append_str(pinfo->cinfo, COL_INFO, "Error_Indication");
-		dissect_FAPI_ERROR_INDICATION(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "Error_Indication");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_FAPI_ERROR_INDICATION(tvb, pinfo, ti, plen);
+		}
 		break;
 		case ULSCH_Decode_indication:
-		col_append_str(pinfo->cinfo, COL_INFO, "ULSCH DECODE");
-		dissect_FAPI_ULSCH_DECODE_IND(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "ULSCH DECODE");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_FAPI_ULSCH_DECODE_IND(tvb, pinfo, ti, plen);
+		}
 		break;
 		case RACH_IND:
 		{
-			col_append_str(pinfo->cinfo, COL_INFO, "RACH_IND");
+			col_add_str(pinfo->cinfo, COL_INFO, "RACH_IND");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
 			dissect_RACH_IND(tvb, pinfo, ti, plen);
 		}
 		break;
 		case UCI_INDICATION:
-		col_append_str(pinfo->cinfo, COL_INFO, "UCI_INDICATION");
-		dissect_UCI_INDICATION(tvb, pinfo, ti, plen);
+		col_add_str(pinfo->cinfo, COL_INFO, "UCI_INDICATION");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_UCI_INDICATION(tvb, pinfo, ti, plen);
+		}
+		break;
+		case  FAPI_E_INFRA_CONTROL_CMD:
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_E_INFRA_CONTROL_CMD");
+		for(i=0;i<Num_phy;i++)
+		{
+			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+			"Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+			dissect_INFRA_CMD(tvb, pinfo, ti, plen);
+		}
 		break;
 		/*5G Ennds*/
-		case FAPI_E_VSM_CFG_REPORT:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_VSM_CONFIGURED_REPORT");
+		/*case FAPI_E_VSM_CFG_REPORT:
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_VSM_CONFIGURED_REPORT");
 		dissect_fapi_msg_VSM_CFG_PARAMS_REP(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_PARAM_RSP:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_PARAM_RSP");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_PARAM_RSP");
 		dissect_fapi_msg_PARAM_RSP(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_START_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_START_REQ");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_START_REQ");
 		break;
 		case FAPI_E_STOP_REQ:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_STOP_REQ");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_STOP_REQ");
 		break;
 		case FAPI_E_STOP_IND:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_STOP_IND");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_STOP_IND");
 		break;
 		case FAPI_E_DL_CONFIG_REQ:
 		dissect_fapi_msg_DL_CONFIG_REQ(tvb, pinfo, ti, plen);
@@ -9799,11 +10311,11 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
 		dissect_fapi_msg_HI_DCI0_REQ(tvb, pinfo, ti, plen);
 		break;
 		case FAPI_E_RX_ULSCH_IND:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_RX_ULSCH_IND");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_RX_ULSCH_IND");
 		dissect_fapi_msg_RX_ULSCH_CQI_IND(tvb, pinfo, ti, plen, FALSE);
 		break;
 		case FAPI_E_RX_CQI_IND:
-		col_append_str(pinfo->cinfo, COL_INFO, "FAPI_RX_CQI_IND");
+		col_add_str(pinfo->cinfo, COL_INFO, "FAPI_RX_CQI_IND");
 		dissect_fapi_msg_RX_ULSCH_CQI_IND(tvb, pinfo, ti, plen, TRUE);
 		break;
 		case FAPI_E_RX_SR_IND:
@@ -9833,8 +10345,10 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
 		case FAPI_E_VSM_INFRA_REQ:
 		dissect_fapi_msg_VSM_INFRA_REQ(tvb, pinfo, ti, plen);
 		break;
+		*/
 		default:
-		proto_item_append_text(ti, " Dissecting message type is not supported");
+		//TODO;
+		;
 	}
 }
 static void
@@ -9844,9 +10358,11 @@ dissect_fapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
 	proto_tree* fapi_sdk_msg_header_tree = NULL;
 	guint16 msg_header_val;
 	guint8 val8;
+	guint8 Num_Phy;
 	guint16 msg_header_type1 = 0;
 	guint32 msg_header_type = 0;
 	guint16 vend_spec_len;
+	guint8 i = 0;
 	//guint64 val64;
 	//gint data_remaining;
 	guint32 len = 0;
@@ -9875,9 +10391,9 @@ dissect_fapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
 	msg_header_type = sci_tvb_get_ntohl(tvb, len);
 	proto_tree_add_uint(fapi_sdk_msg_header_tree, hf_fapi_sdk_msg_header_len_timestamp, tvb, len, 4, msg_header_type);
 	len += 4;
-	dissect_fapi_mssg_header(tvb, pinfo, fapi_sdk_msg_header_tree, &len);
+	Num_Phy= dissect_fapi_mssg_header(tvb, pinfo, fapi_sdk_msg_header_tree, &len);
 	/* FAPI Message Data */
-	dissect_fapi_msg_data(tvb, pinfo, tree, msg_header_type1, &len);
+	dissect_fapi_msg_data(tvb, pinfo, tree, msg_header_type1, &len, Num_Phy);
 	/* Vendor Specific Message Data */
 	/*
 		if ((global_fapi_sdk_parse_vsm_api_ver != 0) && (vend_spec_len > 0))
@@ -9887,14 +10403,12 @@ dissect_fapi_sdk(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
 		{
 		dissect_fapi_vsm_msg(tvb, pinfo, tree, msg_header_type, &len);
 		}
-		}
 		if(tvb_length(tvb) > 60)
 		{
 		data_remaining = tvb_length_remaining(tvb, len);
 		if(data_remaining > 0)
 		{
 		//expert_add_undecoded_item(tvb, pinfo, tree, len, data_remaining, PI_WARN);
-		}
 		}
 	*/
 }
