@@ -113,6 +113,7 @@ typedef enum
 	FAPI_PDCCH              = 0x150,
 	FAPI_CSI_RS				= 0x151,
 	FAPI_PDSCH				= 0x152,
+	FAPI_E_INFRA_CONTROL_CMD= 0x200,
 } FAPI_E_MSG_TYPE;
 typedef enum
 {
@@ -314,6 +315,7 @@ static const value_string fapi_msg_header_string[] = {
 	{FAPI_CSI_RS,"FAPI_CSI_RS"},
 	{ULSCH_Decode_indication,"ULSCH_Decode_indication"},
 	{RACH_IND, "Rach_Ind"},
+	{FAPI_E_INFRA_CONTROL_CMD, "FAPI_E_INFRA_CONTROL_CMD"},
 	{ 0, NULL }
 };
 /* FAPI Error Codes */
@@ -333,16 +335,16 @@ static const value_string fapi_msg_error_codes_string[] = {
 	{START_REQ_RECEIVED_BEFORE_HARD_SYNC, "START_REQ_RECEIVED_BEFORE_HARD_SYNC"},
 	{ 0, NULL }
 };
-static const value_string PNF_msg_error_codes_string[] = {
-	{MSG_OK				, "PNF MSG_OK"},
-	{MSG_INVALID_STATE	, "PNF MSG_INVALID_STATE"},
-	{MSG_INVALID_CONFIG	, "PNF MSG_INVALID_CONFIG"},
-	{SFN_OUT_OF_SYNC	, "PNF SFN_OUT_OF_SYNC"},
-	{MSG_PDU_ERR		, "PNF MSG_PDU_ERR"},
-	{MSG_BCH_MISSING	, "PNF MSG_BCH_MISSING"},
-	{MSG_INVALID_SFN	, "PNF MSG_INVALID_SFN"},
-	{MSG_HI_ERR			, "PNF MSG_HI_ERR"},
-	{MSG_TX_ERR			, "PNF MSG_TX_ERR"},
+static const value_string msg_error_codes_string[] = {
+	{MSG_OK				, "MSG_OK"},
+	{MSG_INVALID_STATE	, "MSG_INVALID_STATE"},
+	{MSG_INVALID_CONFIG	, "MSG_INVALID_CONFIG"},
+	{SFN_OUT_OF_SYNC	, "SFN_OUT_OF_SYNC"},
+	{MSG_PDU_ERR		, "MSG_PDU_ERR"},
+	{MSG_BCH_MISSING	, "MSG_BCH_MISSING"},
+	{MSG_INVALID_SFN	, "MSG_INVALID_SFN"},
+	{MSG_HI_ERR			, "MSG_HI_ERR"},
+	{MSG_TX_ERR			, "MSG_TX_ERR"},
 	// vendor specific error types will start at an offset of 200
 	{GLOB_PARAM_ERR		, "GLOB_PARAM_ERR"},
 	{N_PDU_LIMIT_SURPASSED, "N_PDU_LIMIT_SURPASSED"},
@@ -1162,6 +1164,7 @@ static const value_string FAPI_E_RX_PDU_TYPEs[] = {
     { 1, "FAPI_E_PUSCH_CMD" },
     { 2, "FAPI_E_PUCCH_CMD" },
     { 3, "FAPI_E_SRS_CMD" },
+    { 4, "FAPI_E_HARQ_CMD" },
     { 0, NULL }
 };
 static const value_string FAPI_E_TX_PDU_TYPEs[] = {
@@ -1174,6 +1177,12 @@ static const value_string FAPI_E_TX_PDU_TYPEs[] = {
 static const value_string FAPI_E_UCI_PDU_TYPE[] = {
     { 0, "FAPI_E_UCI_PUSCH_PDU" },
     { 1, "FAPI_E_UCI_PUCCH_PDU" },
+    { 0, NULL }
+};
+static const value_string FAPI_E_INFRA_PDU_TYPE[] = {
+    { 4, "FAPI_E_HARQ_RT_CMD" },
+    { 5, "FAPI_E_FRAME_TRIGGER_CMD" },
+    { 6, "FAPI_E_INFRA_PDU_LAS" },
     { 0, NULL }
 };
 static const value_string FAPI_E_RACH_PDU_TYPE[] = {
@@ -1805,6 +1814,33 @@ static gint pucch_csiPart2BitLength=-1;
 static gint pucch_csiPart2CrcStatus=-1;
 static gint pucch_csiPart2Bits=-1;
 //
+//INFRA_CMD
+static gint infra_pduType=-1;
+static gint infra_pduLength=-1;
+static gint infra_sfn=-1;
+static gint infra_slot=-1;
+static gint infra_numerology=-1;
+static gint infra_numPdu=-1;
+static gint infra_tag=-1;
+static gint infra_length=-1;
+static gint infra_gpio=-1;
+static gint infra_enable=-1;
+static gint infra_targetSfn=-1;
+static gint infra_targetSlot=-1;
+static gint infra_timingAdvance=-1;
+static gint infra_repeat=-1;
+static gint infra_tag2=-1;
+static gint infra_length2=-1;
+static gint infra_gpio2=-1;
+static gint infra_enable2=-1;
+static gint infra_timingAdvance2=-1;
+static gint infra_baudrate=-1;
+static gint infra_sfn2=-1;
+static gint infra_slot2=-1;
+static gint infra_numerology2=-1;
+static gint infra_numDataBits=-1;
+static gint infra_data=-1;
+//
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sf = -1;
@@ -2174,6 +2210,18 @@ static gint hf_fapi_sdk_vsm_rach_ind_detection_metric = -1;
 //static gint hf_fapi_sdk_vsm_UL_IND_COMMON_rssi = -1;
 //static gint hf_fapi_sdk_vsm_padding = -1;
 /* These are part of FAPI VSM TLV - Configuration messages */
+//HARQ_RX_CONTROL
+static gint HARQ_tag = -1;
+static gint HARQ_length = -1;
+static gint HARQ_gpio = -1;               //Serial Transmission output GPIO PIN
+static gint HARQ_enable = -1;             //1-Enable 0-Disable GPIO
+static gint HARQ_timingAdvance = -1;      //Serial Transmission timing advance
+static gint HARQ_baudrate = -1;           //Serial Transmission baud rate
+static gint HARQ_sfn = -1;                //GPIO Serial Transmission start time, sfn:10
+static gint HARQ_slot = -1;               //GPIO Serial Transmission start time, slot:8
+static gint HARQ_numerology = -1;         //GPIO Serial Transmission start time, slot:4
+static gint HARQ_numDataBits = -1;        //Serial Transmission data bits
+static gint HARQ_data = -1;               //Serial Transmission data LSB transmit first
 //CFI
 static gint hf_fapi_sdk_vsm_cfg_cfi = -1;
 //VERSION

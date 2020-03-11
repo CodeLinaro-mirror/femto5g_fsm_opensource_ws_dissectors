@@ -1072,7 +1072,7 @@ void proto_register_fapi_sdk(void)
 		/* FAPI DATA(CONFIG_RSP) Message */
 		{ &hf_fapi_sdk_msg_CONFIG_RSP_err_code,
 		{ "Error Code", "fapi_sdk.msg_data_CONFIG_RSP.err_code",
-		FT_UINT8, BASE_DEC, VALS(&fapi_msg_error_codes_string), 0x0,
+		FT_UINT8, BASE_DEC, VALS(&msg_error_codes_string), 0x0,
 		NULL, HFILL } },
 		{ &hf_fapi_sdk_msg_CONFIG_RSP_n_tlv_invalid,
 		{ "No of Invalid TLVs", "fapi_sdk.msg_data_CONFIG_RSP.n_tlv_invalid",
@@ -1754,12 +1754,10 @@ void proto_register_fapi_sdk(void)
 		// NULL, HFILL } },
 		//INFRA_CMD
 		/*
-
 		{ &infra_timingAdvance2,
 		{ "timingAdvance", "fapi_sdk.msg_data_INFRA_CMD.infra_timingAdvance2",
 		FT_UINT16, BASE_DEC, NULL, 0x0,
 		NULL, HFILL } },
-
 		*/
 		//
 		{ &infra_sfn2,
@@ -2813,7 +2811,7 @@ void proto_register_fapi_sdk(void)
 		NULL, HFILL } },
 		{ &config_resp_msg_ok,
 		{ "ERROR CODE:", "fapi_sdk.msg_data_ERROR_IND.config_resp_msg_ok",
-		FT_UINT16, BASE_DEC, VALS(PNF_msg_error_codes_string), 0x0,
+		FT_UINT16, BASE_DEC, VALS(msg_error_codes_string), 0x0,
 		NULL, HFILL } },
 		{ &pnfrspErrorCode,
 		{ "pnfrspErrorCode", "hf_fapi_sdk_msg_ERROR_IND_received_sfn_sf",
@@ -8352,7 +8350,7 @@ dissect_PHY_STOP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
 	fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
 	val = sci_tvb_get_ntohs(tvb, *plen);
 	//proto_tree_add_uint_format(fapi_sdk_msg_dsc, pnf_start_resp_error_codes, tvb, *plen, 4, hell_val,"RB Bitmap 1: 0x%.8x",val);
-	*plen += 4;
+	//*plen += 4;
 	switch (val)
 	{
 		case MSG_OK:
@@ -8366,6 +8364,7 @@ dissect_PHY_STOP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
 		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
 		break;
 	}
+	*plen += 2;
 }
 static void
 dissect_PHY_START(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
@@ -8376,24 +8375,25 @@ dissect_PHY_START(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* 
 	fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
 	val = sci_tvb_get_ntohs(tvb, *plen);
 	//proto_tree_add_uint_format(fapi_sdk_msg_dsc, pnf_start_resp_error_codes, tvb, *plen, 4, hell_val,"RB Bitmap 1: 0x%.8x",val);
-	proto_tree_add_uint(fapi_sdk_msg_dsc, pnf_start_resp_error_codes, tvb, *plen, 2, val);
-	*plen += 2;
+	//proto_tree_add_uint(fapi_sdk_msg_dsc, pnf_start_resp_error_codes, tvb, *plen, 2, val);
+
 	switch (val)
 	{
 		case MSG_OK:
 		//proto_item_append_text(fapi_sdk_msg_dsc, " Message is OK");
-		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
+		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
 		break;
 		case MSG_INVALID_STATE:
-		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
+		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
 		break;
 		case MSG_INVALID_CONFIG:
-		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
+		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
 		break;
 		default:
-		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
+		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
 		break;
 	}
+	*plen += 2;
 }
 static void
 dissect_PHY_CONFIG_TLV(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
@@ -8527,6 +8527,7 @@ dissect_PHY_CONFIG_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gui
 		proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 1, val);
 		break;
 	}
+	*plen += 1;
 	val81 = tvb_get_guint8(tvb, *plen);
 	proto_tree_add_uint(fapi_sdk_msg_dsc, Number_of_invalid_TLVs, tvb, *plen, 1, val81);
 	*plen += 1;
@@ -8582,8 +8583,11 @@ dissect_PHY_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 	guint16 val;
 	guint16 nval;
 	gint16 valInt16;
+	gint8 valq18;
 	guint8 val8;
 	guint8 q;
+	guint8 num_nCells;
+	guint8 n1Cells;
 	guint8 valq8;
 	guint8 num_PrachFdOccasions;
 	guint8 num1PrachFdOccasions;
@@ -8591,8 +8595,14 @@ dissect_PHY_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 	proto_item* ti;
 	proto_item* paramtree2;
 	proto_item* paramtree3;
+	proto_item* paramtree10;
+	proto_tree* fapi_sdk_msg_pdu_dsc1 = NULL;
+	proto_tree* fapi_sdk_msg_pdu_dsc2 = NULL;
 	proto_tree* fapi_sdk_msg_dsc = NULL;
 	proto_tree* fapi_sdk_msg_dsc5 = NULL;
+	proto_tree* fapi_sdk_msg_dsc10 = NULL;
+	proto_tree* fapi_sdk_msg_dsc9 = NULL;
+	proto_tree* fapi_sdk_msg_dsc11 = NULL;
 	proto_tree* fapi_sdk_msg_dsc14 = NULL;
 	proto_tree* prachConfig_tree = NULL;
 	proto_tree* Timing_Info_tlv_tree = NULL;
@@ -8603,7 +8613,7 @@ dissect_PHY_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 	proto_tree_add_uint(fapi_sdk_msg_dsc, phy_Num_TLVs, tvb, *plen, 2, nval);
 	*plen += 2;
 	paramtree1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 11,
-	"prachConfig");
+	"Carrier config TLV");
 	prachConfig_tree = proto_item_add_subtree(paramtree1, ett_fapi_sdk_msg_data_subtree1);
 	val8 = tvb_get_guint8(tvb, *plen);
 	val = sci_tvb_get_ntohs(tvb, *plen);
@@ -8612,44 +8622,60 @@ dissect_PHY_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 	val = sci_tvb_get_ntohs(tvb, *plen);
 	proto_tree_add_uint(prachConfig_tree, length, tvb, *plen, 2, val);
 	*plen += 2;
-	valq8 = tvb_get_guint8(tvb, *plen);
-	proto_tree_add_uint(prachConfig_tree, nPrachConfigs, tvb, *plen, 1, valq8);
+	num_nCells = tvb_get_guint8(tvb, *plen);
+	proto_tree_add_uint(prachConfig_tree, nCells, tvb, *plen, 1, num_nCells);
 	*plen += 1;
-	for(q= 0 ;q <valq8 ; q++)
+	for (n1Cells = 0; n1Cells < num_nCells; n1Cells++)
 	{
-		paramtree3 = proto_tree_add_protocol_format(prachConfig_tree, proto_fapi_sdk, tvb, *plen, 4,
-		"prachConfig[%d]",q);
-		fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree3, ett_fapi_sdk_msg_data_subtree1);
-		num_PrachFdOccasions = tvb_get_guint8(tvb, *plen);
-		proto_tree_add_uint(fapi_sdk_msg_dsc5, prachSequenceLength, tvb, *plen, 1, num_PrachFdOccasions);
+		ti = proto_tree_add_protocol_format(prachConfig_tree, proto_fapi_sdk, tvb, *plen, 7,
+		"cellConfig[%d]", n1Cells);
+		fapi_sdk_msg_pdu_dsc1 = proto_item_add_subtree(ti, ett_fapi_sdk_msg_data_subtree1);
+		paramtree10 = proto_tree_add_protocol_format(fapi_sdk_msg_pdu_dsc1, proto_fapi_sdk, tvb, *plen, 7,
+		"cellConfig ");
+		fapi_sdk_msg_dsc9 = proto_item_add_subtree(paramtree10, ett_fapi_sdk_msg_data_subtree1);
+		val = sci_tvb_get_ntohs(tvb, *plen);
+		proto_tree_add_uint(fapi_sdk_msg_dsc9, phyCellId, tvb, *plen, 2, val);
+		*plen += 2;
+		valq8 = tvb_get_guint8(tvb, *plen);
+		valq18 = (gint8) valq8;
+		proto_tree_add_uint(fapi_sdk_msg_dsc9, nPrachConfigs, tvb, *plen, 1, valq18);
 		*plen += 1;
-		val8 = tvb_get_guint8(tvb, *plen);
-		proto_tree_add_uint(fapi_sdk_msg_dsc5, deltaFRa, tvb, *plen, 1, val8);
-		*plen += 1;
-		val8 = tvb_get_guint8(tvb, *plen);
-		proto_tree_add_uint(fapi_sdk_msg_dsc5, restrictedSetConfig, tvb, *plen, 1, val8);
-		*plen += 1;
-		val8 = tvb_get_guint8(tvb, *plen);
-		proto_tree_add_uint(fapi_sdk_msg_dsc5, cp1, tvb, *plen, 1, val8);
-		*plen += 1;
-		num_PrachFdOccasions = tvb_get_guint8(tvb, *plen);
-		proto_tree_add_uint(fapi_sdk_msg_dsc5, numPrachFdOccasions, tvb, *plen, 1, num_PrachFdOccasions);
-		*plen += 1;
-		for (num1PrachFdOccasions = 0; num1PrachFdOccasions < num_PrachFdOccasions; num1PrachFdOccasions++)
+		for(q= 0 ;q <valq18 ; q++)
 		{
-			ti = proto_tree_add_protocol_format(fapi_sdk_msg_dsc5, proto_fapi_sdk, tvb, *plen, 1,
-			"numPrachFdOccasions[%d]", num1PrachFdOccasions);
-			numPrachFdOccasions_tree = proto_item_add_subtree(ti, ett_fapi_sdk_msg_data_subtree1);
-			val = sci_tvb_get_ntohs(tvb, *plen);
-			proto_tree_add_uint(numPrachFdOccasions_tree, prachRootSequenceIndex, tvb, *plen, 2, val);
-			*plen += 2;
+			paramtree3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk, tvb, *plen, 4,
+			"prachConfig[%d]",q);
+			fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree3, ett_fapi_sdk_msg_data_subtree1);
 			val8 = tvb_get_guint8(tvb, *plen);
-			proto_tree_add_uint(numPrachFdOccasions_tree, numRootSequences, tvb, *plen, 1, val8);
+			proto_tree_add_uint(fapi_sdk_msg_dsc5, prachSequenceLength, tvb, *plen, 1, val8);
 			*plen += 1;
-			val = sci_tvb_get_ntohs(tvb, *plen);
-			valInt16 = (gint16)val;
-			proto_tree_add_int(numPrachFdOccasions_tree, k11, tvb, *plen, 2, valInt16);
-			*plen += 2;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc5, deltaFRa, tvb, *plen, 1, val8);
+			*plen += 1;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc5, restrictedSetConfig, tvb, *plen, 1, val8);
+			*plen += 1;
+			val8 = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc5, cp1, tvb, *plen, 1, val8);
+			*plen += 1;
+			num_PrachFdOccasions = tvb_get_guint8(tvb, *plen);
+			proto_tree_add_uint(fapi_sdk_msg_dsc5, numPrachFdOccasions, tvb, *plen, 1, num_PrachFdOccasions);
+			*plen += 1;
+			for (num1PrachFdOccasions = 0; num1PrachFdOccasions < num_PrachFdOccasions; num1PrachFdOccasions++)//To-DO: Once TestApp is coorected. It should be also corrected
+			{
+				ti = proto_tree_add_protocol_format(fapi_sdk_msg_dsc5, proto_fapi_sdk, tvb, *plen, 6,
+				"numPrachFdOccasions[%d]", num1PrachFdOccasions);
+				fapi_sdk_msg_pdu_dsc2 = proto_item_add_subtree(ti, ett_fapi_sdk_msg_data_subtree1);
+				val = sci_tvb_get_ntohs(tvb, *plen);
+				proto_tree_add_uint(fapi_sdk_msg_pdu_dsc2, prachRootSequenceIndex, tvb, *plen, 2, val);
+				*plen += 2;
+				val8 = tvb_get_guint8(tvb, *plen);
+				proto_tree_add_uint(fapi_sdk_msg_pdu_dsc2, numRootSequences, tvb, *plen, 1, val8);
+				*plen += 1;
+				val = sci_tvb_get_ntohs(tvb, *plen);
+				valInt16 = (gint16)val;
+				proto_tree_add_int(fapi_sdk_msg_pdu_dsc2, k1, tvb, *plen, 2, valInt16);
+				*plen += 2;
+			}
 		}
 	}
 	paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 1,
@@ -10253,8 +10279,7 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
 		}
 		break;
 		case RACH_IND:
-		{
-			col_add_str(pinfo->cinfo, COL_INFO, "RACH_IND");
+		col_add_str(pinfo->cinfo, COL_INFO, "RACH_IND");
 		for(i=0;i<Num_phy;i++)
 		{
 			ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
