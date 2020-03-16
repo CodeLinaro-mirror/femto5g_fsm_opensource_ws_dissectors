@@ -214,14 +214,6 @@ void proto_register_rfapi_sdk(void)
     { "maxFreq", "rfapi_sdk.msg_maxFreq.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &minRxGain,
-    { "minRxGain", "rfapi_sdk.msg_minRxGain.len_body",
-    FT_INT16, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
-    { &maxRxGain,
-    { "maxRxGain", "rfapi_sdk.msg_maxRxGain.len_body",
-    FT_INT16, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
     { &numBeams,
     { "numBeams", "rfapi_sdk.msg_numBeams.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -329,6 +321,46 @@ void proto_register_rfapi_sdk(void)
     { &minRxSlotLatency,
     { "minRxSlotLatency", "rfapi_sdk.msg_minRxSlotLatency.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMinTxAntGain,
+    { "minTxAntGain", "rfapi_sdk.msg_getCapMinTxAntGain.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxTxAntGain,
+    { "maxTxAntGain", "rfapi_sdk.msg_getCapMaxTxAntGain.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMinRxAntGain,
+    { "minRxAntGain", "rfapi_sdk.msg_getCapMinRxAntGain.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxRxAntGain,
+    { "maxRxAntGain", "rfapi_sdk.msg_getCapMaxRxAntGain.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapNumBands,
+    { "numBands", "rfapi_sdk.msg_getCapNumBands.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapBand,
+    { "band", "rfapi_sdk.msg_getCapBand.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMinTxPower,
+    { "minTxPower", "rfapi_sdk.msg_getCapMinTxPower.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxTxPower,
+    { "maxTxPower", "rfapi_sdk.msg_getCapMaxTxPower.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMinFreq,
+    { "minFreq", "rfapi_sdk.msg_getCapMinFreq.len_body",
+    FT_UINT32, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxFreq,
+    { "maxFreq", "rfapi_sdk.msg_getCapMaxFreq.len_body",
+    FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &pathIdRxagc,
     { "pathId", "rfapi_sdk.msg_pathIdRxagc.len_body",
@@ -2647,8 +2679,6 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
   gint16  maxTxPowert;
   guint32  minFreqt;
   guint32  maxFreqt;
-  gint16  minRxGaint;
-  gint16  maxRxGaint;
   guint8 sizePerIteration = 0;
   gint16 a = 0;
   proto_tree* rfapi_sdk_msg_dsc = NULL;
@@ -2679,8 +2709,7 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
   proto_tree_add_uint(rfapi_sdk_msg_dsc, numBands, tvb, *plen, sizeof(numBandst), numBandst);
   *plen += sizeof(numBandst);
   sizePerIteration = sizeof(bandt)  + sizeof(minTxPowert) + sizeof(maxTxPowert) +
-                     sizeof(minFreqt) + sizeof(maxFreqt) + sizeof(minRxGaint) +
-                     sizeof(maxRxGaint);
+                     sizeof(minFreqt) + sizeof(maxFreqt);
 
   for (num_Bandst = 0; num_Bandst < numBandst; num_Bandst++)
   {
@@ -2705,20 +2734,14 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
     maxFreqt = sci_tvb_get_ntohl(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc20, maxFreq, tvb, *plen, sizeof(maxFreqt), maxFreqt);
     *plen += sizeof(maxFreqt);
-    minRxGaint = sci_tvb_get_ntohs(tvb, *plen);
-    a = (short)minRxGaint;
-    proto_tree_add_int(rfapi_sdk_msg_dsc20, minRxGain, tvb, *plen, sizeof(minRxGaint), a);
-    *plen += sizeof(minRxGaint);
-    maxRxGaint = sci_tvb_get_ntohs(tvb, *plen);
-    a = (short)maxRxGaint;
-    proto_tree_add_int(rfapi_sdk_msg_dsc20, maxRxGain, tvb, *plen, sizeof(maxRxGaint), a);
-    *plen += sizeof(maxRxGaint);
   }
 }
 
 static void
-dissect_rf_get_capabilities_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+dissect_rf_get_capabilities_rsp
+(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
+  guint32  status_temp;
   guint8  maxBeamSwitchesPerSlot_temp;
   guint32  size;
   guint8  maxComponentCarriers_temp;
@@ -2726,27 +2749,51 @@ dissect_rf_get_capabilities_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* t
   guint16  maxBeamsInTablePerLayer_temp;
   guint16  minTxSlotLatency_temp;
   guint16  minRxSlotLatency_temp;
+  gint16  minTxAntGain_temp;
+  gint16  maxTxAntGain_temp;
+  gint16  minRxAntGain_temp;
+  gint16  maxRxAntGain_temp;
+  guint16  numBands_temp;
+  guint16  numBands_itr;
+
+  proto_item* ti1;
+  proto_tree* rfapi_sdk_msg_dsc20 = NULL;
+
+  guint16  band_inloop;
+  gint16   minTxPower_inloop;
+  gint16   maxTxPower_inloop;
+  guint32  minFreq_inloop;
+  guint32  maxFreq_inloop;
+
+  guint8 sizePerIteration = 0;
+
   proto_tree* rfapi_sdk_msg_dsc = NULL;
   rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  status_temp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen,
+                      sizeof(status_temp), status_temp);
+  *plen += sizeof(status_temp);
+
   maxBeamSwitchesPerSlot_temp = tvb_get_guint8(tvb, *plen);
   size = sizeof(maxBeamSwitchesPerSlot_temp);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamSwitchesPerSlot, tvb, *plen, size,
-                      maxBeamSwitchesPerSlot_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamSwitchesPerSlot, tvb, *plen,
+                      size, maxBeamSwitchesPerSlot_temp);
   *plen += size;
   maxComponentCarriers_temp = tvb_get_guint8(tvb, *plen);
   size = sizeof(maxComponentCarriers_temp);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxComponentCarriers, tvb, *plen, size,
-                      maxComponentCarriers_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxComponentCarriers, tvb, *plen,
+                      size, maxComponentCarriers_temp);
   *plen += size;
   maxBeamsInTrxDeviceLayer_temp = sci_tvb_get_ntohs(tvb, *plen);
   size = sizeof(maxBeamsInTrxDeviceLayer_temp);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTrxDeviceLayer, tvb, *plen, size,
-                      maxBeamsInTrxDeviceLayer_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTrxDeviceLayer, tvb, *plen,
+                      size, maxBeamsInTrxDeviceLayer_temp);
   *plen += size;
   maxBeamsInTablePerLayer_temp = sci_tvb_get_ntohs(tvb, *plen);
   size = sizeof(maxBeamsInTablePerLayer_temp);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTablePerLayer, tvb, *plen, size,
-                      maxBeamsInTablePerLayer_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, maxBeamsInTablePerLayer, tvb, *plen,
+                      size, maxBeamsInTablePerLayer_temp);
   *plen += size;
   minTxSlotLatency_temp = sci_tvb_get_ntohs(tvb, *plen);
   size = sizeof(minTxSlotLatency_temp);
@@ -2758,6 +2805,74 @@ dissect_rf_get_capabilities_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* t
   proto_tree_add_uint(rfapi_sdk_msg_dsc, minRxSlotLatency, tvb, *plen, size,
                       minRxSlotLatency_temp);
   *plen += size;
+
+  minTxAntGain_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minTxAntGain_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMinTxAntGain, tvb, *plen, size,
+                      minTxAntGain_temp);
+  *plen += size;
+
+  maxTxAntGain_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxTxAntGain_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMaxTxAntGain, tvb, *plen, size,
+                      maxTxAntGain_temp);
+  *plen += size;
+
+  minRxAntGain_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minRxAntGain_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMinRxAntGain, tvb, *plen, size,
+                      minRxAntGain_temp);
+  *plen += size;
+
+  maxRxAntGain_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxRxAntGain_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMaxRxAntGain, tvb, *plen, size,
+                      maxRxAntGain_temp);
+  *plen += size;
+
+  numBands_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(numBands_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, getCapNumBands, tvb, *plen, size,
+                      numBands_temp);
+  *plen += size;
+
+  sizePerIteration = sizeof(band_inloop) + sizeof(minTxPower_inloop) +
+                     sizeof(maxTxPower_inloop) + sizeof(minFreq_inloop) +
+                     sizeof(maxFreq_inloop);
+
+  for(numBands_itr = 0; numBands_itr < numBands_temp; numBands_itr++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk,
+                                         tvb, *plen, sizePerIteration,
+                                         "Band[%d]", numBands_itr);
+    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1,
+                          ett_rfapi_sdk_msg_data_subtree1);
+
+    band_inloop = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapBand, tvb, *plen,
+                        sizeof(band_inloop), band_inloop);
+    *plen += sizeof(band_inloop);
+
+    minTxPower_inloop = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, getCapMinTxPower, tvb, *plen,
+                       sizeof(minTxPower_inloop), minTxPower_inloop);
+    *plen += sizeof(minTxPower_inloop);
+
+    maxTxPower_inloop = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, getCapMaxTxPower, tvb, *plen,
+                       sizeof(maxTxPower_inloop), maxTxPower_inloop);
+    *plen += sizeof(maxTxPower_inloop);
+
+    minFreq_inloop = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapMinFreq, tvb, *plen,
+                        sizeof(minFreq_inloop), minFreq_inloop);
+    *plen += sizeof(minFreq_inloop);
+
+    maxFreq_inloop = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapMaxFreq, tvb, *plen,
+                        sizeof(maxFreq_inloop), maxFreq_inloop);
+    *plen += sizeof(maxFreq_inloop);
+  }
 }
 
 static guint16
