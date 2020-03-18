@@ -1308,6 +1308,7 @@ static gint prachRestrictedSets=-1;
 static gint prachMultipleCarriersInABand=-1;
 static gint numberOfPrachSlotsAllowedIna60kHzSlot=-1;
 static gint nSsPbchsPerRachOccasion=-1;
+static gint phy_prach_ncs=-1;
 static gint cceMappingType	=-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
 static gint coresetNonContigFreqDomainAlloc=-1;
@@ -1345,6 +1346,9 @@ static gint uciOnlyPusch=-1;
 static gint harqAckNackInUciOnPusch=-1;
 static gint puschDataInDmrsSymbols=-1;
 static gint maxDigBfTableEntries=-1;
+static gint pdschCsirsTimeFrequencyOverlap=-1;
+static gint pdschPdcchTimeFrequencyOverlap=-1;
+static gint pdschSspbchTimeFrequencyOverlap=-1;
 static gint puschPrecodingType=-1;
 static gint puschFrequencyHopping=-1;
 static gint puschDmrsConfigTypes=-1;
@@ -1424,6 +1428,8 @@ static gint  pucchPolarMaxK=-1;
 static gint  pucchPolarMaxN=-1;
 static gint  pucchUciMaxE=-1;
 static gint  maxPucchsPerSlot=-1;
+static gint  betaPdcchRange=-1;
+static gint  betaPdschRange=-1;
 static gint  P2=-1;
 //pdsch
 static gint  maxPdschHarqProcesses=-1;
@@ -1444,8 +1450,8 @@ static gint  P1=-1;
 static gint  K4=-1;
 static gint  maxDurationWithinReTxInSlots=-1;
 //csiRs
-static gint  maxNumPortsNzpTxPerSymbol=-1;
-static gint  maxNumAggrPortsNzpTxPerSlot=-1;
+static gint  maxNumPortsCsirsTxPerSymbol=-1;
+static gint  maxNumAggrPortsCsirsTxPerSlot=-1;
 //Srs
 static gint  maxNumPortsPerUe=-1;
 static gint  maxNumSymbolsPerUe=-1;
@@ -1455,6 +1461,8 @@ static gint  maxNumAggrPortsPerSlot=-1;
 //Misc
 static gint  dlusersPerSlot=-1;
 static gint  ulusersPerSlot=-1;
+static gint  maxNumPolarDecodesPerSlot=-1;
+static gint  maxNumCsiReportsPerSlot=-1;
 //pnf_confgi_req
 static gint pnf_tag=-1;
 static gint pnf_length=-1;
@@ -1638,6 +1646,7 @@ static gint  onPuschScalingAlpha=-1;
 static gint  betaOffsetHarqAck=-1;
 static gint  betaOffsetCsi1=-1;
 static gint  betaOffsetCsi2=-1;
+static gint  csiPart2Indicator=-1;
 static gint  numCsiReports=-1;
 static gint  csiPart1BitLength=-1;
 static gint  riOffset=-1;
@@ -1749,7 +1758,7 @@ static gint prach_ind_phys_cell_id = -1;
 static gint prach_ind_occasion_td = -1;
 static gint prach_occasion_fd = -1;
 static gint prach_avg_rssi_ind_db = -1;
-static gint prach_snr_ind_db = -1;
+static gint prach_detectionMetricdb =-1;
 static gint prach_number_of_preamble = -1;
 static gint prach_detected_premable_indices = -1;
 static gint prach_timing_estimates = -1;
@@ -1804,15 +1813,22 @@ static gint uciBits=-1;
 static gint ulSnr=-1;
 static gint timingAdvance=-1;
 //PUSCH_UCI
+static gint pusch_UCI_length=-1;
+static gint pusch_UCI_tag=-1;
 static gint pucch_pduBitmap=-1;
 static gint pucch_Handle=-1;
 static gint pucch_RNTI=-1;
 static gint pucch1_harqAckBitLength=-1;
 static gint pucch_harqAckCrcStatus=-1;
 static gint pucch_harqAckBits=-1;
+static gint pucch_csiPart1BitLength=-1;
+static gint pucch_csiPart1CrcStatus=-1;
+static gint pucch_csiPart1Bits=-1;
 static gint pucch_csiPart2BitLength=-1;
 static gint pucch_csiPart2CrcStatus=-1;
 static gint pucch_csiPart2Bits=-1;
+static gint pusch_ulSnr=-1;
+static gint pusch_timingAdvance=-1;
 //
 //INFRA_CMD
 static gint infra_pduType=-1;
