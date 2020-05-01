@@ -38,15 +38,15 @@
 #define MAX_ANTS_PER_LAYER             8
 #define MAX_TRX_DEVICES                8
 #define MAX_NUM_LAYERS                 2
-#define NUM_PARAMS_SET_BEAM            8
+#define NUM_PARAMS_SET_BEAM            9
 #define NUM_PARAMS_GET_BEAM            9
-#define NUM_PARAMS_GET_WBRSSI          4
+#define NUM_PARAMS_GET_WBRSSI          8
+#define NUM_PARAMS_GET_TX_POWER        2
 #define SET_ITERATORS_SET_BEAM_RSP     1
 #define SET_ITERATORS_GET_BEAM_RSP     2
 #define SET_ITERATORS_GET_WBRSSI_IND   3
 #define SET_ITERATORS_GET_REG_DATA_RSP 4
-
-#define SIZE_PER_ITR_SET_BEAM_REQ     14
+#define SIZE_PER_ITR_SET_BEAM_REQ     12
 #define SIZE_PER_ITR_GET_BEAM_RSP     16
 #define NUM_BITS_FOR_SYSTEM_FRAME     10
 #define NUM_BITS_FOR_SUBFRAME          6
@@ -83,6 +83,7 @@ typedef enum
   RF_TRX_DEVICE_CTRL_RSP   = 0x0018,
   RF_SET_SLOT_CONFIG_REQ   = 0x0019,
   RF_SET_SLOT_CONFIG_RSP   = 0x001a,
+  RF_ALARMS_IND            = 0x001d,
   RF_RXAGC_CTRL_REQ        = 0x0026,
   RF_RXAGC_CTRL_RSP        = 0x0027,
   RF_GET_WBRSSI_REQ        = 0x002d,
@@ -93,6 +94,9 @@ typedef enum
   RF_GET_TSSI_IND          = 0x0032,
   RF_TRX_DEV_REG_DATA_REQ  = 0x0033,
   RF_TRX_DEV_REG_DATA_RSP  = 0x0034,
+  RF_GET_TX_POWER_REQ      = 0x0035,
+  RF_GET_TX_POWER_RSP      = 0x0036,
+  RF_GET_TX_POWER_IND      = 0x0037,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -220,6 +224,10 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TSSI_IND, "RF_GET_TSSI_IND" },
   { RF_TRX_DEV_REG_DATA_REQ, "RF_TRX_DEV_REG_DATA_REQ" },
   { RF_TRX_DEV_REG_DATA_RSP, "RF_TRX_DEV_REG_DATA_RSP" },
+  { RF_ALARMS_IND, "RF_ALARM_IND" },
+  { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
+  { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
+  { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
   { 0, NULL },
 };
 
@@ -275,6 +283,7 @@ static gint  layerNum = -1;
 static gint  beamSwitchMaskTx = -1;
 static gint  beamSwitchMaskRx = -1;
 static gint  beamId = -1;
+static gint  txPowerAdj = -1;
 static gint  beamIdTx = -1;
 static gint  beamIdRx = -1;
 static gint  trxDeviceNum = -1;
@@ -319,8 +328,13 @@ static gint  wbrssiReqIdxWbrssi = -1;
 static gint  scsWbrssi = -1;
 static gint  sfnWbrssi = -1;
 static gint  slotWbrssi = -1;
+static gint  numRxPathsWbrssi = -1;
 static gint  numSlotsWbrssi = -1;
 static gint  dataValidWbrssi = -1;
+static gint  rxPathIdWbrssi = -1;
+static gint  symSfnWbrssi = -1;
+static gint  symSlotWbrssi = -1;
+static gint  symIdxWbrssi = -1;
 static gint  lnaGainStateWbrssi = -1;
 static gint  symbRSSIdBFSWbrssi = -1;
 static gint  rxGaindBWbrssi = -1;
@@ -374,7 +388,23 @@ static gint  rxEnableQ1RegData = -1;
 static gint  rxEnableQ2RegData = -1;
 static gint  rxEnableLayer1RegData = -1;
 static gint  rxEnableLOVCORegData = -1;
-
+static gint  txPowerReqIdx = -1;
+static gint  scsTxPower = -1;
+static gint  sfnTxPower = -1;
+static gint  slotTxPower = -1;
+static gint  numTxPathsTxPower = -1;
+static gint  txPathIdTxPower = -1;
+static gint  txPowerDbmTxPower = -1;
+static gint  numLayersAlarm = -1;
+static gint  numTrxDevicesAlarm = -1;
+static gint  moduleMaskAlarm = -1;
+static gint  layerNumAlarm = -1;
+static gint  layerMaskAlarm = -1;
+static gint  EIRPDbmAlarm = -1;
+static gint  rxGaindBAlarm = -1;
+static gint  trxDeviceNumAlarm = -1;
+static gint  deviceMaskAlarm = -1;
+static gint  tempAlarm = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
