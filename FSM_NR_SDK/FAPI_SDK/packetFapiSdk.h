@@ -251,6 +251,70 @@ typedef enum {
     FR_MID  = 2,
     FR_LAST = 3,
 }SCI_E_PIE_E_HDR_FRAG;
+
+typedef enum
+{
+    //Common type of errors
+    FAPI_E_PHY_IPTAR_NULL                   = 0,
+    FAPI_E_PHY_MAX_POLAR_DEC_EXCEED         = 1,
+    FAPI_E_PHY_HARQ_RT_PDU                  = 2,
+    FAPI_E_PHY_INVALID_CMD_PDU              = 3,
+    FAPI_E_PHY_MAX_POLAR_ENC_EXCEED         = 4,
+    /* 4 - 9 Reserve for future use */
+    //PRACH INVALID CONFIG
+    FAPI_E_PHY_PRACH_CONFIG_BITMASK         = 10,
+    FAPI_E_PHY_PRACH_ERROR_BITMASK          = 11,
+    /* 12 - 19 Reserve for future use */
+    //PUCCH INVALID CONFIG
+    FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED         = 20,
+    FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED         = 21,
+    /* 22 - 29 Reserve for future use */
+    //PUSCH INVALID CONFIG
+    FAPI_E_PHY_PUSCH_PER_CC_MAX_EXCEED      = 30,
+    FAPI_E_PHY_PUSCH_PER_SLOT_MAX_EXCEED    = 31,
+    FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED    = 32,
+    FAPI_E_PHY_PUSCH_DFTS_CONFIG            = 33,
+    FAPI_E_PHY_PUSCH_INVALID_PDU            = 34,
+    FAPI_E_PHY_PUSCH_HARQ_RT_PDU            = 35,
+    //PDSCH INVALID CONFIG
+    FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED      = 40,
+    FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED     = 41,
+    /* 42 - 49 Reserve for future use */
+    //PDCCH INVALID CONFIG
+    FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED      = 50,
+    FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED        = 51,
+    /* 52 - 59 Reserve for future use */
+    //SSB INVALID CONFIG
+    FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED      = 60,
+    FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED    = 61,
+    /* 62 - 69 Reserve for future use */
+}FAPI_E_PHY_INVALID_MSG_TYPE;
+
+static const value_string invalid_message_type[] = {
+    { FAPI_E_PHY_IPTAR_NULL , "FAPI_E_PHY_IPTAR_NULL" },
+    { FAPI_E_PHY_MAX_POLAR_DEC_EXCEED, "FAPI_E_PHY_MAX_POLAR_DEC_EXCEED"},
+    { FR_MID  , "FR_MID"  },
+    { FAPI_E_PHY_HARQ_RT_PDU , "FAPI_E_PHY_HARQ_RT_PDU" },
+    { FAPI_E_PHY_INVALID_CMD_PDU , "FAPI_E_PHY_INVALID_CMD_PDU" },
+    { FAPI_E_PHY_MAX_POLAR_ENC_EXCEED , "FAPI_E_PHY_MAX_POLAR_ENC_EXCEED" },
+    { FAPI_E_PHY_PRACH_CONFIG_BITMASK , "FAPI_E_PHY_PRACH_CONFIG_BITMASK" },
+    { FAPI_E_PHY_PRACH_ERROR_BITMASK , "FAPI_E_PHY_PRACH_ERROR_BITMASK" },
+    { FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED" },
+    { FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED" },
+    { FAPI_E_PHY_PUSCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PUSCH_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_PUSCH_PER_SLOT_MAX_EXCEED , "FAPI_E_PHY_PUSCH_PER_SLOT_MAX_EXCEED" },
+    { FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED , "FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED" },
+    { FAPI_E_PHY_PUSCH_DFTS_CONFIG , "FAPI_E_PHY_PUSCH_DFTS_CONFIG" },
+    { FAPI_E_PHY_PUSCH_INVALID_PDU , "FAPI_E_PHY_PUSCH_INVALID_PDU" },
+    { FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED , "FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
+    { FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED , "FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED , "FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED , "FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED" },
+    { 0, NULL }
+};
 static const value_string pie_e_header_fragment_string[] = {
     { FR_FULL , "FULL" },
     { FR_FIRST, "FIRST"},
@@ -1612,6 +1676,14 @@ static gint  erSlot=-1;
 static gint  ermsgId=-1;
 static gint  ererrorCode=-1;
 static gint  sub_error_code=-1;
+
+static gint  pdu_index_error=-1;
+static gint  pdu_type_error=-1;
+static gint  pdu_type_error1=-1;
+static gint  error_code=-1;
+static gint  error_value=-1;
+static gint  expected_value=-1;
+
 static gint  direction=-1;
 static gint  errnti=-1;
 static gint  pdu_type=-1;
