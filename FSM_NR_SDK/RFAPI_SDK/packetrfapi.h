@@ -262,6 +262,7 @@ static gint  band = -1;
 static gint  pathId1 = -1;
 static gint  bandwidth1 = -1;
 static gint  frequency1 = -1;
+static gint  txCCGainAdj1 = -1;
 static gint  carrierId = -1;
 static gint  numTrxDevicesh = -1;
 static gint  numAntsPerTrxLayerh = -1;

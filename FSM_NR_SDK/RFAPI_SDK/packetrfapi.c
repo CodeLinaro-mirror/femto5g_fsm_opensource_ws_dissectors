@@ -180,6 +180,10 @@ void proto_register_rfapi_sdk(void)
     { "frequency", "rfapi_sdk.msg_frequency1.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &txCCGainAdj1,
+    { "TXCCGain", "rfapi_sdk.msg_txCCGainAdj1.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
     { &numTrxDevicesh,
     { "numTrxDevices", "rfapi_sdk.msg_numTrxDevicesh.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -2742,6 +2746,8 @@ dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint
   guint16  bandt;
   guint32  bandwidth1t;
   guint32  frequency1t;
+  gint16   txCCGainAdjt;
+  gint16   a;
   guint16  carrierIdt;
   guint16  num_carr;
   guint16  num_path;
@@ -2762,30 +2768,35 @@ dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint
   proto_tree_add_uint(rfapi_sdk_msg_dsc, band, tvb, *plen, sizeof(bandt), bandt);
   *plen += sizeof(bandt);
   sizePerIteration = sizeof(carrierIdt) + sizeof(pathIdt) + sizeof(bandwidth1t)
-                   + sizeof(frequency1t);
+                   + sizeof(frequency1t) + sizeof(txCCGainAdjt);
   for (num_carr = 0; num_carr < numCarrierst; num_carr++)
   {
     for(num_path = 0; num_path < numPathsPerCarriert; num_path++)
     {
-     ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen,
-                                          sizePerIteration,"Carrier[%d]Path[%d]",
-                                          num_carr,num_path);
-    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
-    carrierIdt = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc20, carrierId, tvb, *plen, sizeof(carrierIdt),
-                        carrierIdt);
-    *plen += sizeof(carrierIdt);
-    pathIdt = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc20, pathId, tvb, *plen, sizeof(pathIdt), pathIdt);
-    *plen += sizeof(pathIdt);
-    bandwidth1t = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc20, bandwidth1, tvb, *plen, sizeof(bandwidth1t),
-                        bandwidth1t);
-    *plen += sizeof(bandwidth1t);
-    frequency1t = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc20, frequency1, tvb, *plen, sizeof(frequency1t),
-                        frequency1t);
-    *plen += sizeof(frequency1t);
+      ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb, *plen,
+                                           sizePerIteration,"Carrier[%d]Path[%d]",
+                                           num_carr,num_path);
+      rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+      carrierIdt = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc20, carrierId, tvb, *plen, sizeof(carrierIdt),
+                          carrierIdt);
+      *plen += sizeof(carrierIdt);
+      pathIdt = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc20, pathId, tvb, *plen, sizeof(pathIdt), pathIdt);
+      *plen += sizeof(pathIdt);
+      bandwidth1t = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc20, bandwidth1, tvb, *plen, sizeof(bandwidth1t),
+                          bandwidth1t);
+      *plen += sizeof(bandwidth1t);
+      frequency1t = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapi_sdk_msg_dsc20, frequency1, tvb, *plen, sizeof(frequency1t),
+                          frequency1t);
+      *plen += sizeof(frequency1t);
+      txCCGainAdjt = sci_tvb_get_ntohs(tvb, *plen);
+      a = (short)txCCGainAdjt;
+      proto_tree_add_int(rfapi_sdk_msg_dsc20, txCCGainAdj1, tvb, *plen, sizeof(txCCGainAdjt),
+                         a);
+      *plen += sizeof(txCCGainAdjt);
     }
   }
 }
