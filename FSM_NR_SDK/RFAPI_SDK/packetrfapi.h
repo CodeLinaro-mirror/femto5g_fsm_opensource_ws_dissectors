@@ -84,8 +84,12 @@ typedef enum
   RF_SET_SLOT_CONFIG_REQ   = 0x0019,
   RF_SET_SLOT_CONFIG_RSP   = 0x001a,
   RF_ALARMS_IND            = 0x001d,
+  RF_SET_THRESHOLDS_REQ    = 0x0022,
+  RF_SET_THRESHOLDS_RSP    = 0x0023,
   RF_RXAGC_CTRL_REQ        = 0x0026,
   RF_RXAGC_CTRL_RSP        = 0x0027,
+  RF_GET_TEMPERATURE_REQ   = 0x0028,
+  RF_GET_TEMPERATURE_RSP   = 0x0029,
   RF_GET_WBRSSI_REQ        = 0x002d,
   RF_GET_WBRSSI_RSP        = 0x002e,
   RF_GET_WBRSSI_IND        = 0x002f,
@@ -184,6 +188,7 @@ static const value_string rfapi_status_string[] = {
   {0x00015 , "RF_ERR_CALIBRATION_FAULT"},
   {0x00016 , "RF_ERR_INVALID_REQ"},
   {0x00017 , "RF_ERR_LAST"},
+  {0x00018 , "RF_ERR_UNRECOVERABLE_FAULT"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -210,12 +215,16 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_TRX_DEVICE_CTRL_RSP, "RF_TRX_DEVICE_CTRL_RSP"},
   { RF_SET_SLOT_CONFIG_REQ, "RF_SET_SLOT_CONFIG_REQ"},
   { RF_SET_SLOT_CONFIG_RSP, "RF_SET_SLOT_CONFIG_RSP"},
+  { RF_SET_THRESHOLDS_REQ, "RF_SET_THRESHOLDS_REQ"},
+  { RF_SET_THRESHOLDS_RSP, "RF_SET_THRESHOLDS_RSP"},
   { RF_SET_BEAM_TABLE_REQ, "RF_SET_BEAM_TABLE_REQ"},
   { RF_SET_BEAM_TABLE_RSP, "RF_SET_BEAM_TABLE_RSP"},
   { RF_GET_BEAM_TABLE_REQ, "RF_GET_BEAM_TABLE_REQ"},
   { RF_GET_BEAM_TABLE_RSP, "RF_GET_BEAM_TABLE_RSP"},
   { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
   { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
+  { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
+  { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
   { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
   { RF_GET_WBRSSI_RSP, "RF_GET_WBRSSI_RSP" },
   { RF_GET_WBRSSI_IND, "RF_GET_WBRSSI_IND" },
@@ -307,10 +316,15 @@ static gint  getCapMinTxAntGain = -1;
 static gint  getCapMaxTxAntGain = -1;
 static gint  getCapMinRxAntGain = -1;
 static gint  getCapMaxRxAntGain = -1;
+static gint  getCapMinPerfTemp = -1;
+static gint  getCapMaxPerfTemp = -1;
+static gint  getCapMinOperatingTemp = -1;
+static gint  getCapMaxOperatingTemp = -1;
 static gint  getCapNumBands = -1;
 static gint  getCapBand = -1;
 static gint  getCapMinTxPower = -1;
 static gint  getCapMaxTxPower = -1;
+static gint  getCapLimTxPower = -1;
 static gint  getCapMinFreq = -1;
 static gint  getCapMaxFreq = -1;
 static gint  pathIdRxagc = -1;
@@ -406,6 +420,12 @@ static gint  rxGaindBAlarm = -1;
 static gint  trxDeviceNumAlarm = -1;
 static gint  deviceMaskAlarm = -1;
 static gint  tempAlarm = -1;
+static gint  thresMaxTxOperatingPower = -1;
+static gint  thresTxPowerLimit = -1;
+static gint  thresMaxPerformanceTemp = -1;
+static gint  thresMinPerformanceTemp = -1;
+static gint  thresMaxOperatingTemp = -1;
+static gint  thresMinOperatingTemp = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;

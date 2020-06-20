@@ -352,6 +352,22 @@ void proto_register_rfapi_sdk(void)
     { "maxRxAntGain", "rfapi_sdk.msg_getCapMaxRxAntGain.len_body",
     FT_INT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &getCapMinPerfTemp,
+    { "minPerformaceTemperature", "rfapi_sdk.msg_getCapMinPerfTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxPerfTemp,
+    { "maxPerformanceTemperature", "rfapi_sdk.msg_getCapMaxPerfTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMinOperatingTemp,
+    { "minOperatingTemperature", "rfapi_sdk.msg_getCapMinOperatingTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxOperatingTemp,
+    { "maxOperatingTemperature", "rfapi_sdk.msg_getCapMaxOperatingTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
     { &getCapNumBands,
     { "numBands", "rfapi_sdk.msg_getCapNumBands.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -366,6 +382,10 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &getCapMaxTxPower,
     { "maxTxPower", "rfapi_sdk.msg_getCapMaxTxPower.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapLimTxPower,
+    { "limTxPower", "rfapi_sdk.msg_getCapLimTxPower.len_body",
     FT_INT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &getCapMinFreq,
@@ -594,7 +614,31 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &tempAlarm,
     { "temperature", "rfapi_sdk.msg_tempAlarm.len_body",
-    FT_UINT8, BASE_DEC, NULL, 0x0,
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresMaxTxOperatingPower,
+    { "maxTxOperatingPower", "rfapi_sdk.msg_thresMaxTxOperatingPower.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresTxPowerLimit,
+    { "txPowerLimit", "rfapi_sdk.msg_thresTxPowerLimit.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresMaxPerformanceTemp,
+    { "maxPerformanceTemp", "rfapi_sdk.msg_thresMaxPerformanceTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresMinPerformanceTemp,
+    { "minPerformanceTemp", "rfapi_sdk.msg_thresMinPerformanceTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresMaxOperatingTemp,
+    { "maxOperatingTemp", "rfapi_sdk.msg_thresMaxOperatingTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &thresMinOperatingTemp,
+    { "minOperatingTemp", "rfapi_sdk.msg_thresMinOperatingTemp.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &trxDeviceNumRegData,
     { "trxDeviceNum", "rfapi_sdk.trxDeviceNumRegData.len_body",
@@ -752,10 +796,6 @@ void proto_register_rfapi_sdk(void)
     { "trxDeviceNum", "rfapi_sdk.trxDeviceNumRegData.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &beamIdRegData,
-    { "beamId", "rfapi_sdk.beamIdRegData.len_body",
-    FT_UINT16, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
   };
 
   static gint* ett[] = {
@@ -852,6 +892,7 @@ has_message_data(guint16 header_type)
     case RF_STOP_REQ:
     case RF_GET_BEAM_TABLE_REQ:
     case RF_GET_CAPABILITIES_REQ:
+    case RF_GET_TEMPERATURE_REQ:
       return 0;
     default:
       return 1;
@@ -2890,6 +2931,10 @@ dissect_rf_get_capabilities_rsp
   gint16  maxTxAntGain_temp;
   gint16  minRxAntGain_temp;
   gint16  maxRxAntGain_temp;
+  gint16  minPerformanceTemperature_temp;
+  gint16  maxPerformanceTemperature_temp;
+  gint16  minOperatingTemperature_temp;
+  gint16  maxOperatingTemperature_temp;
   guint16  numBands_temp;
   guint16  numBands_itr;
 
@@ -2899,6 +2944,7 @@ dissect_rf_get_capabilities_rsp
   guint16  band_inloop;
   gint16   minTxPower_inloop;
   gint16   maxTxPower_inloop;
+  gint16   limTxPower_inloop;
   guint32  minFreq_inloop;
   guint32  maxFreq_inloop;
 
@@ -2967,6 +3013,30 @@ dissect_rf_get_capabilities_rsp
                       maxRxAntGain_temp);
   *plen += size;
 
+  minPerformanceTemperature_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minPerformanceTemperature_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMinPerfTemp, tvb, *plen, size,
+                      minPerformanceTemperature_temp);
+  *plen += size;
+
+  maxPerformanceTemperature_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxPerformanceTemperature_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMaxPerfTemp, tvb, *plen, size,
+                      maxPerformanceTemperature_temp);
+  *plen += size;
+
+  minOperatingTemperature_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(minOperatingTemperature_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMinOperatingTemp, tvb, *plen, size,
+                      minOperatingTemperature_temp);
+  *plen += size;
+
+  maxOperatingTemperature_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(maxOperatingTemperature_temp);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, getCapMaxOperatingTemp, tvb, *plen, size,
+                      maxOperatingTemperature_temp);
+  *plen += size;
+
   numBands_temp = sci_tvb_get_ntohs(tvb, *plen);
   size = sizeof(numBands_temp);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, getCapNumBands, tvb, *plen, size,
@@ -2999,6 +3069,11 @@ dissect_rf_get_capabilities_rsp
     proto_tree_add_int(rfapi_sdk_msg_dsc20, getCapMaxTxPower, tvb, *plen,
                        sizeof(maxTxPower_inloop), maxTxPower_inloop);
     *plen += sizeof(maxTxPower_inloop);
+
+    limTxPower_inloop = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, getCapLimTxPower, tvb, *plen,
+                       sizeof(limTxPower_inloop), limTxPower_inloop);
+    *plen += sizeof(limTxPower_inloop);
 
     minFreq_inloop = sci_tvb_get_ntohl(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapMinFreq, tvb, *plen,
@@ -4772,7 +4847,7 @@ dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint3
   gint16  rxGaindBTemp;
   guint8  trxDeviceNumTemp;
   guint32 deviceAlarmTemp;
-  guint8  temperatureTemp;
+  gint16  temperatureTemp;
   guint8  numLayersItr;
   guint8  numTrxDevicesItr;
   guint16 packLen;
@@ -4843,11 +4918,155 @@ dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint3
     proto_tree_add_uint(rfapi_sdk_msg_dsc2, deviceMaskAlarm, tvb, *plen,
                         sizeof(deviceAlarmTemp), deviceAlarmTemp);
     *plen += sizeof(deviceAlarmTemp);
-    temperatureTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc2, tempAlarm, tvb, *plen,
+    temperatureTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc2, tempAlarm, tvb, *plen,
                         sizeof(temperatureTemp), temperatureTemp);
     *plen += sizeof(temperatureTemp);
   }
+}
+
+static void
+dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statusTemp;
+  guint16 numTrxDevicesTemp;
+  guint8  trxDeviceNumTemp;
+  gint16  temperatureTemp;
+
+  guint16 numTrxDevicesItr;
+  guint16 packLen;
+
+  proto_item* tiDevices;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  proto_tree* rfapi_sdk_msg_dsc1 = NULL;
+
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen,
+                      sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+
+  numTrxDevicesTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, trxDeviceNumAlarm, tvb, *plen,
+                      sizeof(numTrxDevicesTemp), numTrxDevicesTemp);
+  *plen += sizeof(numTrxDevicesTemp);
+
+  packLen = sizeof(trxDeviceNumTemp) + sizeof(temperatureTemp);
+  for(numTrxDevicesItr = 0; numTrxDevicesItr < numTrxDevicesTemp; numTrxDevicesItr++)
+  {
+    tiDevices = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc,
+      proto_rfapi_sdk, tvb, *plen, packLen, "Device[%d]", numTrxDevicesItr);
+
+    rfapi_sdk_msg_dsc1 = proto_item_add_subtree(tiDevices,
+      ett_rfapi_sdk_msg_data_subtree1);
+
+    trxDeviceNumTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc1, trxDeviceNumAlarm, tvb, *plen,
+                        sizeof(trxDeviceNumTemp), trxDeviceNumTemp);
+    *plen += sizeof(trxDeviceNumTemp);
+
+    temperatureTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc1, tempAlarm, tvb, *plen,
+                       sizeof(temperatureTemp), temperatureTemp);
+    *plen += sizeof(temperatureTemp);
+  }
+}
+
+static void
+dissect_rf_set_thresholds_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  gint16 maxTxOperatingPower;
+  gint16 txPowerLimit;
+  gint16 maxPerformanceTemp;
+  gint16 minPerformanceTemp;
+  gint16 maxOperatingTemp;
+  gint16 minOperatingTemp;
+
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  maxTxOperatingPower = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxTxOperatingPower, tvb, *plen,
+                      sizeof(maxTxOperatingPower), maxTxOperatingPower);
+  *plen += sizeof(maxTxOperatingPower);
+
+  txPowerLimit = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresTxPowerLimit, tvb, *plen,
+                      sizeof(txPowerLimit), txPowerLimit);
+  *plen += sizeof(txPowerLimit);
+
+  maxPerformanceTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxPerformanceTemp, tvb, *plen,
+                      sizeof(maxPerformanceTemp), maxPerformanceTemp);
+  *plen += sizeof(maxPerformanceTemp);
+
+  minPerformanceTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMinPerformanceTemp, tvb, *plen,
+                      sizeof(minPerformanceTemp), minPerformanceTemp);
+  *plen += sizeof(minPerformanceTemp);
+
+  maxOperatingTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxOperatingTemp, tvb, *plen,
+                      sizeof(maxOperatingTemp), maxOperatingTemp);
+  *plen += sizeof(maxOperatingTemp);
+
+  minOperatingTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMinOperatingTemp, tvb, *plen,
+                      sizeof(minOperatingTemp), minOperatingTemp);
+  *plen += sizeof(minOperatingTemp);
+}
+
+static void
+dissect_rf_set_thresholds_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statusTemp;
+  gint16 maxTxOperatingPower;
+  gint16 txPowerLimit;
+  gint16 maxPerformanceTemp;
+  gint16 minPerformanceTemp;
+  gint16 maxOperatingTemp;
+  gint16 minOperatingTemp;
+
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen,
+                      sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+
+  maxTxOperatingPower = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxTxOperatingPower, tvb, *plen,
+                      sizeof(maxTxOperatingPower), maxTxOperatingPower);
+  *plen += sizeof(maxTxOperatingPower);
+
+  txPowerLimit = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresTxPowerLimit, tvb, *plen,
+                      sizeof(txPowerLimit), txPowerLimit);
+  *plen += sizeof(txPowerLimit);
+
+  maxPerformanceTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxPerformanceTemp, tvb, *plen,
+                      sizeof(maxPerformanceTemp), maxPerformanceTemp);
+  *plen += sizeof(maxPerformanceTemp);
+
+  minPerformanceTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMinPerformanceTemp, tvb, *plen,
+                      sizeof(minPerformanceTemp), minPerformanceTemp);
+  *plen += sizeof(minPerformanceTemp);
+
+  maxOperatingTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMaxOperatingTemp, tvb, *plen,
+                      sizeof(maxOperatingTemp), maxOperatingTemp);
+  *plen += sizeof(maxOperatingTemp);
+
+  minOperatingTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapi_sdk_msg_dsc, thresMinOperatingTemp, tvb, *plen,
+                      sizeof(minOperatingTemp), minOperatingTemp);
+  *plen += sizeof(minOperatingTemp);
 }
 
 static void
@@ -4965,6 +5184,15 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_ALARMS_IND:
       dissect_rf_alarm_ind(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_TEMPERATURE_RSP:
+      dissect_rf_get_temperature_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_THRESHOLDS_REQ:
+      dissect_rf_set_thresholds_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_SET_THRESHOLDS_RSP:
+      dissect_rf_set_thresholds_rsp(tvb, pinfo, ti, plen);
       break;
 
     default:
