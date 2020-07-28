@@ -21,6 +21,7 @@
 /* Bit fields in the SFN/SF */
 #define SFN_MASK        (~0x000F)       /* Frame Number */
 #define SF_MASK          (0x000F)       /* Sub-frame Number */
+#define ERROR_LENGTH    (7)
 /* Net To Host and Host to Net Macros */
 #if ENDIANESS == BIG_ENDIAN
     #define htons(A) (A)
@@ -260,6 +261,7 @@ typedef enum
     FAPI_E_PHY_HARQ_RT_PDU                  = 2,
     FAPI_E_PHY_INVALID_CMD_PDU              = 3,
     FAPI_E_PHY_MAX_POLAR_ENC_EXCEED         = 4,
+    FAPI_E_DUPLICATE_MSG                    = 5,
     /* 4 - 9 Reserve for future use */
     //PRACH INVALID CONFIG
     FAPI_E_PHY_PRACH_CONFIG_BITMASK         = 10,
@@ -297,6 +299,7 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_HARQ_RT_PDU , "FAPI_E_PHY_HARQ_RT_PDU" },
     { FAPI_E_PHY_INVALID_CMD_PDU , "FAPI_E_PHY_INVALID_CMD_PDU" },
     { FAPI_E_PHY_MAX_POLAR_ENC_EXCEED , "FAPI_E_PHY_MAX_POLAR_ENC_EXCEED" },
+    { FAPI_E_DUPLICATE_MSG , "FAPI_E_DUPLICATE_MSG" },
     { FAPI_E_PHY_PRACH_CONFIG_BITMASK , "FAPI_E_PHY_PRACH_CONFIG_BITMASK" },
     { FAPI_E_PHY_PRACH_ERROR_BITMASK , "FAPI_E_PHY_PRACH_ERROR_BITMASK" },
     { FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED" },
@@ -1229,6 +1232,15 @@ static const value_string FAPI_E_RX_PDU_TYPEs[] = {
     { 2, "FAPI_E_PUCCH_CMD" },
     { 3, "FAPI_E_SRS_CMD" },
     { 4, "FAPI_E_HARQ_CMD" },
+    { 5, "DUPLICATE" },
+    { 0, NULL }
+};
+static const value_string DUPLICATE_ERROR[] = {
+    { 0, "FAPI_E_CORESET_CMD" },
+    { 1, "FAPI_E_SSB_CMD" },
+    { 2, "FAPI_E_PDSCH_CMD" },
+    { 3, "FAPI_E_CSIRS_CMD" },
+    { 5, "DUPLICATE_PDU" },
     { 0, NULL }
 };
 static const value_string FAPI_E_TX_PDU_TYPEs[] = {
@@ -1626,6 +1638,7 @@ static gint  bchPayload=-1;
 static gint  msbOfKssbInSspbchTypeA=-1;
 static gint  ssbCrbOffset=-1;
 static gint  ssbSubCarrierOffset=-1;
+static gint  ssResourceMappingCase=-1;
 static gint  digBfMethod=-1;
 static gint  digBfCyclicDelay=-1;
 static gint  digBfBeamIndex=-1;
@@ -1677,6 +1690,7 @@ static gint  ermsgId=-1;
 static gint  ererrorCode=-1;
 static gint  sub_error_code=-1;
 
+static gint  duplicate_error=-1;
 static gint  pdu_index_error=-1;
 static gint  pdu_type_error=-1;
 static gint  pdu_type_error1=-1;
