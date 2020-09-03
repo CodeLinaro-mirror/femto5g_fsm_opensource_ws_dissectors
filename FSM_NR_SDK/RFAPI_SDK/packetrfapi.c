@@ -140,6 +140,38 @@ void proto_register_rfapi_sdk(void)
     { "frequency", "rfapi_sdk.msg_frequency1.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &num_reg_read,
+    { "num_reg_read", "rfapi_sdk.msg_num_reg_read.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reg_address,
+    { "reg_address", "rfapi_sdk.msg_reg_address.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &num_reg_write,
+    { "num_reg_write", "rfapi_sdk.msg_num_reg_write.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reg_addr_write,
+    { "reg_addr_write", "rfapi_sdk.reg_addr_write.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reg_value_write,
+    { "reg_value_write", "rfapi_sdk.msg_reg_value_write.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &num_reg_read_rsp,
+    { "num_reg_read_rsp", "rfapi_sdk.msg_num_reg_read_rsp.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reg_addr1,
+    { "reg_addr1", "rfapi_sdk.reg_addr1.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reg_value1,
+    { "reg_value1", "rfapi_sdk.msg_reg_value1.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
   };
 
   static gint* ett[] = {
@@ -358,6 +390,69 @@ dissect_rf_set_tx_power_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
 }
 
 static void
+dissect_rf_read_reg_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint16 numRegReadt;
+  guint32 regAddrt;
+  guint16 number_reg;
+  guint8 sizePerIteration = 0;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  proto_item* ti1;
+  proto_tree* rfapi_sdk_msg_dsc20 = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  numRegReadt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, num_reg_read, tvb, *plen, sizeof(numRegReadt),
+                      numRegReadt);
+  *plen += sizeof(numRegReadt);
+  sizePerIteration = sizeof(regAddrt);
+  for (number_reg = 0; number_reg < numRegReadt; number_reg++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb,
+                                         *plen, sizePerIteration,"numRegRead[%d]",
+                                          number_reg);
+    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+    regAddrt = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, reg_address, tvb, *plen,
+                        sizeof(regAddrt), regAddrt);
+    *plen += sizeof(regAddrt);
+  }
+}
+
+static void
+dissect_rf_write_reg_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint16 numRegWritet;
+  guint32 regAddrt;
+  guint32 regValuet;
+  guint16 number_reg;
+  guint8 sizePerIteration = 0;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  proto_item* ti1;
+  proto_tree* rfapi_sdk_msg_dsc20 = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  numRegWritet = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, num_reg_write, tvb, *plen, sizeof(numRegWritet),
+                      numRegWritet);
+  *plen += sizeof(numRegWritet);
+  sizePerIteration = sizeof(regAddrt)+sizeof(regValuet);
+  for (number_reg = 0; number_reg < numRegWritet; number_reg++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb,
+                                         *plen, sizePerIteration,"numRegWrite[%d]",
+                                          number_reg);
+    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+    regAddrt = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, reg_addr_write, tvb, *plen,
+                        sizeof(regAddrt), regAddrt);
+    *plen += sizeof(regAddrt);
+    regValuet = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, reg_value_write, tvb, *plen,
+                        sizeof(regValuet), regValuet);
+    *plen += sizeof(regValuet);
+  }
+}
+
+static void
 dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint16  pathIdt;
@@ -459,6 +554,55 @@ dissect_rf_set_tx_power_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
 }
 
 static void
+dissect_rf_read_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  status_temp;
+  guint16 numRegReadt;
+  guint32 regAddrt;
+  guint32 regValuet;
+  guint16 number_reg;
+  guint8 sizePerIteration = 0;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  proto_item* ti1;
+  proto_tree* rfapi_sdk_msg_dsc20 = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  status_temp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen, sizeof(status_temp), status_temp);
+  *plen += sizeof(status_temp);
+  numRegReadt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, num_reg_read_rsp, tvb, *plen, sizeof(numRegReadt),
+                      numRegReadt);
+  *plen += sizeof(numRegReadt);
+  sizePerIteration = sizeof(regAddrt)+sizeof(regValuet);
+  for (number_reg = 0; number_reg < numRegReadt; number_reg++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb,
+                                         *plen, sizePerIteration,"numRegRsp[%d]",
+                                          number_reg);
+    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+    regAddrt = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, reg_addr1, tvb, *plen,
+                        sizeof(regAddrt), regAddrt);
+    *plen += sizeof(regAddrt);
+    regValuet = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, reg_value1, tvb, *plen,
+                        sizeof(regValuet), regValuet);
+    *plen += sizeof(regValuet);
+  }
+}
+
+static void
+dissect_rf_write_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  status_temp;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  status_temp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen, sizeof(status_temp), status_temp);
+  *plen += sizeof(status_temp);
+}
+
+static void
 dissect_rf_disable_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32  status_temp;
@@ -517,6 +661,18 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_SET_TX_POWER_RSP:
       dissect_rf_set_tx_power_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_READ_REG_REQ:
+      dissect_rf_read_reg_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_READ_REG_RSP:
+      dissect_rf_read_reg_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_WRITE_REG_REQ:
+      dissect_rf_write_reg_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_WRITE_REG_RSP:
+      dissect_rf_write_reg_rsp(tvb, pinfo, ti, plen);
       break;
 
     default:
