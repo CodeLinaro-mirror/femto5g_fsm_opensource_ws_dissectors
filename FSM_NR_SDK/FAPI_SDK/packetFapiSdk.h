@@ -448,6 +448,7 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {6      , "FAPI_E_MSG_INVALID_SFN"},
     {7      , "FAPI_E_MSG_UL_DCI_ERR"},
     {8      , "FAPI_E_MSG_TX_ERR"},
+    {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -1482,6 +1483,9 @@ static gint  maxNumberMimoLayersNonCbPusch=-1;
 static gint  supportedModulationOrderUl=-1;
 static gint  dftsOfdmSupport=-1;
 static gint  maxMuMimoUsersUl=-1;
+static gint  nFeatureSets=-1;
+static gint  featureSetItemIds=-1;
+static gint  nFeatureSetItems=-1;
 static gint  featureSetDownlinkId=-1;
 static gint  featureSetUplinkId=-1;
 static gint  nTrxus=-1;
