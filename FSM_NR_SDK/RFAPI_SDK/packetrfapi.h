@@ -53,6 +53,10 @@ typedef enum
   RF_DISABLE_RSP           = 0x000a,
   RF_SET_TX_POWER_REQ      = 0x000b,
   RF_SET_TX_POWER_RSP      = 0x000c,
+  RF_READ_REG_REQ          = 0x000d,
+  RF_READ_REG_RSP          = 0x000e,
+  RF_WRITE_REG_REQ         = 0x000f,
+  RF_WRITE_REG_RSP         = 0x0010,
 } RFAPI_E_MSG_TYPE;
 
 static const value_string rfapi_scs_freq_string[] = {
@@ -98,6 +102,10 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_ENABLE_RSP, "RF_ENABLE_RSP"},
   { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
   { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
+  { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
+  { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
+  { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
+  { RF_WRITE_REG_RSP, "RF_WRITE_REG_RSP"},
   { 0, NULL },
 };
 
@@ -133,6 +141,14 @@ static gint  bandwidth1 = -1;
 static gint  frequency1 = -1;
 static gint  carrierId = -1;
 static gint  pathId2 = -1;
+static gint  num_reg_read = -1;
+static gint  reg_address = -1;
+static gint  num_reg_write = -1;
+static gint  reg_addr_write = -1;
+static gint  reg_value_write = -1;
+static gint  num_reg_read_rsp = -1;
+static gint  reg_addr1 = -1;
+static gint  reg_value1 = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
