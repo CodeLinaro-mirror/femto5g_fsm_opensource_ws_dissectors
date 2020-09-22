@@ -412,16 +412,16 @@ void proto_register_rfapi_sdk(void)
     { "gainIdx", "rfapi_sdk.msg_gainIdxRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &jammerThreshRxagc,
-    { "jammerThresh", "rfapi_sdk.msg_jammerThreshRxagc.len_body",
-    FT_INT16, BASE_DEC, NULL, 0x0,
+    { &attackCountThresholdRxagc,
+    { "attackCountThreshold", "rfapi_sdk.attackCountThresholdRxagc.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &jammerGainStepRxagc,
-    { "jammerGainStep", "rfapi_sdk.msg_jammerGainStepRxagc.len_body",
+    { &recoveryCountThresholdRxagc,
+    { "recoveryCountThreshold", "rfapi_sdk.recoveryCountThresholdRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &jammerHoldoverRxagc,
-    { "jammerHoldover", "rfapi_sdk.msg_jammerHoldoverRxagc.len_body",
+    { &recoveryDelayRxagc,
+    { "recoveryDelay", "rfapi_sdk.recoveryDelayRxagc.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &wbrssiPeakWindowRxagc,
@@ -1020,9 +1020,9 @@ dissect_rf_rxagc_ctrl_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
   guint8     numRxPathsTemp ;
   guint8     forceGainTemp ;
   guint8     gainIdxTemp ;
-  gint16     jammerThreshTemp ;
-  guint8     jammerGainStepTemp ;
-  guint16    jammerHoldoverTemp ;
+  guint16    attackCountThresholdTemp ;
+  guint8     recoveryCountThresholdTemp ;
+  guint16    recoveryDelayTemp ;
   guint8     numRxPathsItr ;
   guint16    wbrssiPeakWindowTemp ;
   gint16     wbrssiTargetTemp ;
@@ -1036,8 +1036,8 @@ dissect_rf_rxagc_ctrl_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
   rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
   numRxPathsTemp = tvb_get_guint8(tvb, *plen);
   sizePerIterartion = sizeof(pathIdTemp) + sizeof(enableTemp)+ sizeof(forceGainTemp) +
-                      sizeof(gainIdxTemp) + sizeof(jammerThreshTemp) +
-                      sizeof(jammerGainStepTemp) +sizeof(jammerHoldoverTemp) +
+                      sizeof(gainIdxTemp) + sizeof(attackCountThresholdTemp) +
+                      sizeof(recoveryCountThresholdTemp) +sizeof(recoveryDelayTemp) +
                       sizeof(wbrssiPeakWindowTemp) + sizeof(wbrssiThresholdTemp) +
                       sizeof(gainStepTemp) + sizeof(wbrssiTargetTemp);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, numRxPathsRxagc, tvb, *plen,
@@ -1064,19 +1064,18 @@ dissect_rf_rxagc_ctrl_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
     proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, gainIdxRxagc, tvb, *plen,
                        sizeof(gainIdxTemp),gainIdxTemp);
     *plen += sizeof(gainIdxTemp);
-    jammerThreshTemp = sci_tvb_get_ntohs(tvb, *plen);
-    temp = (short)jammerThreshTemp;
-    proto_tree_add_int(rfapi_sdk_msg_dsc_expand, jammerThreshRxagc, tvb, *plen,
-                       sizeof(jammerThreshTemp), temp);
-    *plen += sizeof(jammerThreshTemp);
-    jammerGainStepTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, jammerGainStepRxagc, tvb, *plen,
-                        sizeof(jammerGainStepTemp), jammerGainStepTemp);
-    *plen += sizeof(jammerGainStepTemp);
-    jammerHoldoverTemp = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, jammerHoldoverRxagc, tvb, *plen,
-                        sizeof(jammerHoldoverTemp), jammerHoldoverTemp);
-    *plen += sizeof(jammerHoldoverTemp);
+    attackCountThresholdTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, attackCountThresholdRxagc, tvb, *plen,
+                       sizeof(attackCountThresholdTemp), attackCountThresholdTemp);
+    *plen += sizeof(attackCountThresholdTemp);
+    recoveryCountThresholdTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, recoveryCountThresholdRxagc, tvb, *plen,
+                        sizeof(recoveryCountThresholdTemp), recoveryCountThresholdTemp);
+    *plen += sizeof(recoveryCountThresholdTemp);
+    recoveryDelayTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, recoveryDelayRxagc, tvb, *plen,
+                        sizeof(recoveryDelayTemp), recoveryDelayTemp);
+    *plen += sizeof(recoveryDelayTemp);
     wbrssiPeakWindowTemp = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc_expand, wbrssiPeakWindowRxagc, tvb, *plen,
                         sizeof(wbrssiPeakWindowTemp), wbrssiPeakWindowTemp);
