@@ -38,7 +38,13 @@
 #define NUM_BITS_FOR_SUBFRAME          6
 #define START_BIT_FOR_SYSTEM_FRAME     1
 #define START_BIT_FOR_SUBFRAME        11
-
+#define PARAM_IS_BROKEN                1
+#define SECOND_HALF_PACKET_BITS        8
+#define SET_ITERATORS_GET_WBRSSI_IND   3
+#define NUM_SYMBOLS_PER_SLOT          14
+#define NUM_PARAMS_GET_WBRSSI          8
+#define NUM_BANDWIDTHS_41              1
+#define NUM_BANDWIDTHS_78              9
 typedef enum
 {
   RF_START_REQ             = 0x0001,
@@ -53,11 +59,31 @@ typedef enum
   RF_DISABLE_RSP           = 0x000a,
   RF_SET_TX_POWER_REQ      = 0x000b,
   RF_SET_TX_POWER_RSP      = 0x000c,
-  RF_READ_REG_REQ          = 0x000d,
-  RF_READ_REG_RSP          = 0x000e,
-  RF_WRITE_REG_REQ         = 0x000f,
-  RF_WRITE_REG_RSP         = 0x0010,
+  RF_GET_CAPABILITIES_REQ  = 0x000d,
+  RF_GET_CAPABILITIES_RSP  = 0x000e,
+  RF_RXAGC_CTRL_REQ        = 0x000f,
+  RF_RXAGC_CTRL_RSP        = 0x0010,
+  RF_GET_WBRSSI_REQ        = 0x0011,
+  RF_GET_WBRSSI_RSP        = 0x0012,
+  RF_GET_WBRSSI_IND        = 0x0013,
+  RF_READ_REG_REQ          = 0x0014,
+  RF_READ_REG_RSP          = 0x0015,
+  RF_WRITE_REG_REQ         = 0x0016,
+  RF_WRITE_REG_RSP         = 0x0017,
 } RFAPI_E_MSG_TYPE;
+
+typedef enum
+{
+  NO_PARAM,
+  FIRST_PARAM,
+  SECOND_PARAM,
+  THIRD_PARAM,
+  FOURTH_PARAM,
+  FIFTH_PARAM,
+  SIXTH_PARAM,
+  SEVENTH_PARAM,
+  EIGHTH_PARAM,
+} RFAPI_PARAM_LOCATION;
 
 static const value_string rfapi_scs_freq_string[] = {
   { 1 , "15kHz"},
@@ -66,6 +92,15 @@ static const value_string rfapi_scs_freq_string[] = {
   { 4 , "120kHz"},
   { 5 , "240kHz"},
 };
+
+static const value_string rfapi_scs_freq_string_rssi[] = {
+  { 0 , "15kHz"},
+  { 1 , "30kHz"},
+  { 2 , "60kHz"},
+  { 3 , "120kHz"},
+  { 4 , "240kHz"},
+};
+
 
 static const value_string rfapi_status_string[] = {
   {0x0000 , "RF_MSG_OK"},
@@ -102,10 +137,17 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_ENABLE_RSP, "RF_ENABLE_RSP"},
   { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
   { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
+  { RF_GET_CAPABILITIES_REQ, "RF_GET_CAPABILITIES_REQ"},
+  { RF_GET_CAPABILITIES_RSP, "RF_GET_CAPABILITIES_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
   { RF_WRITE_REG_RSP, "RF_WRITE_REG_RSP"},
+  { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
+  { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
+  { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
+  { RF_GET_WBRSSI_RSP, "RF_GET_WBRSSI_RSP" },
+  { RF_GET_WBRSSI_IND, "RF_GET_WBRSSI_IND" },
   { 0, NULL },
 };
 
@@ -149,6 +191,36 @@ static gint  reg_value_write = -1;
 static gint  num_reg_read_rsp = -1;
 static gint  reg_addr1 = -1;
 static gint  reg_value1 = -1;
+static gint  pathIdRxagc = -1;
+static gint  enableRxagc = -1;
+static gint  forceGainRxagc = -1;
+static gint  gainIdxRxagc = -1;
+static gint  wbrssiPeakWindowRxagc = -1;
+static gint  wbrssiTargetRxagc = -1;
+static gint  wbrssiThresholdRxagc = -1;
+static gint  gainStepRxagc = -1;
+static gint  numRxPathsRxagc = -1;
+static gint  wbrssiReqIdxWbrssi = -1;
+static gint  scsWbrssi = -1;
+static gint  sfnWbrssi = -1;
+static gint  slotWbrssi = -1;
+static gint  numRxPathsWbrssi = -1;
+static gint  numSlotsWbrssi = -1;
+static gint  dataValidWbrssi = -1;
+static gint  rxPathIdWbrssi = -1;
+static gint  symSfnWbrssi = -1;
+static gint  symSlotWbrssi = -1;
+static gint  symIdxWbrssi = -1;
+static gint  lnaGainStateWbrssi = -1;
+static gint  symbRSSIdBFSWbrssi = -1;
+static gint  rxGaindBWbrssi = -1;
+static gint  maxComponentCarriersCapabilities = -1;
+static gint  numBandsCapabilities = -1;
+static gint  bandCapabilities = -1;
+static gint  numBandwidthsCapabilities = -1;
+static gint  bandwidthsSupportedCapabilities = -1;
+
+
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;

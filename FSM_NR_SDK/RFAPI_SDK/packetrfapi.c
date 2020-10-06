@@ -30,6 +30,14 @@
 
 guint16  vend_spec_len;
 guint8   segment;
+guint8   numLayersItrWrssi = 0;
+guint8   numSlotsItrWbrssi = 0;
+guint8   numSymbolsItrWbrssi = 0;
+guint8   locationBrokenWbrssi = 0;
+guint8   ifHalfBrokenWbrssi = 0;
+guint8   lastParamSuccessWbrssi = 0;
+guint8   firstHalfPacketWbrssi;
+guint8   numSlotsWbrssiG;
 
 void proto_reg_handoff_rfapi_sdk(void)
 {
@@ -172,6 +180,121 @@ void proto_register_rfapi_sdk(void)
     { "reg_value1", "rfapi_sdk.msg_reg_value1.len_body",
     FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &pathIdRxagc,
+    { "pathId", "rfapi_sdk.msg_pathIdRxagc.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &enableRxagc,
+    { "enable", "rfapi_sdk.msg_enableRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &forceGainRxagc,
+    { "forceGain", "rfapi_sdk.msg_forceGainRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &gainIdxRxagc,
+    { "gainIdx", "rfapi_sdk.msg_gainIdxRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &wbrssiPeakWindowRxagc,
+    { "wbrssiPeakWindow", "rfapi_sdk.msg_wbrssiPeakWindowRxagc.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &wbrssiTargetRxagc,
+    { "wbrssiTarget", "rfapi_sdk.msg_wbrssiTargetRxagc.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &wbrssiThresholdRxagc,
+    { "wbrssiThreshold", "rfapi_sdk.msg_wbrssiThresholdRxagc.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &gainStepRxagc,
+    { "gainStep", "rfapi_sdk.msg_gainStepRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numRxPathsRxagc,
+    { "numRxPaths", "rfapi_sdk.msg_numRxPathsRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &wbrssiReqIdxWbrssi,
+    { "wbrssiReqIdx", "rfapi_sdk.msg_wbrssiReqIdxWbrssi.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &sfnWbrssi,
+    { "sfn", "rfapi_sdk.msg_sfnWbrssi.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &slotWbrssi,
+    { "slot", "rfapi_sdk.msg_slotWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &scsWbrssi,
+    { "scs", "rfapi_sdk.msg_scsWbrssi.len_body",
+    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string_rssi), 0x0,
+    NULL, HFILL } },
+    { &numRxPathsWbrssi,
+    { "numRxPaths", "rfapi_sdk.msg_numRxPathsWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numSlotsWbrssi,
+    { "numSlots", "rfapi_sdk.msg_numSlotsWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &dataValidWbrssi,
+    { "dataValid", "rfapi_sdk.msg_dataValidWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rxPathIdWbrssi,
+    { "rxPathId", "rfapi_sdk.msg_rxPathIdWbrssi.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &symSfnWbrssi,
+    { "sfn", "rfapi_sdk.msg_sfnWbrssi.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &symSlotWbrssi,
+    { "slot", "rfapi_sdk.msg_slotWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &symIdxWbrssi,
+    { "symbol", "rfapi_sdk.msg_symbolWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &lnaGainStateWbrssi,
+    { "lnaGainState", "rfapi_sdk.msg_lnaGainStateWbrssi.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &symbRSSIdBFSWbrssi,
+    { "symbRSSIdBFS", "rfapi_sdk.msg_symbRSSIdBFSWbrssi.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rxGaindBWbrssi,
+    { "rxGaindB", "rfapi_sdk.msg_rxGaindBWbrssi.len_body",
+    FT_INT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &maxComponentCarriersCapabilities,
+    { "maxComponentCarriersCapabilities",
+      "rfapi_sdk.msg_maxComponentCarriersCapabilities.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numBandsCapabilities,
+    { "numBandsCapabilities", "rfapi_sdk.msg_numBandsCapabilities.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &bandCapabilities,
+    { "bandCapabilities", "rfapi_sdk.msg_bandCapabilities.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numBandwidthsCapabilities,
+    { "numBandwidthsCapabilities",
+      "rfapi_sdk.msg_numBandwidthsCapabilities.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &bandwidthsSupportedCapabilities,
+    { "bandwidthsSupportedCapabilities",
+      "rfapi_sdk.msg_bandwidthsSupportedCapabilities.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
   };
 
   static gint* ett[] = {
@@ -265,6 +388,7 @@ has_message_data(guint16 header_type)
   switch(header_type)
   {
     case RF_START_REQ:
+    case RF_GET_CAPABILITIES_REQ:
     case RF_STOP_REQ:
       return 0;
     default:
@@ -451,6 +575,469 @@ dissect_rf_write_reg_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
     *plen += sizeof(regValuet);
   }
 }
+static void
+dissect_rf_rxagc_ctrl_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint16    pathIdTemp;
+  guint8     enableTemp;
+  guint8     numRxPathsTemp;
+  guint8     forceGainTemp;
+  guint8     gainIdxTemp;
+  guint8     numRxPathsItr;
+  guint16    wbrssiPeakWindowTemp;
+  gint16     wbrssiTargetTemp;
+  guint16    wbrssiThresholdTemp;
+  guint8     gainStepTemp;
+  gint16     temp  = 0;
+  guint8     sizePerIterartion = 0;
+  proto_item* ti;
+  proto_tree* rfapSdkMsgDsc = NULL;
+  proto_tree* rfapiSdkMsgDsc20 = NULL;
+  rfapSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  numRxPathsTemp = tvb_get_guint8(tvb, *plen);
+  sizePerIterartion = sizeof(pathIdTemp) + sizeof(enableTemp)+ sizeof(forceGainTemp) +
+                      sizeof(gainIdxTemp)  +
+                      sizeof(wbrssiPeakWindowTemp) + sizeof(wbrssiThresholdTemp) +
+                      sizeof(gainStepTemp) + sizeof(wbrssiTargetTemp);
+  proto_tree_add_uint(rfapSdkMsgDsc, numRxPathsRxagc, tvb, *plen,
+                      sizeof(numRxPathsTemp),numRxPathsTemp);
+  *plen += sizeof(numRxPathsTemp);
+  for(numRxPathsItr = 0; numRxPathsItr < numRxPathsTemp; numRxPathsItr++)
+  {
+    ti = proto_tree_add_protocol_format(rfapSdkMsgDsc, proto_rfapi_sdk, tvb, *plen,
+                                        sizePerIterartion,"rxPath: %d",numRxPathsItr);
+    rfapiSdkMsgDsc20 = proto_item_add_subtree(ti, ett_rfapi_sdk_msg_data_subtree1);
+    pathIdTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, pathIdRxagc, tvb, *plen,
+                       sizeof(pathIdTemp),pathIdTemp);
+    *plen += sizeof(pathIdTemp);
+    enableTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, enableRxagc, tvb, *plen,
+                       sizeof(enableTemp),enableTemp);
+    *plen += sizeof(enableTemp);
+    forceGainTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, forceGainRxagc, tvb, *plen,
+                       sizeof(forceGainTemp),forceGainTemp);
+    *plen += sizeof(forceGainTemp);
+    gainIdxTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, gainIdxRxagc, tvb, *plen,
+                       sizeof(gainIdxTemp),gainIdxTemp);
+    *plen += sizeof(gainIdxTemp);
+    wbrssiPeakWindowTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, wbrssiPeakWindowRxagc, tvb, *plen,
+                        sizeof(wbrssiPeakWindowTemp), wbrssiPeakWindowTemp);
+    *plen += sizeof(wbrssiPeakWindowTemp);
+    wbrssiTargetTemp = sci_tvb_get_ntohs(tvb, *plen);
+    temp = (short)wbrssiTargetTemp;
+    proto_tree_add_int(rfapiSdkMsgDsc20, wbrssiTargetRxagc, tvb, *plen,
+                      sizeof(wbrssiTargetTemp), wbrssiTargetTemp);
+    *plen += sizeof(wbrssiTargetTemp);
+    wbrssiThresholdTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, wbrssiThresholdRxagc, tvb, *plen,
+                       sizeof(wbrssiThresholdTemp), wbrssiThresholdTemp);
+    *plen += sizeof(wbrssiThresholdTemp);
+    gainStepTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, gainStepRxagc, tvb, *plen,
+                        sizeof(gainStepTemp), gainStepTemp);
+    *plen += sizeof(gainStepTemp);
+  }
+}
+
+static void
+dissect_rf_get_wbrssi_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint16 wbrssiReqIdxTemp;
+  guint8 scsTemp;
+  guint16 sfnTemp;
+  guint8 slotTemp;
+  guint8 numSlotTemp;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  wbrssiReqIdxTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, wbrssiReqIdxWbrssi, tvb, *plen,
+                       sizeof(wbrssiReqIdxTemp), wbrssiReqIdxTemp);
+  *plen += sizeof(wbrssiReqIdxTemp);
+  sfnTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, sfnWbrssi, tvb, *plen,
+                      sizeof(sfnTemp), sfnTemp);
+  *plen += sizeof(sfnTemp);
+  slotTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, slotWbrssi, tvb, *plen,
+                      sizeof(slotTemp), slotTemp);
+  *plen += sizeof(slotTemp);
+  scsTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, scsWbrssi, tvb, *plen,
+                      sizeof(scsTemp), scsTemp);
+  *plen += sizeof(scsTemp);
+  numSlotTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, numSlotsWbrssi, tvb, *plen,
+                      sizeof(numSlotTemp), numSlotTemp);
+  *plen += sizeof(numSlotTemp);
+}
+
+static guint16
+get_correct_pack_length_rssi(void)
+{
+  /* packet_size_till_ith_from_last is the sum of size of elements in RSSI ind
+   * starting from last element to ith element
+   */
+  guint16 packetSize[5] = {0, 6, 5, 4, 2};
+  guint16 sum = 0;
+  if(locationBrokenWbrssi >= 5)
+  {
+    return -1;
+  }
+  sum += packetSize[locationBrokenWbrssi];
+  if(ifHalfBrokenWbrssi)
+  {
+    sum -= 1;
+  }
+  return sum;
+}
+
+static void
+set_iterators(int id)
+{
+  if(id == SET_ITERATORS_GET_WBRSSI_IND)
+  {
+    if(numSlotsItrWbrssi != numSlotsWbrssiG - 1 &&
+       numSymbolsItrWbrssi == NUM_SYMBOLS_PER_SLOT -1 &&
+       ifHalfBrokenWbrssi == NO_PARAM && locationBrokenWbrssi == NO_PARAM
+       && lastParamSuccessWbrssi == NUM_PARAMS_GET_WBRSSI)
+    {
+      numSymbolsItrWbrssi= 0;
+    }
+    if(numSlotsItrWbrssi == numSlotsWbrssiG - 1 &&
+       numSymbolsItrWbrssi == NUM_SYMBOLS_PER_SLOT -1 &&
+       ifHalfBrokenWbrssi == NO_PARAM && locationBrokenWbrssi == NO_PARAM
+       && lastParamSuccessWbrssi == NUM_PARAMS_GET_WBRSSI)
+    {
+      numSlotsItrWbrssi = 0;
+      numSymbolsItrWbrssi= 0;
+      numLayersItrWrssi += 1;
+    }
+  }
+}
+
+static void
+dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  statusTemp;
+  guint16  wbrssiReqIdxTemp;
+  guint8   scsTemp;
+  guint16  sfnTemp;
+  guint8   slotTemp;
+  guint8   numRxPathsTemp;
+  guint8   numSlotsTemp;
+  guint8   numLayersItr;
+  guint8   numSlotsItr;
+  guint8   numSymbolsItr;
+  guint8   dataValidTemp;
+  guint16  rxPathIdTemp;
+  guint16  symSfnTemp;
+  guint8   symSlotTemp;
+  guint8   symIdxTemp;
+  guint8   lnaGainStateTemp;
+  gint16   symbRSSIdBFSTemp;
+  gint16   rxGaindBTemp;
+  guint8 secondHalfPacket;
+  guint16 packLen;
+  proto_item* ti;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  proto_tree* rfapiSdkMsgDsc20 = NULL;
+  gint16 packs = vend_spec_len;
+  gint16 sizeOfDataBeforeLoop;
+  gint16 sizeOfDataPacket;
+  sizeOfDataBeforeLoop = sizeof(statusTemp) + sizeof(wbrssiReqIdxTemp) +
+                         sizeof(sfnTemp) + sizeof(slotTemp) + sizeof(scsTemp) +
+                         sizeof(numRxPathsTemp) + sizeof(numSlotsTemp);
+  sizeOfDataPacket = sizeof(dataValidTemp) + sizeof(rxPathIdTemp) +
+                     sizeof(symSfnTemp) + sizeof(symSlotTemp) +
+                     sizeof(symIdxTemp) + sizeof(symbRSSIdBFSTemp) +
+                     sizeof(rxGaindBTemp) + sizeof(lnaGainStateTemp);
+
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  if(segment == 0)
+  {
+    statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen,
+                        sizeof(statusTemp), statusTemp);
+    *plen += sizeof(statusTemp);
+    wbrssiReqIdxTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, wbrssiReqIdxWbrssi, tvb, *plen,
+                        sizeof(wbrssiReqIdxTemp), wbrssiReqIdxTemp);
+    *plen += sizeof(wbrssiReqIdxTemp);
+    sfnTemp = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, sfnWbrssi, tvb, *plen,
+                        sizeof(sfnTemp), sfnTemp);
+    *plen += sizeof(sfnTemp);
+    slotTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, slotWbrssi, tvb, *plen,
+                        sizeof(slotTemp), slotTemp);
+    *plen += sizeof(slotTemp);
+    scsTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, scsWbrssi, tvb, *plen,
+                        sizeof(scsTemp), scsTemp);
+    *plen += sizeof(scsTemp);
+    numRxPathsTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, numRxPathsWbrssi, tvb, *plen,
+                        sizeof(numRxPathsTemp), numRxPathsTemp);
+    *plen += sizeof(numRxPathsTemp);
+    numSlotsTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, numSlotsWbrssi, tvb, *plen,
+                        sizeof(numSlotsTemp), numSlotsTemp);
+    *plen += sizeof(numSlotsTemp);
+    numLayersItrWrssi = 0;
+    numSlotsItrWbrssi = 0;
+    numSymbolsItrWbrssi = 0;
+    locationBrokenWbrssi = NO_PARAM;
+    lastParamSuccessWbrssi = NO_PARAM;
+    ifHalfBrokenWbrssi = NO_PARAM;
+    numSlotsWbrssiG = numSlotsTemp;
+  }
+  else
+  {
+    packs += sizeOfDataBeforeLoop;
+  }
+  packs = packs - SIZE_OF_COMMON_MSG_HEADER - sizeOfDataBeforeLoop;
+  packLen = sizeOfDataPacket;
+  for(numLayersItr = numLayersItrWrssi; numLayersItr < numRxPathsTemp; numLayersItr++)
+  {
+    for(numSlotsItr = numSlotsItrWbrssi; numSlotsItr < numSlotsWbrssiG && packs > 0;
+        numSlotsItr++)
+    {
+      for(numSymbolsItr = numSymbolsItrWbrssi; numSymbolsItr < NUM_SYMBOLS_PER_SLOT &&
+          packs > 0; numSymbolsItr++)
+      {
+        numLayersItrWrssi = numLayersItr;
+        numSlotsItrWbrssi = numSlotsItr;
+        numSymbolsItrWbrssi = numSymbolsItr;
+        packLen = sizeOfDataPacket;
+        if(locationBrokenWbrssi != NO_PARAM)
+        {
+          packLen = get_correct_pack_length_rssi();
+        }
+        if( packs < sizeOfDataPacket)
+        {
+          packLen = packs;
+        }
+        ti = proto_tree_add_protocol_format(rfapiSdkMsgDsc, proto_rfapi_sdk, tvb, *plen, packLen,
+        "Layer[%d] Slot[%d] Symbol[%d]", numLayersItr, numSlotsItr, numSymbolsItr);
+        rfapiSdkMsgDsc20 = proto_item_add_subtree(ti, ett_rfapi_sdk_msg_data_subtree1);
+        if(packs < sizeof(dataValidTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = FIRST_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return;
+        }
+        if(packs >= sizeof(dataValidTemp) && (locationBrokenWbrssi == FIRST_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          packs -= sizeof(dataValidTemp);
+          dataValidTemp = tvb_get_guint8(tvb, *plen);
+          proto_tree_add_uint(rfapiSdkMsgDsc20, dataValidWbrssi, tvb, *plen,
+                              sizeof(dataValidTemp), dataValidTemp);
+          *plen += sizeof(dataValidTemp);
+          lastParamSuccessWbrssi = FIRST_PARAM;
+          locationBrokenWbrssi = NO_PARAM;
+        }
+        if(packs < sizeof(rxPathIdTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = SECOND_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(rxPathIdTemp) && (locationBrokenWbrssi == SECOND_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          if(ifHalfBrokenWbrssi)
+          {
+            packs -= sizeof(rxPathIdTemp) / 2;
+            secondHalfPacket = tvb_get_guint8(tvb, *plen);
+            rxPathIdTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
+                            | (firstHalfPacketWbrssi);
+            proto_tree_add_uint(rfapiSdkMsgDsc20, rxPathIdWbrssi, tvb, *plen,
+                                sizeof(rxPathIdTemp) / 2, (guint16)rxPathIdTemp);
+            *plen += sizeof(rxPathIdTemp) / 2;
+            ifHalfBrokenWbrssi = NO_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+          else
+          {
+            packs -= sizeof(rxPathIdTemp);
+            rxPathIdTemp = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(rfapiSdkMsgDsc20, rxPathIdWbrssi, tvb, *plen,
+                                sizeof(rxPathIdTemp), (guint16)rxPathIdTemp);
+            *plen += sizeof(rxPathIdTemp);
+            lastParamSuccessWbrssi = SECOND_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+        }
+        if(packs < sizeof(symSfnTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = THIRD_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(symSfnTemp) && (locationBrokenWbrssi == THIRD_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          if(ifHalfBrokenWbrssi)
+          {
+            packs -= sizeof(symSfnTemp) / 2;
+            secondHalfPacket = tvb_get_guint8(tvb, *plen);
+            symSfnTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
+                          | (firstHalfPacketWbrssi);
+            proto_tree_add_uint(rfapiSdkMsgDsc20, symSfnWbrssi, tvb, *plen,
+                                sizeof(symSfnTemp) / 2, (guint16)symSfnTemp);
+            *plen += sizeof(symSfnTemp) / 2;
+            ifHalfBrokenWbrssi = NO_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+          else
+          {
+            packs -= sizeof(symSfnTemp);
+            symSfnTemp = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(rfapiSdkMsgDsc20, symSfnWbrssi, tvb, *plen,
+                                sizeof(symSfnTemp), (guint16)symSfnTemp);
+            *plen += sizeof(symSfnTemp);
+            lastParamSuccessWbrssi = THIRD_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+        }
+        if(packs < sizeof(symSlotTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = FOURTH_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(symSlotTemp) && (locationBrokenWbrssi == FOURTH_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          packs -= sizeof(symSlotTemp);
+          symSlotTemp = tvb_get_guint8(tvb, *plen);
+          proto_tree_add_uint(rfapiSdkMsgDsc20, symSlotWbrssi, tvb, *plen,
+                              sizeof(symSlotTemp), symSlotTemp);
+          *plen += sizeof(symSlotTemp);
+          lastParamSuccessWbrssi = FOURTH_PARAM;
+          locationBrokenWbrssi = NO_PARAM;
+        }
+        if(packs < sizeof(symIdxTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = FIFTH_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(symIdxTemp) && (locationBrokenWbrssi == FIFTH_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          packs -= sizeof(symIdxTemp);
+          symIdxTemp = tvb_get_guint8(tvb, *plen);
+          proto_tree_add_uint(rfapiSdkMsgDsc20, symIdxWbrssi, tvb, *plen,
+                              sizeof(symIdxTemp), symIdxTemp);
+          *plen += sizeof(symIdxTemp);
+          lastParamSuccessWbrssi = FIFTH_PARAM;
+          locationBrokenWbrssi = NO_PARAM;
+        }
+        if(packs < sizeof(lnaGainStateTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = SIXTH_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(lnaGainStateTemp) && (locationBrokenWbrssi == SIXTH_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          packs -= sizeof(lnaGainStateTemp);
+          lnaGainStateTemp = tvb_get_guint8(tvb, *plen);
+          proto_tree_add_uint(rfapiSdkMsgDsc20, lnaGainStateWbrssi, tvb, *plen,
+                              sizeof(lnaGainStateTemp), lnaGainStateTemp);
+          *plen += sizeof(lnaGainStateTemp);
+          lastParamSuccessWbrssi = SIXTH_PARAM;
+          locationBrokenWbrssi = NO_PARAM;
+        }
+        if(packs < sizeof(symbRSSIdBFSTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = SEVENTH_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(symbRSSIdBFSTemp) && (locationBrokenWbrssi == SEVENTH_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          if(ifHalfBrokenWbrssi)
+          {
+            packs -= sizeof(symbRSSIdBFSTemp) / 2;
+            secondHalfPacket = tvb_get_guint8(tvb, *plen);
+            symbRSSIdBFSTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
+                                | (firstHalfPacketWbrssi);
+            proto_tree_add_int(rfapiSdkMsgDsc20, symbRSSIdBFSWbrssi, tvb, *plen,
+                               sizeof(symbRSSIdBFSTemp) / 2, (guint16)symbRSSIdBFSTemp);
+            *plen += sizeof(symbRSSIdBFSTemp) / 2;
+            ifHalfBrokenWbrssi = NO_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+          else
+          {
+            packs -= sizeof(symbRSSIdBFSTemp);
+            symbRSSIdBFSTemp = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_int(rfapiSdkMsgDsc20, symbRSSIdBFSWbrssi, tvb, *plen,
+                               sizeof(symbRSSIdBFSTemp), (guint16)symbRSSIdBFSTemp);
+            *plen += sizeof(symbRSSIdBFSTemp);
+            lastParamSuccessWbrssi = SEVENTH_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+        }
+        if(packs < sizeof(rxGaindBTemp) && packs != 0)
+        {
+          locationBrokenWbrssi = EIGHTH_PARAM;
+          ifHalfBrokenWbrssi = PARAM_IS_BROKEN;
+          firstHalfPacketWbrssi = tvb_get_guint8(tvb, *plen);
+          return ;
+        }
+        if(packs >= sizeof(rxGaindBTemp) && (locationBrokenWbrssi == EIGHTH_PARAM ||
+           locationBrokenWbrssi == NO_PARAM))
+        {
+          if(ifHalfBrokenWbrssi)
+          {
+            packs -= sizeof(rxGaindBTemp) / 2;
+            secondHalfPacket = tvb_get_guint8(tvb, *plen);
+            rxGaindBTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
+                            | (firstHalfPacketWbrssi);
+            proto_tree_add_int(rfapiSdkMsgDsc20, rxGaindBWbrssi, tvb, *plen,
+                               sizeof(rxGaindBTemp) / 2, (guint16)rxGaindBTemp);
+            *plen += sizeof(rxGaindBTemp) / 2;
+            ifHalfBrokenWbrssi = NO_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+          else
+          {
+            packs -= sizeof(rxGaindBTemp);
+            rxGaindBTemp = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_int(rfapiSdkMsgDsc20, rxGaindBWbrssi, tvb, *plen,
+                               sizeof(rxGaindBTemp), (guint16)rxGaindBTemp);
+            *plen += sizeof(rxGaindBTemp);
+            lastParamSuccessWbrssi = EIGHTH_PARAM;
+            locationBrokenWbrssi = NO_PARAM;
+          }
+        }
+        set_iterators(SET_ITERATORS_GET_WBRSSI_IND);
+      }
+    }
+  }
+  locationBrokenWbrssi = lastParamSuccessWbrssi + 1;
+  if(locationBrokenWbrssi == NUM_PARAMS_GET_WBRSSI + 1)
+  {
+    locationBrokenWbrssi = FIRST_PARAM;
+  }
+}
 
 static void
 dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
@@ -553,6 +1140,63 @@ dissect_rf_set_tx_power_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
   *plen += sizeof(status_temp);
 }
 
+
+static void
+dissect_rf_get_capabilities_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  statusTemp;
+  guint8 maxComponentCarrierst;
+  guint16 numBandst;
+  guint16 bandt;
+  guint16 numBandwidthst;
+  guint16 bandwidthsSupportedt;
+  guint8 sizePerIteration = 0;
+  guint8 numBandwidths = NUM_BANDWIDTHS_41;
+  guint16 numBandItr;
+  guint16 numBandwidthsItr;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  proto_item* ti1;
+  proto_tree* rfapiSdkMsgDsc20 = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+  maxComponentCarrierst = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, maxComponentCarriersCapabilities,
+                      tvb, *plen, sizeof(maxComponentCarrierst), maxComponentCarrierst);
+  *plen += sizeof(maxComponentCarrierst);
+  numBandst = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, numBandsCapabilities, tvb, *plen,
+                      sizeof(numBandst), numBandst);
+  *plen += sizeof(numBandst);
+  sizePerIteration = sizeof(bandt)+sizeof(numBandwidthst)+sizeof(bandwidthsSupportedt);
+  for (numBandItr = 0; numBandItr < numBandst; numBandItr++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapiSdkMsgDsc, proto_rfapi_sdk, tvb,
+                                         *plen, sizePerIteration,"band[%d]",
+                                          numBandItr);
+    rfapiSdkMsgDsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+    bandt = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, bandCapabilities, tvb, *plen,
+                        sizeof(bandt), bandt);
+    *plen += sizeof(bandt);
+    numBandwidthst = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc20, numBandwidthsCapabilities, tvb, *plen,
+                        sizeof(numBandwidthst), numBandwidthst);
+    *plen += sizeof(numBandwidthst);
+    for(numBandwidthsItr=0;numBandwidthsItr<numBandwidths;numBandwidthsItr++)
+    {
+        bandwidthsSupportedt = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(rfapiSdkMsgDsc20, bandwidthsSupportedCapabilities, tvb,
+                            *plen, sizeof(bandwidthsSupportedt), bandwidthsSupportedt);
+        *plen += sizeof(bandwidthsSupportedt);
+    }
+    numBandwidths = NUM_BANDWIDTHS_78;
+    sizePerIteration = sizeof(bandt)+sizeof(numBandwidthst)+
+                       sizeof(bandwidthsSupportedt)*numBandwidths;
+  }
+}
+
 static void
 dissect_rf_read_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
@@ -600,6 +1244,28 @@ dissect_rf_write_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
   status_temp = sci_tvb_get_ntohl(tvb, *plen);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen, sizeof(status_temp), status_temp);
   *plen += sizeof(status_temp);
+}
+
+static void
+dissect_rf_get_wbrssi_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  statusTemp;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+}
+
+static void
+dissect_rf_rxagc_ctrl_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  statusTemp;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
 }
 
 static void
@@ -662,6 +1328,9 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
     case RF_SET_TX_POWER_RSP:
       dissect_rf_set_tx_power_rsp(tvb, pinfo, ti, plen);
       break;
+     case RF_GET_CAPABILITIES_RSP:
+      dissect_rf_get_capabilities_rsp(tvb, pinfo, ti, plen);
+      break;
     case RF_READ_REG_REQ:
       dissect_rf_read_reg_req(tvb, pinfo, ti, plen);
       break;
@@ -674,7 +1343,21 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
     case RF_WRITE_REG_RSP:
       dissect_rf_write_reg_rsp(tvb, pinfo, ti, plen);
       break;
-
+    case RF_RXAGC_CTRL_REQ:
+      dissect_rf_rxagc_ctrl_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_RXAGC_CTRL_RSP:
+      dissect_rf_rxagc_ctrl_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_WBRSSI_REQ:
+      dissect_rf_get_wbrssi_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_WBRSSI_RSP:
+      dissect_rf_get_wbrssi_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_WBRSSI_IND:
+      dissect_rf_get_wbrssi_ind(tvb, pinfo, ti, plen);
+      break;
     default:
       proto_item_append_text(ti, " Dissecting of this message type is not supported");
   }
