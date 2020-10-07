@@ -19,6 +19,11 @@
 #define ORU_TYPE            (0x03)
 #define L1_TYPE             (0x00)
 
+/* Tag values for stats request and response */
+#define ORAN_E_PHY_GET_STATS_RESP_CPLANE (0x82)
+#define ORAN_E_PHY_GET_STATS_RESP_UPLANE (0x84)
+
+
 /* 0 for big endian. Non zero value little endian */
 #define BIG_ENDIAN          0
 
@@ -49,6 +54,8 @@ typedef enum
     ORAN_E_PHY_START_RSP       = 0x315,
     ORAN_E_PHY_STOP_REQ        = 0x316,
     ORAN_E_PHY_STOP_RSP        = 0x317,
+    ORAN_E_PHY_GET_STATS_REQ   = 0x320,
+    ORAN_E_PHY_GET_STATS_RESP  = 0x321,
     //Sync Slot Message
     ORAN_E_SYNC_SLOT_REQ       = 0x342,
 } ORAN_E_MSG_TYPE;
@@ -61,16 +68,6 @@ typedef enum
     C_SECTION_TYPE_0_3               = 3,
     U_PLANE_MESSAGE_DATA             = 4,
 } MESSAGE_TYPE;
-
-typedef enum
-{
-    ORAN_E_NO_COMPRESISON            = 0,
-    ORAN_E_BLOCK_FLOATING_POINT_COMP = 1,
-    ORAN_E_BLOCK_SCALING             = 2,
-    ORAN_E_U_LAW_COMP                = 3,
-    ORAN_E_BEAMSPACE_COMP            = 4,
-    ORAN_E_MODULATION_COMP           = 5,
-}COMPRESSION_FORMAT;
 
 typedef enum
 {
@@ -202,14 +199,18 @@ static gint scsConfigType = -1;
 static gint ruCategory = -1;
 static gint iqBitwidth = -1;
 static gint compressionType = -1;
-static gint bitwidth = -1;
-static gint compressionFormat = -1;
+static gint compressionFormatId = -1;
+static gint fsOffset = -1;
+static gint nSupportedReferenceLevel = -1;
+static gint min = -1;
+static gint max = -1;
 static gint Split7xOption = -1;
 static gint nBand = -1;
 static gint codebookConfigurationNg = -1;
 static gint codebookConfigurationN1 = -1;
 static gint codebookConfigurationN2 = -1;
 static gint compresionMethodId = -1;
+static gint refGain = -1;
 static gint frameStructure = -1;
 static gint nPrbPerScs = -1;
 static gint scs = -1;
@@ -234,6 +235,7 @@ static gint nRxEndpoints = -1;
 static gint ulFFTSamplingOffset = -1;
 static gint downlinkSfnOffset = -1;
 static gint maxEcpriMsgSize = -1;
+static gint maxEcpriMsgSizeFh = -1;
 static gint offsetToAbsoluteFrequencyCenter = -1;
 static gint absoluteFrequencyCenter = -1;
 static gint downlinkRadioFrameOffset = -1;
@@ -263,13 +265,6 @@ static gint ta3Max = -1;
 static gint t2aMinCpUl = -1;
 static gint t2aMaxCpUl = -1;
 static gint csf = -1;
-static gint exponent = -1;
-static gint blockScalar = -1;
-static gint compShift = -1;
-static gint comBitWidth = -1;
-static gint blockScaler = -1;
-static gint activeBeamSpaceCoeficientMask = -1;
-static gint modCompScaler = -1;
 static gint t2aMinUp = -1;
 static gint t2aMaxUp = -1;
 static gint t2aMinCpDl = -1;
@@ -317,6 +312,7 @@ static gint nTxEndPoints = -1;
 static gint nSectionTypeExtensions = -1;
 static gint supportedSectionExtensions = -1;
 static gint supportedFrameStructure = -1;
+static gint supportedRefLevelId = -1;
 static gint managedDelaySupport = -1;
 static gint multipleNumerologySupported = -1;
 static gint maxControlSectionsPerDataSection = -1;
@@ -357,6 +353,12 @@ static gint minPowerPerAntenna = -1;
 static gint numEntries = -1;
 static gint ett_msg_fragment = -1;
 static gint ett_msg_fragments = -1;
+static gint rxOnTime = -1;
+static gint rxEarly = -1;
+static gint rxLate = -1;
+static gint rxPktDuplicate = -1;
+static gint totalMsgRcvd = -1;
+static gint uplaneButNoCplane = -1;
 
 /* These are the ids of the subtrees that we may be creating */
 static gint ett_oran_sdk_msg_header = -1;

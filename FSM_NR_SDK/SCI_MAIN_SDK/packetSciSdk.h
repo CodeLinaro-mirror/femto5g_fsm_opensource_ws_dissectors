@@ -29,7 +29,8 @@
 
 /* Message Id from 768 to 791 is assigned to M plane messages */
 #define M_PLANE_START_ID                       (768)
-#define M_PLANE_END_ID                         (791)
+#define M_PLANE_END_ID                         (801)
+
 
 /*
  * de-fragmentation of DAN_API
