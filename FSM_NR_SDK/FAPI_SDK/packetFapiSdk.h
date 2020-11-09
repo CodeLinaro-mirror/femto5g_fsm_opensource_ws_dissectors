@@ -485,7 +485,8 @@ typedef enum
     SSB_DIG_BF_METHOD               =   0x7,
     SSB_DIG_BF_CYCLIC_DELAY         =   0x8,
     SSB_DIG_BF_BEAM_ID              =   0x9,
-    SSB_SS_RESOURCE_MAPPING_CASE    =   0xA,   // added
+    SSB_SS_RESOURCE_MAPPING_CASE    =   0xA,
+    SSB_CSIRS_OVERLAP               =   0xB,
 }TX_SUB_ERROR_CODE_SSB;
 typedef enum
 {
@@ -554,6 +555,12 @@ typedef enum
     PDSCH_RM_NUM_SSB                =   0x34,
     PDSCH_RM_NUM_CORESET_PDCCH      =   0x35,
     PDSCH_RM_NUM_CSIRS              =   0x36,
+    PDSCH_RM_CSIRS                  =   0x37,
+    PDSCH_RM_SSB                    =   0x38,
+    PDSCH_DMRS_CSIRS_OVERLAP        =   0x39,
+    PDSCH_CSIRS_OVERLAP             =   0x3A,
+    PDSCH_SSB_OVERLAP               =   0x3B,
+    PDSCH_MU_MIMO_RM_USER           =   0x3C,
 }TX_SUB_ERROR_CODE_PDSCH;
 typedef enum
 {
@@ -751,6 +758,7 @@ static const value_string sub_error_TX_SSB[] = {
     { SSB_DIG_BF_CYCLIC_DELAY , "SSB_DIG_BF_CYCLIC_DELAY" },
     { SSB_DIG_BF_BEAM_ID , "SSB_DIG_BF_BEAM_ID" },
     { SSB_SS_RESOURCE_MAPPING_CASE , "SSB_SS_RESOURCE_MAPPING_CASE" },
+    { SSB_CSIRS_OVERLAP , "SSB_CSIRS_OVERLAP" },
     { 0, NULL }
 };
 static const value_string sub_error_TX_PDSCH[] = {
@@ -809,6 +817,12 @@ static const value_string sub_error_TX_PDSCH[] = {
     { PDSCH_RM_NUM_SSB , "PDSCH_RM_NUM_SSB" },
     { PDSCH_RM_NUM_CORESET_PDCCH , "PDSCH_RM_NUM_CORESET_PDCCH" },
     { PDSCH_RM_NUM_CSIRS , "PDSCH_RM_NUM_CSIRS" },
+    { PDSCH_RM_CSIRS , "PDSCH_RM_CSIRS"},
+    { PDSCH_RM_SSB , "PDSCH_RM_SSB"},
+    { PDSCH_DMRS_CSIRS_OVERLAP , "PDSCH_DMRS_CSIRS_OVERLAP"},
+    { PDSCH_CSIRS_OVERLAP , "PDSCH_CSIRS_OVERLAP"},
+    { PDSCH_SSB_OVERLAP , "PDSCH_SSB_OVERLAP"},
+    { PDSCH_MU_MIMO_RM_USER , "PDSCH_MU_MIMO_RM_USER"},
     { 0, NULL }
 };
 static const value_string sub_error_TX_CSIRS[] = {
