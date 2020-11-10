@@ -19,11 +19,6 @@
 #define ORU_TYPE            (0x03)
 #define L1_TYPE             (0x00)
 
-/* Tag values for stats request and response */
-#define ORAN_E_PHY_GET_STATS_RESP_CPLANE (0x82)
-#define ORAN_E_PHY_GET_STATS_RESP_UPLANE (0x84)
-
-
 /* 0 for big endian. Non zero value little endian */
 #define BIG_ENDIAN          0
 
@@ -37,7 +32,7 @@ typedef enum
     E_CPRI_U_PLANE             = 0x00,
     // C Plane Message
     E_CPRI_C_PLANE             = 0x02,
-    //M Plane Messages
+    // M Plane Messages
     ORAN_E_PNF_CAPABILITY_REQ  = 0x300,
     ORAN_E_PNF_CAPABILITY_RSP  = 0x301,
     ORAN_E_PNF_CONFIG_REQ      = 0x302,
@@ -56,7 +51,7 @@ typedef enum
     ORAN_E_PHY_STOP_RSP        = 0x317,
     ORAN_E_PHY_GET_STATS_REQ   = 0x320,
     ORAN_E_PHY_GET_STATS_RESP  = 0x321,
-    //Sync Slot Message
+    // Sync Slot Message
     ORAN_E_SYNC_SLOT_REQ       = 0x342,
 } ORAN_E_MSG_TYPE;
 
@@ -76,15 +71,20 @@ typedef enum
     ORAN_E_BEAMFORMING_TYPE_HYBRID    = 2,
 }BEAMFORMING_TYPE;
 
+/* Tags for re-config req */
+#define ORAN_E_PHY_INTERFACE_CONFIG_TAG     0x51
+#define ORAN_E_PHY_IQ_SAMPLE_CONFIG_TAG     0x52
+#define ORAN_E_PHY_TX_ENDPOINT_CONFIG_TAG   0x53
+#define ORAN_E_PHY_RX_ENDPOINT_CONFIG_TAG   0x54
 
 /* ORAN Message Header strings */
 static const value_string oran_msg_header_string[] =
 {
-    //C Plane message
+    // C Plane message
     {E_CPRI_C_PLANE, "E_CPRI_C_PLANE"},
-    //U Plane message
+    // U Plane message
     {E_CPRI_U_PLANE, "E_CPRI_U_PLANE"},
-    //M Plane Messages
+    // M Plane Messages
     {ORAN_E_PNF_CAPABILITY_REQ, "ORAN_E_PNF_CAPABILITY_REQ"},
     {ORAN_E_PNF_CAPABILITY_RSP, "ORAN_E_PNF_CAPABILITY_RSP"},
     {ORAN_E_PNF_CONFIG_REQ, "ORAN_E_PNF_CONFIG_REQ"},
@@ -101,6 +101,8 @@ static const value_string oran_msg_header_string[] =
     {ORAN_E_PHY_START_RSP, "ORAN_E_PHY_START_RSP"},
     {ORAN_E_PHY_STOP_REQ, "ORAN_E_PHY_STOP_REQ"},
     {ORAN_E_PHY_STOP_RSP, "ORAN_E_PHY_STOP_RSP"},
+    {ORAN_E_PHY_GET_STATS_REQ, "ORAN_E_PHY_GET_STATS_REQ"},
+    {ORAN_E_PHY_GET_STATS_RESP, "ORAN_E_PHY_GET_STATS_RESP"},
     { 0, NULL }
 };
 
@@ -134,7 +136,7 @@ static dissector_handle_t oran_sdk_handle;
 #endif
 static void dissect_oran_sdk(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree);
 
-//C and U Plane message
+// C and U Plane message
 static gint ecpriVersion = -1;
 static gint ecpriReserved = -1;
 static gint ecpriConcatenation = -1;
@@ -177,7 +179,7 @@ static gint iSample = -1;
 static gint qSample = -1;
 static gint message_id = -1;
 
-//M Plane Messages
+// M Plane Messages
 static gint msgId = -1;
 static gint segmentNum = -1;
 static gint flag = -1;
@@ -359,6 +361,11 @@ static gint rxLate = -1;
 static gint rxPktDuplicate = -1;
 static gint totalMsgRcvd = -1;
 static gint uplaneButNoCplane = -1;
+static gint resetRequest = -1;
+static gint scheduledSfn = -1;
+static gint scheduledSlot = -1;
+static gint dropDueToAnyOtherReason = -1;
+static gint targetSfn = -1;
 
 /* These are the ids of the subtrees that we may be creating */
 static gint ett_oran_sdk_msg_header = -1;
