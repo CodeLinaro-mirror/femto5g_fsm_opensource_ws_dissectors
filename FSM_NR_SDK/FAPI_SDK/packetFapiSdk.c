@@ -521,9 +521,13 @@ void proto_register_fapi_sdk(void)
         { "RNTI ", "fapi_sdk.msg_data.ERROR_INDICATION.errnti",
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &pdu_sub_type_ul ,
+        { "subPduIndex", "fapi_sdk.msg_data.ERROR_INDICATION.pdu_sub_type_ul",
+        FT_UINT16, BASE_DEC, VALS(FAPI_E_PUSCH_SUB_INDEX), 0x0,
+        NULL, HFILL } },
         { &pdu_sub_type ,
         { "subPduIndex", "fapi_sdk.msg_data.ERROR_INDICATION.pdu_sub_type",
-        FT_UINT16, BASE_DEC, VALS(FAPI_E_PUSCH_SUB_INDEX), 0x0,
+        FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &erSlot ,
         { "Slot", "fapi_sdk.msg_data.ERROR_INDICATION.erSlot",
@@ -7336,14 +7340,28 @@ dissect_FAPI_ERROR_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tre
                 proto_tree_add_uint(fapi_sdk_msg_dsc2, errnti, tvb, *plen, 2, val);
                 *plen += 2;
                 val_ssubtype = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc2, pdu_sub_type, tvb, *plen, 2, val_ssubtype);
+                if(val_type == TX_CONTROL_MESSAGE)
+                {
+                    proto_tree_add_uint(fapi_sdk_msg_dsc2, pdu_sub_type, tvb, *plen, 2, val_ssubtype);
+                }
+                else
+                {
+                    proto_tree_add_uint(fapi_sdk_msg_dsc2, pdu_sub_type_ul, tvb, *plen, 2, val_ssubtype);
+                }
                 *plen += 2;
                 if(val_type == TX_CONTROL_MESSAGE)
                 {
                     if(val_subtype == 0)
                     {
                         val = tvb_get_guint8(tvb, *plen);
-                        proto_tree_add_uint(fapi_sdk_msg_dsc2, sub_error_code_CORESET, tvb, *plen, 2, val);
+                        if(val_ssubtype == 65535)
+                        {
+                            proto_tree_add_uint(fapi_sdk_msg_dsc2, sub_error_code_CORESET, tvb, *plen, 2, val);
+                        }
+                        else
+                        {
+                            proto_tree_add_uint(fapi_sdk_msg_dsc2, sub_error_code_PDCCH, tvb, *plen, 2, val);
+                        }
                         *plen += 2;
                     }
                     else if(val_subtype == 1)
@@ -9363,13 +9381,13 @@ dissect_STOP_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
 static void
 dissect_STOP_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-    guint32 error_cod;
+    guint16 error_cod;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     //proto_tree *fapi_sdk_msg_dsc1 = NULL;
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
-    error_cod = sci_tvb_get_ntohl(tvb, *plen);
+    error_cod = sci_tvb_get_ntohs(tvb, *plen);
     //proto_tree_add_uint_format(fapi_sdk_msg_dsc, pnf_start_resp_error_codes, tvb, *plen, 4, error_cod,"RB Bitmap 1: 0x%.8x",error_cod);
-    *plen += 4;
+    *plen += 2;
     switch (error_cod)
     {
         case MSG_OK:
@@ -10904,8 +10922,7 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
         case PNF_STOP_REQ:
         ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
         "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-        col_add_str(pinfo->cinfo, COL_INFO, "PNF_STOP_RESP");
-        dissect_STOP_REQ(tvb, pinfo, ti, plen);
+        col_add_str(pinfo->cinfo, COL_INFO, "PNF_STOP_REQ");
         break;
         case PNF_STOP_RESP:
         ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
