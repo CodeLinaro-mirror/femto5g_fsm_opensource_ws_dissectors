@@ -26,6 +26,7 @@
     *  MAC-PHY Interface message
     *  types
 *********************************/
+
 typedef enum
 {
     // U Plane Message
@@ -61,7 +62,8 @@ typedef enum
     C_EXTENSION_DATA                 = 1,
     C_SECTION_TYPE_1                 = 2,
     C_SECTION_TYPE_0_3               = 3,
-    U_PLANE_MESSAGE_DATA             = 4,
+    U_PLANE_HEADER_DATA              = 4,
+    IQ_SAMPLE_DATA                   = 5,
 } MESSAGE_TYPE;
 
 typedef enum
@@ -106,9 +108,6 @@ static const value_string oran_msg_header_string[] =
     { 0, NULL }
 };
 
-/* Preferences bool to control whether we are in big or little endians */
-static gboolean global_oran_sdk_big_endian = FALSE;
-
 /* Wireshark ID of the SDK protocol */
 static int proto_oran_sdk = -1;
 
@@ -135,6 +134,17 @@ static dissector_handle_t oran_sdk_handle;
 
 #endif
 static void dissect_oran_sdk(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree);
+
+/* Dropdown option for selecting iq bitwidth */
+static gint global_oran_sdk_iq_bitwidth_val = 8;
+/* enum_val_t is wireshark inbuilt type */
+static const enum_val_t global_oran_sdk_iq_bitwidth_enum[] =
+{
+    { "16", "16", 16},
+    { "8", "8", 8},
+    { "9", "9", 9},
+    { NULL, NULL, 0},
+};
 
 // C and U Plane message
 static gint ecpriVersion = -1;
@@ -175,8 +185,10 @@ static gint symbolid = -1;
 static gint startPrbu = -1;
 static gint numPrbu = -1;
 static gint udCompParam = -1;
-static gint iSample = -1;
-static gint qSample = -1;
+static gint iSample_1byte = -1;
+static gint qSample_1byte = -1;
+static gint iSample_2bytes = -1;
+static gint qSample_2bytes = -1;
 static gint message_id = -1;
 
 // M Plane Messages
@@ -366,6 +378,7 @@ static gint scheduledSfn = -1;
 static gint scheduledSlot = -1;
 static gint dropDueToAnyOtherReason = -1;
 static gint targetSfn = -1;
+static gint exponent = -1;
 
 /* These are the ids of the subtrees that we may be creating */
 static gint ett_oran_sdk_msg_header = -1;

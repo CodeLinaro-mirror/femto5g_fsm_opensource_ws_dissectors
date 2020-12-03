@@ -39,47 +39,63 @@
 #define C_EXTENSION_SIZE            (2)
 #define C_SECTIONTYPE1_SIZE         (2)
 #define C_SECTIONTYPE03_SIZE        (6)
-#define BINARY_ARRAY_SIZE           (64)
-#define ANSWER_ARRAY_SIZE           (8000)
 #define BINARY_BASE                 (2)
-#define INPUT_ARRAY_SIZE            (8000)
 #define HDR_FIELD_SIZE_C            (27)
-#define HDR_FIELD_SIZE_U            (25)
+#define HDR_FIELD_SIZE_U            (22)
 #define HEX_BASE                    (16)
 #define READ_SIZE                   (2)
 #define IQ_COUNT                    (12)
-#define SECTION_HEADER_START_INDEX  (16)
 #define TRANSPORT_HEADER_OFFSET     (4)
 #define PAYLOAD_OFFSET              (4)
-#define SECTION_HEADER_SIZE         (4)
 #define SECTION_HEADER_PTR          (16)
 #define NUM_SECTION_HEADER_FIELDS   (5)
 #define IQ_SAMPLES_HEADER_INDEX     (3)
-#define DISECTION_NUM_SIZE          (16)
-#define IQ_SAMPLE_SIZE              (4)
+#define DISECTION_NUM_SIZE          (20)
+#define IQ_BITWIDTH_PTR             (21)
+#define DISPLAY_INDEX_START_POS     (16)
+
+/*
+ * Large values as size for arrays to store more no of fields
+ * 273 prbs (with 12 I and 12 Q samples each) are possible along
+ * with header fields and multiple sections possible in u plane.
+ * So accordingly taken 27000 as size of array that will read the input.
+ */
+#define INPUT_ARRAY_SIZE            (27000)
+#define BINARY_ARRAY_SIZE           (200)
+
+/*
+ * Large values as size for arrays to store more no of fields
+ * 273 prbs are possible along with header fields and multiple
+ * sections possible in u plane. So accordingly taken 14000 as
+ * size of array that will store all the field values.
+ */
+#define OUTPUT_ARRAY_SIZE           (14000)
 
 guint binary_array[BINARY_ARRAY_SIZE];
+guint iqsample_binary_array[BINARY_ARRAY_SIZE];
 
 // Global Declarations for U Plane Message
 guint headerfields_array_u[HDR_FIELD_SIZE_U] = {4, 3, 1, 8, 16, 16, 8, 1, 7, 1, 3, 4, 8, 4,
-                                                6, 6, 12, 1, 1, 10, 8, 0, 0, 0, 0};
-guint answer_array_u[ANSWER_ARRAY_SIZE];
+                                                6, 6, 12, 1, 1, 10, 8, 0};
+guint output_array_u[OUTPUT_ARRAY_SIZE];
 guint headerfields_ptr_u = 0;
 guint current_headersize_u = 0;
-guint iqsample_size = 8;
-guint answer_array_ptr_u = 0;
+guint iqsample_size = 0;
+guint output_array_ptr_u = 0;
+guint iq_sample_bin_ptr = 0;
+guint32 check = 0;
 
 // Global Declarations for C Plane Message
 guint dump_array[8000];
-guint answer_array_C[ANSWER_ARRAY_SIZE];
+guint output_array_C[OUTPUT_ARRAY_SIZE];
 guint extension_fields[3] = {1, 7, 8};
-guint extension_answer[3];
+guint extension_output[3];
 guint headerfields_ptr_c = 0;
-guint answer_array_ptr_c = 0;
+guint output_array_ptr_c = 0;
 guint current_headersize_c = 0;
 guint num_sections_c = 0;
 guint ef_present = 0;
-guint answer_ptr = 0;
+guint output_ptr = 0;
 guint dump_ptr = 0;
 guint extension_ptr = 0;
 guint headerfields_array_c[HDR_FIELD_SIZE_C] = {4, 3, 1, 8, 16, 16, 8, 1, 7, 1, 3, 4,
@@ -89,8 +105,8 @@ guint headerfields_array_c[HDR_FIELD_SIZE_C] = {4, 3, 1, 8, 16, 16, 8, 1, 7, 1, 
 // Type 0 and 1 in C Plane Message
 guint header_fields_type1[2] = {8, 8};
 guint header_fields_type03[4] = {16, 8, 16, 8};
-guint field_type1_answer[2];
-guint field_type03_answer[4];
+guint field_type1_output[2];
+guint field_type03_output[4];
 
 #define ORAN_MAX(a,b) (((a) > (b)) ? (a) : (b))
 #define ORAN_MIN(a,b) (((a) < (b)) ? (a) : (b))
@@ -224,11 +240,17 @@ void proto_register_oran_sdk(void)
     {&symbolid,
     {"symbolid", "oran_sdk.msg_data.startSymbolid",
     FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
-    {&iSample,
-    {"iSample", "oran_sdk.msg_data.iSample",
+    {&iSample_1byte,
+    {"iSample", "oran_sdk.msg_data.iSample_1byte",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&qSample_1byte,
+    {"qSample", "oran_sdk.msg_data.qSample_1byte",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&iSample_2bytes,
+    {"iSample", "oran_sdk.msg_data.iSample_2bytes",
     FT_UINT16, BASE_HEX, NULL, 0x00, NULL, HFILL } },
-    {&qSample,
-    {"qSample", "oran_sdk.msg_data.qSample",
+    {&qSample_2bytes,
+    {"qSample", "oran_sdk.msg_data.qSample_2bytes",
     FT_UINT16, BASE_HEX, NULL, 0x00, NULL, HFILL } },
     {&maxNumberOfBeamIds,
     {"maxNumberOfBeamIds", "oran_sdk.msg_data.maxNumberOfBeamIds",
@@ -819,6 +841,9 @@ void proto_register_oran_sdk(void)
     {&dropDueToAnyOtherReason,
     {"dropDueToAnyOtherReason", "oran_sdk.msg_data.dropDueToAnyOtherReason",
     FT_UINT64, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&exponent,
+    {"exponent", "oran_sdk.msg_data.exponent",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
     };
 
     static gint *ett[] = {
@@ -843,9 +868,11 @@ void proto_register_oran_sdk(void)
     proto_register_subtree_array(ett, array_length(ett));
     register_dissector("oran_sdk", dissect_oran_sdk, proto_oran_sdk);
     oran_sdk_module = prefs_register_protocol(proto_oran_sdk, NULL);
-    prefs_register_bool_preference(oran_sdk_module, "big_endian",
-    "Use Big Endian", "Choose between dissecting in Big Endian or Little Endian ",
-    &global_oran_sdk_big_endian);
+
+    /* Drop down for user to select IQ bitwidth */
+    prefs_register_enum_preference(oran_sdk_module, "iq_bitwidth",
+    "Use iq bitwidth", "Choose Iq bitwidth ",
+    &global_oran_sdk_iq_bitwidth_val, global_oran_sdk_iq_bitwidth_enum, FALSE);
 }
 
 void dissect_ORAN_E_PNF_CAPABILITY_REQ(tvbuff_t *tvb, packet_info *pinfo,
@@ -853,7 +880,7 @@ void dissect_ORAN_E_PNF_CAPABILITY_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -926,7 +953,7 @@ void dissect_ORAN_E_PNF_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var, loop_var1, loop_var2, loop_var3;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -1936,7 +1963,7 @@ void dissect_ORAN_E_PNF_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *pinfo,
         oran_sdk_msg_dsc4 = proto_item_add_subtree(ti4, ett_oran_sdk_msg_data_subtree4);
 
         val = oran_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(oran_sdk_msg_dsc5, bandNumber, tvb, *plen, 2, val);
+        proto_tree_add_uint(oran_sdk_msg_dsc4, bandNumber, tvb, *plen, 2, val);
         *plen += 2;
 
         ti5 = proto_tree_add_protocol_format(oran_sdk_msg_dsc4, proto_oran_sdk,
@@ -2156,7 +2183,7 @@ void dissect_ORAN_E_PNF_CONFIG_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val, tag_val = 0;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var, loop_var1, loop_var3, loop_var2;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -2939,7 +2966,7 @@ void dissect_ORAN_E_PNF_CONFIG_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3021,7 +3048,7 @@ void dissect_ORAN_E_PNF_START_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3094,7 +3121,7 @@ void dissect_ORAN_E_PNF_START_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3176,7 +3203,7 @@ void dissect_ORAN_E_PNF_STOP_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3249,7 +3276,7 @@ void dissect_ORAN_E_PNF_STOP_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3331,7 +3358,7 @@ void dissect_ORAN_E_PHY_CAPABILITY_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -3405,7 +3432,7 @@ void dissect_ORAN_E_PHY_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -3524,7 +3551,7 @@ void dissect_ORAN_E_PHY_CONFIG_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var, loop_var1, loop_var2;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -3981,7 +4008,7 @@ void dissect_ORAN_E_PHY_CONFIG_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -4062,7 +4089,7 @@ void dissect_ORAN_E_PHY_START_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -4135,7 +4162,7 @@ void dissect_ORAN_E_PHY_START_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -4216,7 +4243,7 @@ void dissect_ORAN_E_PHY_STOP_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -4289,7 +4316,7 @@ void dissect_ORAN_E_PHY_STOP_RSP(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     guint num_phy = 0;
@@ -4367,7 +4394,7 @@ void dissect_ORAN_E_PHY_GET_STATS_REQ(tvbuff_t *tvb, packet_info *pinfo,
 {
     guint32 val;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -4484,7 +4511,7 @@ void dissect_ORAN_E_PHY_GET_STATS_RESP(tvbuff_t *tvb, packet_info *pinfo,
     guint32 val;
     guint64 counters_val = 0;
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var;
 
     proto_tree *oran_sdk_message_header_tree = NULL;
@@ -4665,6 +4692,23 @@ void dissect_ORAN_E_PHY_GET_STATS_RESP(tvbuff_t *tvb, packet_info *pinfo,
     return;
 }
 
+void DecimalToBinaryIqsamples(guint64 decimal_num)
+{
+    guint left = 0, temp_ptr = 0;
+
+    iq_sample_bin_ptr += BIT_SIZE;
+    temp_ptr = iq_sample_bin_ptr ;
+
+    while(decimal_num != 0)
+    {
+        left = decimal_num & 1;
+        iqsample_binary_array[temp_ptr-1] = left;
+        temp_ptr--;
+        decimal_num = decimal_num >> 1;
+    }
+    return;
+}
+
 
 void DecimalToBinary(guint64 decimal_num, guint message_type)
 {
@@ -4690,7 +4734,7 @@ void DecimalToBinary(guint64 decimal_num, guint message_type)
         var2 = BIT_SIZE*C_SECTIONTYPE03_SIZE;
     }
 
-    else if(message_type == U_PLANE_MESSAGE_DATA)
+    else if(message_type == U_PLANE_HEADER_DATA)
     {
         var2 = BIT_SIZE*current_headersize_u;
     }
@@ -4702,10 +4746,10 @@ void DecimalToBinary(guint64 decimal_num, guint message_type)
 
     while(decimal_num != 0)
     {
-        left = decimal_num % 2;
+        left = decimal_num & 1;
         binary_array[var2-1] = left;
         var2--;
-        decimal_num = decimal_num / 2;
+        decimal_num = decimal_num >> 1;
     }
 
     return;
@@ -4742,22 +4786,23 @@ void Disection(guint message_type)
                 headerfields_ptr_c = 18;
             }
 
-            answer_array_C[answer_array_ptr_c] = decimal_num;
+            output_array_C[output_array_ptr_c] = decimal_num;
 
-            if(answer_array_ptr_c <= ANSWER_ARRAY_SIZE)
+            if(output_array_ptr_c <= OUTPUT_ARRAY_SIZE)
             {
-                answer_array_ptr_c++;
+                output_array_ptr_c++;
             }
+
         }
     }
 
-    else if (message_type == U_PLANE_MESSAGE_DATA)
+    else if (message_type == U_PLANE_HEADER_DATA)
     {
         guint var3 = 0;
         while(var3 < BIT_SIZE*current_headersize_u)
         {
             guint32 decimal_num = 0;
-            guint byte_length = headerfields_array_u[headerfields_ptr_u];
+            guint32 byte_length = headerfields_array_u[headerfields_ptr_u];
             guint position = var3 + byte_length;
             guint var5 = 0, base = 1;
 
@@ -4770,29 +4815,54 @@ void Disection(guint message_type)
                 position--;
             }
 
-            if(headerfields_ptr_u < HDR_FIELD_SIZE_U - 1)
+            /* -2 used to dissect only upto header fields */
+            if(headerfields_ptr_u < HDR_FIELD_SIZE_U - 2)
             {
                 headerfields_ptr_u++;
             }
-            else
-            {
-                headerfields_ptr_u = 21;
-            }
 
-            answer_array_u[answer_array_ptr_u] = decimal_num;
+            output_array_u[output_array_ptr_u] = decimal_num;
 
-            if(answer_array_ptr_u <= ANSWER_ARRAY_SIZE)
+            if(output_array_ptr_u <= OUTPUT_ARRAY_SIZE)
             {
-                answer_array_ptr_u++;
+                output_array_ptr_u++;
             }
         }
 
     }
 
+    else if (message_type == IQ_SAMPLE_DATA)
+    {
+        guint var3 = 0;
+        while(var3 < BIT_SIZE * current_headersize_u)
+        {
+            guint32 decimal_num = 0;
+            guint32 byte_length = headerfields_array_u[21];
+            guint position = var3 + byte_length;
+            guint var5 = 0, base = 1;
+
+            while(var5 < byte_length)
+            {
+                decimal_num += (guint32) iqsample_binary_array [position-1] * base;
+                base = base * BINARY_BASE;
+                var5++;
+                var3++;
+                position--;
+            }
+            output_array_u[output_array_ptr_u] = decimal_num;
+
+            if(output_array_ptr_u <= OUTPUT_ARRAY_SIZE)
+            {
+                output_array_ptr_u++;
+            }
+
+        }
+    }
+
     else if(message_type == C_EXTENSION_DATA)
     {
         guint var3 = 0;
-        answer_ptr = 0;
+        output_ptr = 0;
         extension_ptr = 0;
 
         while(var3 < BIT_SIZE*2)
@@ -4817,11 +4887,11 @@ void Disection(guint message_type)
                 extension_ptr++;
             }
 
-            extension_answer[answer_ptr] = decimal_num;
+            extension_output[output_ptr] = decimal_num;
 
-            if(answer_ptr < 2)
+            if(output_ptr < 2)
             {
-                answer_ptr++;
+                output_ptr++;
             }
         }
     }
@@ -4854,7 +4924,7 @@ void Disection(guint message_type)
                 fields_ptr = 0;
             }
 
-            field_type1_answer[ans_ptr] = decimal_num;
+            field_type1_output[ans_ptr] = decimal_num;
 
             if(ans_ptr == 0)
             {
@@ -4893,7 +4963,7 @@ void Disection(guint message_type)
                 fields_ptr = 0;
             }
 
-            field_type03_answer[ans_ptr] = decimal_num;
+            field_type03_output[ans_ptr] = decimal_num;
 
             if(ans_ptr < 3)
             {
@@ -4905,7 +4975,7 @@ void Disection(guint message_type)
     return;
 }
 
-guint64 HexaToDecimal(char broken_num[16])
+guint64 HexaToDecimal(char broken_num[DISECTION_NUM_SIZE])
 {
     guint64 decimal_num = 0, base = 1;
     guint decimal_length = strlen(broken_num), i;
@@ -4948,8 +5018,8 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
     guint64 decimal_num = 0;
 
     //Initializing global variables for new msg.
-    headerfields_ptr_c = 0, answer_array_ptr_c = 0, current_headersize_c = 0, num_sections_c = 0;
-    answer_ptr = 0, dump_ptr = 0, extension_ptr = 0, ef_present = 0;
+    headerfields_ptr_c = 0, output_array_ptr_c = 0, current_headersize_c = 0, num_sections_c = 0;
+    output_ptr = 0, dump_ptr = 0, extension_ptr = 0, ef_present = 0;
 
     current_headersize_c = headersizes_array[headersize_ptr];
 
@@ -4994,9 +5064,9 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
 
     while(headersize_ptr < 2 || num_sections_c > 0)
     {
-        char broken_num[16];
+        char broken_num[100];
 
-        for(g = 0; g < 16; g++)
+        for(g = 0; g < 100; g++)
             broken_num[g] = '\0';
 
         for(i = 0; i < 2 * current_headersize_c; i++)
@@ -5016,11 +5086,11 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
 
         if (headersize_ptr == 1 )
         {
-            num_sections_c = answer_array_C[16];
-            section_type = answer_array_C[17];
+            num_sections_c = output_array_C[16];
+            section_type = output_array_C[17];
 
-            display_ptr = answer_array_C[16];
-            val_range += (16 * answer_array_C[16]);
+            display_ptr = output_array_C[16];
+            val_range += (16 * output_array_C[16]);
 
             if(section_type == 1)
             {
@@ -5061,9 +5131,9 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
             //According to Section Type
             if(section_type == 1)
             {
-                char broken_num[16];
+                char broken_num[100];
 
-                for(g = 0 ; g < 16 ; g++)
+                for(g = 0 ; g < 100 ; g++)
                     broken_num[g] = '\0';
 
                 for(i = 0; i < 2 * C_SECTIONTYPE1_SIZE; i++)
@@ -5084,7 +5154,7 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
 
             else if(section_type == 0 || section_type == 3)
             {
-                char broken_num[16];
+                char broken_num[100];
 
                 for(g = 0 ; g < 16 ; g++)
                     broken_num[g] = '\0';
@@ -5108,7 +5178,7 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
 
         if( headersize_ptr >= 2)
         {
-            ef_present = answer_array_C[efcheck];
+            ef_present = output_array_C[efcheck];
             num_sections_c--;
 
             if(ef_present)
@@ -5178,7 +5248,7 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
             //Disected according to field size
             Disection(C_EXTENSION_DATA);
 
-            val_range += ((extension_answer[2]* 4) - 2) * READ_SIZE;
+            val_range += ((extension_output[2]* 4) - 2) * READ_SIZE;
 
             //read extra data
             while(temp_ptr < val_range)
@@ -5207,7 +5277,7 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
                 }
             }
 
-            dump_bytes = (extension_answer[2] * 4) - 2 ;
+            dump_bytes = (extension_output[2] * 4) - 2 ;
 
             for(g = 0; g < 20; g++)
                 dump_string[g] = '\0';
@@ -5221,7 +5291,7 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
             dump_array[dump_ptr] = (guint32)HexaToDecimal(dump_string);
             dump_ptr++;
 
-            ef_present = extension_answer[0];
+            ef_present = extension_output[0];
 
             if(ef_present)
             {
@@ -5266,33 +5336,33 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
     oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriVersion,
-        tvb, *plen, 1, answer_array_C[0]);
+        tvb, *plen, 1, output_array_C[0]);
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriReserved,
-        tvb, *plen, 1, answer_array_C[1]);
+        tvb, *plen, 1, output_array_C[1]);
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriConcatenation,
-        tvb, *plen, 1, answer_array_C[2]);
+        tvb, *plen, 1, output_array_C[2]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriMessage,
-        tvb, *plen, 1, answer_array_C[3]);
+        tvb, *plen, 1, output_array_C[3]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriPayload,
-        tvb, *plen, 2, answer_array_C[4]);
+        tvb, *plen, 2, output_array_C[4]);
     *plen += 2;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriRtPcid,
-        tvb, *plen, 2, answer_array_C[5]);
+        tvb, *plen, 2, output_array_C[5]);
     *plen += 2;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, sequenceid,
-        tvb, *plen, 1, answer_array_C[6]);
+        tvb, *plen, 1, output_array_C[6]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, e_bit,
-        tvb, *plen, 1, answer_array_C[7]);
+        tvb, *plen, 1, output_array_C[7]);
     proto_tree_add_uint(oran_sdk_msg_dsc1, subSequenceid,
-        tvb, *plen, 1, answer_array_C[8]);
+        tvb, *plen, 1, output_array_C[8]);
     *plen += 1;
 
     ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
@@ -5300,34 +5370,34 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
     oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, dataDirection,
-        tvb, *plen, 1, answer_array_C[9]);
+        tvb, *plen, 1, output_array_C[9]);
     proto_tree_add_uint(oran_sdk_msg_dsc1, payloadVersion,
-        tvb, *plen, 1, answer_array_C[10]);
+        tvb, *plen, 1, output_array_C[10]);
     proto_tree_add_uint(oran_sdk_msg_dsc1, filterIndex,
-        tvb, *plen, 1, answer_array_C[11]);
+        tvb, *plen, 1, output_array_C[11]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, frameId,
-        tvb, *plen, 1, answer_array_C[12]);
+        tvb, *plen, 1, output_array_C[12]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, subframeId,
-        tvb, *plen, 1, answer_array_C[13]);
+        tvb, *plen, 1, output_array_C[13]);
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, slotID,
-        tvb, *plen, 1, answer_array_C[14]);
+        tvb, *plen, 1, output_array_C[14]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, startSymbolid,
-        tvb, *plen, 1, answer_array_C[15]);
+        tvb, *plen, 1, output_array_C[15]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, numberOfsections,
-        tvb, *plen, 1, answer_array_C[16]);
+        tvb, *plen, 1, output_array_C[16]);
     *plen += 1;
 
     proto_tree_add_uint(oran_sdk_msg_dsc1, sectionType,
-        tvb, *plen, 1, answer_array_C[17]);
+        tvb, *plen, 1, output_array_C[17]);
     *plen += 1;
 
     if(section_type == 1)
@@ -5337,11 +5407,11 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, udCompHdr,
-            tvb, *plen, 1, field_type1_answer[0]);
+            tvb, *plen, 1, field_type1_output[0]);
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, reserved,
-            tvb, *plen, 1, field_type1_answer[1]);
+            tvb, *plen, 1, field_type1_output[1]);
         *plen += 1;
     }
 
@@ -5352,19 +5422,19 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, timeOffset,
-            tvb, *plen, 2, field_type03_answer[0]);
+            tvb, *plen, 2, field_type03_output[0]);
         *plen += 2;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, frameStructure,
-            tvb, *plen, 1, field_type03_answer[1]);
+            tvb, *plen, 1, field_type03_output[1]);
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, cpLength,
-            tvb, *plen, 2, field_type03_answer[2]);
+            tvb, *plen, 2, field_type03_output[2]);
         *plen += 2;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, reserved,
-            tvb, *plen, 1, field_type03_answer[3]);
+            tvb, *plen, 1, field_type03_output[3]);
         *plen += 1;
     }
 
@@ -5375,19 +5445,19 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, timeOffset,
-            tvb, *plen, 2, field_type03_answer[0]);
+            tvb, *plen, 2, field_type03_output[0]);
         *plen += 2;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, frameStructure,
-            tvb, *plen, 1, field_type03_answer[1]);
+            tvb, *plen, 1, field_type03_output[1]);
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, cpLength,
-            tvb, *plen, 2, field_type03_answer[2]);
+            tvb, *plen, 2, field_type03_output[2]);
         *plen += 2;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, udCompHdr,
-            tvb, *plen, 1, field_type03_answer[3]);
+            tvb, *plen, 1, field_type03_output[3]);
         *plen += 1;
     }
 
@@ -5401,43 +5471,43 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, sectionID,
-            tvb, *plen, 2, answer_array_C[count]);
+            tvb, *plen, 2, output_array_C[count]);
         count++;
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, rb,
-            tvb, *plen, 1, answer_array_C[count]);
+            tvb, *plen, 1, output_array_C[count]);
         count++;
         proto_tree_add_uint(oran_sdk_msg_dsc1, symInc,
-            tvb, *plen, 1, answer_array_C[count]);
+            tvb, *plen, 1, output_array_C[count]);
         count++;
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, startPrbc,
-            tvb, *plen, 2, answer_array_C[count]);
+            tvb, *plen, 2, output_array_C[count]);
         count++;
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, numPrbc,
-            tvb, *plen, 1, answer_array_C[count]);
+            tvb, *plen, 1, output_array_C[count]);
         count++;
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, reMask,
-            tvb, *plen, 2, answer_array_C[count]);
+            tvb, *plen, 2, output_array_C[count]);
         count++;
         *plen += 1;
         proto_tree_add_uint(oran_sdk_msg_dsc1, numSymbol,
-            tvb, *plen, 1, answer_array_C[count]);
+            tvb, *plen, 1, output_array_C[count]);
         count++;
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, ef,
-            tvb, *plen, 1, answer_array_C[count]);
-        check = answer_array_C[count];
+            tvb, *plen, 1, output_array_C[count]);
+        check = output_array_C[count];
         count++;
         proto_tree_add_uint(oran_sdk_msg_dsc1, beamId,
-            tvb, *plen, 2, answer_array_C[count]);
+            tvb, *plen, 2, output_array_C[count]);
         count++;
 
         *plen += 2;
@@ -5452,12 +5522,12 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
             oran_sdk_msg_dsc2 = proto_item_add_subtree(ti2, ett_oran_sdk_msg_data_subtree2);
 
             proto_tree_add_uint(oran_sdk_msg_dsc2, ef,
-                tvb, *plen, 1, extension_answer[0]);
-            check = extension_answer[0];
+                tvb, *plen, 1, extension_output[0]);
+            check = extension_output[0];
             proto_tree_add_uint(oran_sdk_msg_dsc2, extType,
-                tvb, *plen, 1, extension_answer[1]);
+                tvb, *plen, 1, extension_output[1]);
             proto_tree_add_uint(oran_sdk_msg_dsc2, extLen,
-                tvb, *plen, 1, extension_answer[2]);
+                tvb, *plen, 1, extension_output[2]);
             *plen += 1;
 
             proto_tree_add_uint(oran_sdk_msg_dsc2, dump_value,
@@ -5471,11 +5541,10 @@ void dissect_Ecpri_C_Plane(tvbuff_t *tvb, packet_info *pinfo,
     return;
 }
 
-// To dissect Ecpri U Plane Message
 void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *tree, guint32 *plen)
 {
-    guint32 headersizes_array[4] = {8, 4, 4, iqsample_size};
+    guint32 headersizes_array[4] = {8, 4, 4, 1};
 
     proto_tree *oran_sdk_message_header_tree = NULL;
     proto_tree *oran_sdk_msg_dsc = NULL;
@@ -5484,48 +5553,62 @@ void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
     proto_item *param;
     proto_item *ti1, *ti2;
 
-    guint concat_bit = 1;
-
     char temp_num[2];
     char input_num[INPUT_ARRAY_SIZE];
 
-    /* no initilization as currently used in for loop only */
+    /* no initialization as currently used in for loop only */
     guint loop_var, loop_var1, loop_var2;
 
     guint numPrbu_value = 0;
-    guint val = 0;
+    guint32 val = 0;
     guint num_prb = 0;
+    guint concat_bit = 1;
     guint display_ptr = 0;
+    guint comp_present = 1;
 
-    guint64 decimal_num = 0;
-
+    /*
+     * Loop to check if concatenated packets are present
+     * If packets are concatenated one after the other, we keep dissecting
+     */
     while(concat_bit)
     {
+        guint64 decimal_num = 0;
         guint len = 0;
         guint headersize_ptr = 0;
-        guint inputnum_ptr = 0;
+        guint32 inputnum_ptr = 0;
         guint num_parsing = 0;
-
-        guint temp_ptr = 0;
-
+        guint32 temp_ptr = 0;
         guint16 payload_size = 0;
-        guint16 val_range = 32;
         guint padding = 0;
+        guint32 val_range = 32;
+        guint iq_sample_bytes = 0;
         guint num_sections = 1;
-        guint pos = 0;
+        guint32 pos  = 0;
+        guint prb_loop = 0;
+
+        /* Read the IQ bitwidth choosen by the user */
+        iqsample_size = global_oran_sdk_iq_bitwidth_val;
 
         headerfields_ptr_u = 0;
-        answer_array_ptr_u = 0;
+        output_array_ptr_u = 0;
         current_headersize_u = 0;
+        iq_sample_bin_ptr = 0;
 
-        current_headersize_u = headersizes_array[headersize_ptr];
-        headerfields_array_u[21] = 2 * iqsample_size;
-        headerfields_array_u[22] = 2 * iqsample_size;
-        headerfields_array_u[23] = 2 * iqsample_size;
-        headerfields_array_u[24] = 2 * iqsample_size;
+       /* No compression if bitwidth is 16 bits */
+        if(iqsample_size == 16)
+        {
+            comp_present = 0;
+        }
+        headerfields_array_u[21] = iqsample_size;
+
+        for(loop_var = 0; loop_var < BINARY_ARRAY_SIZE; loop_var++)
+        {
+            iqsample_binary_array[loop_var] = 0;
+        }
 
         len = *plen;
 
+        /* Reading first 16 bytes for transport, common and section headers */
         val = tvb_get_guint8(tvb, *plen);
         *plen += 1;
 
@@ -5546,25 +5629,27 @@ void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
 
             if(strlen(temp_num) == 1)
             {
-                input_num[temp_ptr] = '0';
-                temp_ptr++;
+            input_num[temp_ptr] = '0';
+            temp_ptr++;
 
-                input_num[temp_ptr] = temp_num[0];
-                temp_ptr++;
+            input_num[temp_ptr] = temp_num[0];
+            temp_ptr++;
             }
             else
             {
-                input_num[temp_ptr] = temp_num[0];
-                temp_ptr++;
+            input_num[temp_ptr] = temp_num[0];
+            temp_ptr++;
 
-                input_num[temp_ptr] = temp_num[1];
-                temp_ptr++;
+            input_num[temp_ptr] = temp_num[1];
+            temp_ptr++;
             }
         }
 
-        while(headersize_ptr < IQ_SAMPLES_HEADER_INDEX || num_parsing > 0 )
+        while(headersize_ptr < IQ_SAMPLES_HEADER_INDEX)
         {
             char broken_num[DISECTION_NUM_SIZE];
+
+            current_headersize_u = headersizes_array[headersize_ptr];
 
             for(loop_var = 0; loop_var < DISECTION_NUM_SIZE; loop_var++)
             {
@@ -5577,161 +5662,267 @@ void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
                 inputnum_ptr++;
             }
 
-            // Hexa to Decimal
+            /* Hexa to Decimal */
             decimal_num = HexaToDecimal(broken_num);
 
-            // Decimal to Binary
-            DecimalToBinary(decimal_num, U_PLANE_MESSAGE_DATA);
+            /* Decimal to Binary */
+            DecimalToBinary(decimal_num, U_PLANE_HEADER_DATA);
 
-            // Disected according to field size
-            Disection(U_PLANE_MESSAGE_DATA);
+            /* Disected according to field size for header fields */
+            Disection(U_PLANE_HEADER_DATA);
 
-            if (headersize_ptr == 2)
+            headersize_ptr ++;
+
+            /* After the header fields have been dissected */
+            if (headersize_ptr == 3)
             {
-                numPrbu_value = answer_array_u[20 + pos];
-                num_parsing = numPrbu_value * 6;
-                val_range += 2* IQ_COUNT * IQ_SAMPLE_SIZE * numPrbu_value;
+                numPrbu_value = output_array_u[20 + pos];
+                pos += (2 * IQ_COUNT * numPrbu_value) + NUM_SECTION_HEADER_FIELDS;
+                if(comp_present)
+                {
+                     pos += numPrbu_value;
+                }
 
-                payload_size = answer_array_u[4] + TRANSPORT_HEADER_OFFSET;
+                prb_loop = numPrbu_value;
+
+               /* To dissect as per no of prbs */
+                while(prb_loop)
+                {
+                    /*
+                     * If compression is preset, we have "exponent" field.
+                     * This field is of one byte.
+                     */
+                    if(comp_present)
+                    {
+                        char broken_num[DISECTION_NUM_SIZE];
+                        current_headersize_u = headersizes_array[headersize_ptr];
+                        headerfields_ptr_u = IQ_BITWIDTH_PTR - 1;
+                        val_range += 2;
+
+                        while(temp_ptr < val_range)
+                        {
+                            val = tvb_get_guint8(tvb, *plen);
+                            *plen += 1;
+
+                            itoa(val, temp_num, 16);
+
+                            if(strlen(temp_num) == 1)
+                            {
+                                input_num[temp_ptr] = '0';
+                                temp_ptr++;
+
+                                input_num[temp_ptr] = temp_num[0];
+                                temp_ptr++;
+                            }
+                            else
+                            {
+                                input_num[temp_ptr] = temp_num[0];
+                                temp_ptr++;
+
+                                input_num[temp_ptr] = temp_num[1];
+                                temp_ptr++;
+                            }
+                        }
+
+                        for(loop_var = 0; loop_var < DISECTION_NUM_SIZE; loop_var++)
+                        {
+                            broken_num[loop_var] = '\0';
+                        }
+
+                        for(loop_var = 0; loop_var < 2; loop_var++)
+                        {
+                            broken_num[loop_var] = input_num[inputnum_ptr];
+                            inputnum_ptr++;
+                        }
+
+                        /* Hexa to Decimal */
+                        decimal_num = HexaToDecimal(broken_num);
+
+                        /* Decimal to Binary */
+                        DecimalToBinary(decimal_num, U_PLANE_HEADER_DATA);
+
+                        /* Disect one byte exponent field */
+                        Disection(U_PLANE_HEADER_DATA);
+                    }
+
+                    /* Determining the total no of bytes to be read for 1 prb */
+                    iq_sample_bytes = (2 * IQ_COUNT * iqsample_size) / BIT_SIZE;
+                    current_headersize_u = iq_sample_bytes;
+                    iq_sample_bin_ptr = 0;
+
+                    for(loop_var = 0; loop_var < BINARY_ARRAY_SIZE; loop_var++)
+                    {
+                        iqsample_binary_array[loop_var] = 0;
+                    }
+
+                    while(iq_sample_bytes)
+                    {
+                        char broken_num[DISECTION_NUM_SIZE];
+                        val_range += 2;
+
+                        while(temp_ptr < val_range)
+                        {
+                            val = tvb_get_guint8(tvb, *plen);
+                            *plen += 1;
+
+                            itoa(val, temp_num, 16);
+
+                            if(strlen(temp_num) == 1)
+                            {
+                                input_num[temp_ptr] = '0';
+                                temp_ptr++;
+
+                                input_num[temp_ptr] = temp_num[0];
+                                temp_ptr++;
+                            }
+                            else
+                            {
+                                input_num[temp_ptr] = temp_num[0];
+                                temp_ptr++;
+
+                                input_num[temp_ptr] = temp_num[1];
+                                temp_ptr++;
+                            }
+                        }
+
+                        for(loop_var = 0; loop_var < DISECTION_NUM_SIZE; loop_var++)
+                        {
+                            broken_num[loop_var] = '\0';
+                        }
+
+                        for(loop_var = 0; loop_var < 2 ; loop_var++)
+                        {
+                            broken_num[loop_var] = input_num[inputnum_ptr];
+                            inputnum_ptr++;
+                        }
+
+                        /* Hexa to Decimal */
+                        decimal_num = HexaToDecimal(broken_num);
+
+                        /* Decimal to Binary */
+                        DecimalToBinaryIqsamples(decimal_num);
+
+                        iq_sample_bytes --;
+                    }
+
+                    headerfields_ptr_u = IQ_BITWIDTH_PTR;
+                    /* Disecting IQ samples */
+                    Disection(IQ_SAMPLE_DATA);
+
+                    prb_loop --;
+                }
+
+                payload_size = output_array_u[4] + TRANSPORT_HEADER_OFFSET;
                 padding = payload_size % PAYLOAD_OFFSET;
 
-                while(temp_ptr < val_range)
+                /*
+                 * If condition to check if multiple sections are present
+                 * in a single u plane message. If no of bytes read upto this point is less
+                 * than the payload present, indicated we still have more data to be read
+                 * and dissected.
+                 */
+                if((payload_size - (val_range / 2)) > 0)
                 {
-                    val = tvb_get_guint8(tvb, *plen);
-                    *plen += 1;
+                     headersize_ptr = 2;
+                     num_sections++;
+                     val_range += 2 * 4;
+                     headerfields_ptr_u = SECTION_HEADER_PTR;
 
-                    itoa(val, temp_num, 16);
+                     while(temp_ptr < val_range)
+                     {
+                         val = tvb_get_guint8(tvb, *plen);
+                         *plen += 1;
 
-                    if(strlen(temp_num) == 1)
-                    {
-                        input_num[temp_ptr] = '0';
-                        temp_ptr++;
+                         itoa(val, temp_num, 16);
 
-                        input_num[temp_ptr] = temp_num[0];
-                        temp_ptr++;
-                    }
-                    else
-                    {
-                        input_num[temp_ptr] = temp_num[0];
-                        temp_ptr++;
+                         if(strlen(temp_num) == 1)
+                         {
+                             input_num[temp_ptr] = '0';
+                             temp_ptr++;
 
-                        input_num[temp_ptr] = temp_num[1];
-                        temp_ptr++;
-                    }
+                             input_num[temp_ptr] = temp_num[0];
+                             temp_ptr++;
+                         }
+                         else
+                         {
+                             input_num[temp_ptr] = temp_num[0];
+                             temp_ptr++;
+
+                             input_num[temp_ptr] = temp_num[1];
+                             temp_ptr++;
+                         }
+                     }
                 }
             }
+       }
 
-            if (headersize_ptr > 2)
-            {
-                num_parsing--;
-                headersize_ptr = 3;
-            }
-            else
-                headersize_ptr++;
-
-            current_headersize_u = headersizes_array[headersize_ptr];
-
-            if(num_parsing == 0 && (payload_size - (val_range /2)) > 0)
-            {
-                 headersize_ptr = 2;
-                 num_sections++;
-                 current_headersize_u = headersizes_array[headersize_ptr];
-                 val_range += 2 * SECTION_HEADER_SIZE;
-                 headerfields_ptr_u = SECTION_HEADER_PTR;
-                 pos += (2 * IQ_COUNT * numPrbu_value) + NUM_SECTION_HEADER_FIELDS;
-
-                 while(temp_ptr < val_range)
-                 {
-                     val = tvb_get_guint8(tvb, *plen);
-                     *plen += 1;
-
-                     itoa(val, temp_num, 16);
-
-                     if(strlen(temp_num) == 1)
-                     {
-                         input_num[temp_ptr] = '0';
-                         temp_ptr++;
-
-                         input_num[temp_ptr] = temp_num[0];
-                         temp_ptr++;
-                     }
-                     else
-                     {
-                         input_num[temp_ptr] = temp_num[0];
-                         temp_ptr++;
-
-                         input_num[temp_ptr] = temp_num[1];
-                         temp_ptr++;
-                     }
-                 }
-
-            }
-        }
+        /* Displaying the dissected values stored in output array */
 
         *plen = len;
 
         oran_sdk_msg_dsc = proto_item_add_subtree(tree, ett_oran_sdk_msg_header);
         param = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-            tvb, *plen, 0, "UPlane");
+        tvb, *plen, 0, "UPlane");
 
         ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-            tvb, *plen, 8, "TransportHeader");
+        tvb, *plen, 8, "TransportHeader");
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriVersion,
-            tvb, *plen, 1, answer_array_u[0]);
+        tvb, *plen, 1, output_array_u[0]);
         proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriReserved,
-            tvb, *plen, 1, answer_array_u[1]);
+        tvb, *plen, 1, output_array_u[1]);
         proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriConcatenation,
-            tvb, *plen, 1, answer_array_u[2]);
+        tvb, *plen, 1, output_array_u[2]);
         *plen += 1;
 
-        concat_bit = answer_array_u[2];
+        concat_bit = output_array_u[2];
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriMessage, tvb, *plen, 1, answer_array_u[3]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriMessage, tvb, *plen, 1, output_array_u[3]);
         *plen += 1;
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriPayload, tvb, *plen, 2, answer_array_u[4]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriPayload, tvb, *plen, 2, output_array_u[4]);
         *plen += 2;
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriRtPcid, tvb, *plen, 2, answer_array_u[5]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, ecpriRtPcid, tvb, *plen, 2, output_array_u[5]);
         *plen += 2;
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, sequenceid, tvb, *plen, 1, answer_array_u[6]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, sequenceid, tvb, *plen, 1, output_array_u[6]);
         *plen += 1;
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, e_bit, tvb, *plen, 1, answer_array_u[7]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, e_bit, tvb, *plen, 1, output_array_u[7]);
 
-        proto_tree_add_uint(oran_sdk_msg_dsc1, subSequenceid, tvb, *plen, 1, answer_array_u[8]);
+        proto_tree_add_uint(oran_sdk_msg_dsc1, subSequenceid, tvb, *plen, 1, output_array_u[8]);
         *plen += 1;
 
         ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-            tvb, *plen, 4, "CommonHeader");
+        tvb, *plen, 4, "CommonHeader");
         oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, dataDirection,
-            tvb, *plen, 1, answer_array_u[9]);
+        tvb, *plen, 1, output_array_u[9]);
         proto_tree_add_uint(oran_sdk_msg_dsc1, payloadVersion,
-            tvb, *plen, 1, answer_array_u[10]);
+        tvb, *plen, 1, output_array_u[10]);
         proto_tree_add_uint(oran_sdk_msg_dsc1, filterIndex,
-            tvb, *plen, 1, answer_array_u[11]);
+        tvb, *plen, 1, output_array_u[11]);
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, frameId,
-            tvb, *plen, 1, answer_array_u[12]);
+        tvb, *plen, 1, output_array_u[12]);
         *plen += 1;
 
         proto_tree_add_uint(oran_sdk_msg_dsc1, subframeId,
-            tvb, *plen, 1, answer_array_u[13]);
+        tvb, *plen, 1, output_array_u[13]);
         proto_tree_add_uint(oran_sdk_msg_dsc1, slotID,
-            tvb, *plen, 1, answer_array_u[14]);
+        tvb, *plen, 1, output_array_u[14]);
         *plen += 1;
         proto_tree_add_uint(oran_sdk_msg_dsc1, symbolid,
-            tvb, *plen, 1, answer_array_u[15]);
+        tvb, *plen, 1, output_array_u[15]);
         *plen += 1;
 
-        display_ptr = SECTION_HEADER_START_INDEX;
+        display_ptr = DISPLAY_INDEX_START_POS;
 
+       /* For case of multiple sections in a single u plane. */
         while(num_sections)
         {
             ti1 = proto_tree_add_protocol_format
@@ -5739,20 +5930,19 @@ void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
             oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
             proto_tree_add_uint(oran_sdk_msg_dsc1, sectionID,
-                tvb, *plen, 2, answer_array_u[display_ptr]);display_ptr++;
+                tvb, *plen, 2, output_array_u[display_ptr]);display_ptr++;
             proto_tree_add_uint(oran_sdk_msg_dsc1, rb,
-                tvb, *plen, 1, answer_array_u[display_ptr]);display_ptr++;
+                tvb, *plen, 1, output_array_u[display_ptr]);display_ptr++;
             proto_tree_add_uint(oran_sdk_msg_dsc1, symInc,
-                tvb, *plen, 1, answer_array_u[display_ptr]);display_ptr++;
+                tvb, *plen, 1, output_array_u[display_ptr]);display_ptr++;
             *plen += 2;
 
             proto_tree_add_uint(oran_sdk_msg_dsc1, startPrbu,
-                tvb, *plen, 2, answer_array_u[display_ptr]);display_ptr++;
+                tvb, *plen, 2, output_array_u[display_ptr]);display_ptr++;
             proto_tree_add_uint(oran_sdk_msg_dsc1, numPrbu,
-                tvb, *plen, 2, answer_array_u[display_ptr]);
-                    num_prb = answer_array_u[display_ptr];
-            *plen += 2;display_ptr++;
-
+                tvb, *plen, 2, output_array_u[display_ptr]);
+            *plen += 2;
+            num_prb = output_array_u[display_ptr];display_ptr++;
 
             for(loop_var1 = 0; loop_var1 < num_prb; loop_var1++)
             {
@@ -5760,31 +5950,55 @@ void dissect_Ecpri_U_Plane(tvbuff_t *tvb, packet_info *pinfo,
                     (oran_sdk_msg_dsc, proto_oran_sdk, tvb, *plen, 4, "PRB[%d]", loop_var1);
                 oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree2);
 
+                if(comp_present)
+                {
+                    proto_tree_add_uint(oran_sdk_msg_dsc1, exponent,
+                        tvb, *plen, 1, output_array_u[display_ptr]);display_ptr++;
+                    *plen += 1;
+                }
+
                 for(loop_var2 = 0; loop_var2 < IQ_COUNT; loop_var2++)
                 {
-                    ti2 = proto_tree_add_protocol_format(oran_sdk_msg_dsc1, proto_oran_sdk,
-                        tvb, *plen, 4, "i/q[%d]", loop_var2);
-                    oran_sdk_msg_dsc2 = proto_item_add_subtree(ti2, ett_oran_sdk_msg_data_subtree1);
+                    if(iqsample_size == 16)
+                    {
+                        ti2 = proto_tree_add_protocol_format(oran_sdk_msg_dsc1, proto_oran_sdk,
+                            tvb, *plen, 4, "i/q[%d]", loop_var2);
+                        oran_sdk_msg_dsc2 = proto_item_add_subtree(ti2,
+                            ett_oran_sdk_msg_data_subtree1);
 
-                    proto_tree_add_uint(oran_sdk_msg_dsc2, iSample,
-                        tvb, *plen, 2, answer_array_u[display_ptr]);
-                    *plen += 2;
-                    display_ptr++;
+                        proto_tree_add_uint(oran_sdk_msg_dsc2, iSample_2bytes,
+                            tvb, *plen, 2, output_array_u[display_ptr]);
+                        *plen += 2;
+                        display_ptr++;
 
-                    proto_tree_add_uint(oran_sdk_msg_dsc2, qSample,
-                        tvb, *plen, 2, answer_array_u[display_ptr]);
-                    *plen += 2;
-                    display_ptr++;
+                        proto_tree_add_uint(oran_sdk_msg_dsc2, qSample_2bytes,
+                            tvb, *plen, 2, output_array_u[display_ptr]);
+                        *plen += 2;
+                        display_ptr++;
+                    }
+                    else
+                    {
+                        ti2 = proto_tree_add_protocol_format(oran_sdk_msg_dsc1, proto_oran_sdk,
+                            tvb, *plen, 2, "i/q[%d]", loop_var2);
+                        oran_sdk_msg_dsc2 = proto_item_add_subtree(ti2,
+                            ett_oran_sdk_msg_data_subtree1);
+
+                        proto_tree_add_uint(oran_sdk_msg_dsc2, iSample_1byte,
+                            tvb, *plen, 1, output_array_u[display_ptr]);
+                        *plen += 1;
+                        display_ptr++;
+
+                        proto_tree_add_uint(oran_sdk_msg_dsc2, qSample_1byte,
+                            tvb, *plen, 1, output_array_u[display_ptr]);
+                        *plen += 1;
+                        display_ptr++;
+                    }
                 }
             }
-            num_sections --;
+            num_sections--;
         }
-
     }
-
-    return;
-    }
-
+}
 
 void dissect_ORAN_E_SYNC_SLOT_REQ(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *tree, guint32 *plen)
@@ -5799,14 +6013,18 @@ void dissect_ORAN_E_SYNC_SLOT_REQ(tvbuff_t *tvb, packet_info *pinfo,
 
     oran_sdk_msg_dsc = proto_item_add_subtree(tree, ett_oran_sdk_msg_header);
     param = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-        tvb, *plen, 1, "SYNC_SLOT_REQ");
+        tvb, *plen, 2, "SYNC_SLOT_REQ");
 
     ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-        tvb, *plen, 1, "SLOT ID");
+        tvb, *plen, 2, "SLOT ID");
     oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
 
     val = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(oran_sdk_msg_dsc1, slotid, tvb, *plen, 1, val);
+    *plen += 1;
+
+    val = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(oran_sdk_msg_dsc1, flag, tvb, *plen, 1, val);
     *plen += 1;
 
     return;
