@@ -281,15 +281,34 @@ typedef enum
     //PDSCH INVALID CONFIG
     FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED      = 40,
     FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED     = 41,
-    /* 42 - 49 Reserve for future use */
-    //PDCCH INVALID CONFIG
-    FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED      = 50,
-    FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED        = 51,
-    /* 52 - 59 Reserve for future use */
-    //SSB INVALID CONFIG
-    FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED      = 60,
-    FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED    = 61,
-    /* 62 - 69 Reserve for future use */
+    FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC        = 42,
+    FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START       = 43,
+    FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM         = 44,
+    FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM      = 45,
+    FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM        = 46,
+    FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS   = 47,
+    FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP      = 48,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET = 49,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET = 50,
+    FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN  = 51,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS   = 52,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS   = 53,
+    FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX      = 54,
+    FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER           = 55,
+    FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX      = 56,
+    FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING           = 57,
+    FAPI_E_PHY_PDSCH_SSB_OVERLAP               = 58,
+    FAPI_E_PHY_PDSCH_CSIRS_OVERLAP             = 59,
+    FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP        = 60,
+    FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP     = 61,
+    FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED         = 70,
+    FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED           = 71,
+    FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R      = 72,
+    FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED           = 80,
+    FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED       = 81,
+    FAPI_E_PHY_SSB_CSIRS_OVERLAP               = 82,
+    FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED        = 90,
+    FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED          = 91,
 }FAPI_E_PHY_INVALID_MSG_TYPE;
 typedef enum
 {
@@ -442,51 +461,53 @@ typedef enum
 typedef enum
 {
 /* CORE_SET_COMMAND */
-    CORESET_BWP_LOC             =   0x0,
-    CORESET_BWP_BANDWIDTH       =   0x1,
-    CORESET_BWP_CP              =   0x2,
-    CORESET_FD_RES              =   0x3,
-    CORESET_START_SYM           =   0x4,
-    CORESET_DURATION            =   0x5,
-    CORESET_REG_BUNDLE_SIZE     =   0x6,
-    CORESET_CCE_MAP_TYPE        =   0x7,
-    CORESET_INTERLEAVE_SIZE     =   0x8,
-    CORESET_SHIFT_INDEX         =   0x9,
-    CORESET_NID                 =   0xA,
-    CORESET_PRECODE_GRAN        =   0xB,
-    CORESET_DMRS_SUB_REF        =   0xC,
-    CORESET_N_PDCCH             =   0xD,
+    CORESET_PDU_INDEX           =   0x0,
+    CORESET_BWP_LOC             =   0x1,
+    CORESET_BWP_BANDWIDTH       =   0x2,
+    CORESET_BWP_CP              =   0x3,
+    CORESET_FD_RES              =   0x4,
+    CORESET_START_SYM           =   0x5,
+    CORESET_DURATION            =   0x6,
+    CORESET_REG_BUNDLE_SIZE     =   0x7,
+    CORESET_CCE_MAP_TYPE        =   0x8,
+    CORESET_INTERLEAVE_SIZE     =   0x9,
+    CORESET_SHIFT_INDEX         =   0xA,
+    CORESET_NID                 =   0xB,
+    CORESET_PRECODE_GRAN        =   0xC,
+    CORESET_DMRS_SUB_REF        =   0xD,
+    CORESET_N_PDCCH             =   0xE,
 }TX_SUB_ERROR_CODE_CORESET;
 typedef enum
 {
 /* PDCCH STRUCTURE, this can be in array hence index of array will represent which one  */
-    PDCCH_RNTI                      =   0x0,
-    PDCCH_N_RNTI                    =   0x1,
-    PDCCH_CCE_INDEX                 =   0x2,
-    PDCCH_AGGREGATION_LEVEL         =   0x3,
-    PDCCH_PAYLOAD_SIZE              =   0x4,
-    PDCCH_PAYLOAD                   =   0x5,
-    PDCCH_BETA_PDCCH                =   0x6,
-    PDCCH_PRECODER_CYC_LEN          =   0x7,
-    PDCCH_PRECODER_INDICES          =   0x8,
-    PDCCH_NCSI_PORT                 =   0x9,
-    PDCCH_DIG_BF_INDICES            =   0xA,
+    PDCCH_PDU_INDEX                 =   0x0,
+    PDCCH_RNTI                      =   0x1,
+    PDCCH_N_RNTI                    =   0x2,
+    PDCCH_CCE_INDEX                 =   0x3,
+    PDCCH_AGGREGATION_LEVEL         =   0x4,
+    PDCCH_PAYLOAD_SIZE              =   0x5,
+    PDCCH_PAYLOAD                   =   0x6,
+    PDCCH_BETA_PDCCH                =   0x7,
+    PDCCH_PRECODER_CYC_LEN          =   0x8,
+    PDCCH_PRECODER_INDICES          =   0x9,
+    PDCCH_NCSI_PORT                 =   0xA,
+    PDCCH_DIG_BF_INDICES            =   0xB,
 }TX_SUB_ERROR_CODE_PDCCH;
 typedef enum
 {
 /* SSB CMD */
-    SSB_PHY_CELL_ID                 =   0x0,
-    SSB_BETA_PSS                    =   0x1,
-    SSB_INDEX                       =   0x2,
-    SSB_BCH_PAYLOAD                 =   0x3,
-    SSB_KSSB_TYPEA                  =   0x4,
-    SSB_CRB_OFFSET                  =   0x5,
-    SSB_SUB_CARRIER_OFFSET          =   0x6,
-    SSB_DIG_BF_METHOD               =   0x7,
-    SSB_DIG_BF_CYCLIC_DELAY         =   0x8,
-    SSB_DIG_BF_BEAM_ID              =   0x9,
-    SSB_SS_RESOURCE_MAPPING_CASE    =   0xA,
-    SSB_CSIRS_OVERLAP               =   0xB,
+    SSB_PDU_INDEX                   =   0x0,
+    SSB_PHY_CELL_ID                 =   0x1,
+    SSB_BETA_PSS                    =   0x2,
+    SSB_INDEX                       =   0x3,
+    SSB_BCH_PAYLOAD                 =   0x4,
+    SSB_KSSB_TYPEA                  =   0x5,
+    SSB_CRB_OFFSET                  =   0x6,
+    SSB_SUB_CARRIER_OFFSET          =   0x7,
+    SSB_SS_RESOURCE_MAPPING_CASE    =   0x8,
+    SSB_DIG_BF_METHOD               =   0x9,
+    SSB_DIG_BF_CYCLIC_DELAY         =   0xA,
+    SSB_DIG_BF_BEAM_ID              =   0xB,
 }TX_SUB_ERROR_CODE_SSB;
 typedef enum
 {
@@ -537,45 +558,28 @@ typedef enum
     /* PDSCH MU MIMO */
     PDSCH_MU_MIMO_NUM_USERS         =   0x25,
     PDSCH_MU_MIMO_USER_INDEX        =   0x26,
-    PDSCH_DL_PDU_MU_MIMO_INDEX      =   0x27,
-    PDSCH_MU_MIMO_PAIRING           =   0x28,
-    PDSCH_MU_MIMO_RB_START          =   0x29,
-    PDSCH_MU_MIMO_RB_NUM            =   0x2A,
-    PDSCH_MU_MIMO_SYMB_START        =   0x2B,
-    PDSCH_MU_MIMO_NUM_SYM           =   0x2C,
-    PDSCH_MU_MIMO_DMRS_SYM_POS      =   0x2D,
-    PDSCH_MU_MIMO_CDM_GROUP         =   0x2E,
-    PDSCH_MU_MIMO_CSIRS_PORTS       =   0x2F,
-    PDSCH_MU_MIMO_DIG_BF_INDEX      =   0x30,
-    PDSCH_MU_MIMO_DMRS_PORTS        =   0x31,
-    PDSCH_MU_MIMO_PRE_CYC_LEN       =   0x32,
-    /* PDSCH DL DATA INDEX */
-    PDSCH_DL_DATA_USER_INDEX        =   0x33,
-    /* PDSCH RATE MTACHING */
-    PDSCH_RM_NUM_SSB                =   0x34,
-    PDSCH_RM_NUM_CORESET_PDCCH      =   0x35,
-    PDSCH_RM_NUM_CSIRS              =   0x36,
-    PDSCH_RM_CSIRS                  =   0x37,
-    PDSCH_RM_SSB                    =   0x38,
-    PDSCH_DMRS_CSIRS_OVERLAP        =   0x39,
-    PDSCH_CSIRS_OVERLAP             =   0x3A,
-    PDSCH_SSB_OVERLAP               =   0x3B,
-    PDSCH_MU_MIMO_RM_USER           =   0x3C,
+    PDSCH_RM_NUM_SSB                =   0x27,
+    PDSCH_RM_SSB                    =   0x28,
+    PDSCH_RM_NUM_CORESET_PDCCH      =   0x29,
+    PDSCH_RM_CORESET_PDCCH          =   0x2A,
+    PDSCH_RM_NUM_CSIRS              =   0x2B,
+    PDSCH_RM_CSIRS                  =   0x2C,
 }TX_SUB_ERROR_CODE_PDSCH;
 typedef enum
 {
     /* CSI RS CMD */
-    CSI_RS_NCSID                    =   0x0,
-    CSI_RS_TYPE                     =   0x1,
-    CSI_RS_START_RB                 =   0x2,
-    CSI_RS_NUM_RB                   =   0x3,
-    CSI_RS_DENSITY                  =   0x4,
-    CSI_RS_CDM_TYPE                 =   0x5,
-    CSI_RS_BETA_CSI_RS_SS           =   0x6,
-    CSI_RS_FREQ_START_LOC           =   0x7,
-    CSI_RS_TIME_START_LOC           =   0x8,
-    CSI_RS_PORT                     =   0x9,
-    CSI_RS_DIG_BF_INDES             =   0xA,
+    CSI_RS_PDU_INDEX                =   0x0,
+    CSI_RS_NCSID                    =   0x1,
+    CSI_RS_TYPE                     =   0x2,
+    CSI_RS_START_RB                 =   0x3,
+    CSI_RS_NUM_RB                   =   0x4,
+    CSI_RS_DENSITY                  =   0x5,
+    CSI_RS_CDM_TYPE                 =   0x6,
+    CSI_RS_BETA_CSI_RS_SS           =   0x7,
+    CSI_RS_FREQ_START_LOC           =   0x8,
+    CSI_RS_TIME_START_LOC           =   0x9,
+    CSI_RS_PORT                     =   0xA,
+    CSI_RS_DIG_BF_INDES             =   0xB,
 }TX_SUB_ERROR_CODE_CSIRS;
 static const value_string sub_error_RX_PRACH[] = {
     { PRACH_CONFIG_INDEX , "PRACH_CONFIG_INDEX" },
@@ -716,6 +720,7 @@ static const value_string sub_error_RX_SRS[] = {
     { 0, NULL }
 };
 static const value_string sub_error_TX_CORESET[] = {
+    { CORESET_PDU_INDEX , "CORESET_PDU_INDEX" },
     { CORESET_BWP_LOC , "CORESET_BWP_LOC" },
     { CORESET_BWP_BANDWIDTH , "CORESET_BWP_BANDWIDTH" },
     { CORESET_BWP_CP , "CORESET_BWP_CP" },
@@ -733,6 +738,7 @@ static const value_string sub_error_TX_CORESET[] = {
     { 0, NULL }
 };
 static const value_string sub_error_TX_PDCCH[] = {
+    { PDCCH_PDU_INDEX , "PDCCH_PDU_INDEX" },
     { PDCCH_RNTI , "PDCCH_RNTI" },
     { PDCCH_N_RNTI , "PDCCH_N_RNTI" },
     { PDCCH_CCE_INDEX , "PDCCH_CCE_INDEX" },
@@ -747,6 +753,7 @@ static const value_string sub_error_TX_PDCCH[] = {
     { 0, NULL }
 };
 static const value_string sub_error_TX_SSB[] = {
+    { SSB_PDU_INDEX , "SSB_PDU_INDEX" },
     { SSB_PHY_CELL_ID , "SSB_PHY_CELL_ID" },
     { SSB_BETA_PSS , "SSB_BETA_PSS" },
     { SSB_INDEX , "SSB_INDEX" },
@@ -758,7 +765,6 @@ static const value_string sub_error_TX_SSB[] = {
     { SSB_DIG_BF_CYCLIC_DELAY , "SSB_DIG_BF_CYCLIC_DELAY" },
     { SSB_DIG_BF_BEAM_ID , "SSB_DIG_BF_BEAM_ID" },
     { SSB_SS_RESOURCE_MAPPING_CASE , "SSB_SS_RESOURCE_MAPPING_CASE" },
-    { SSB_CSIRS_OVERLAP , "SSB_CSIRS_OVERLAP" },
     { 0, NULL }
 };
 static const value_string sub_error_TX_PDSCH[] = {
@@ -801,31 +807,16 @@ static const value_string sub_error_TX_PDSCH[] = {
     { PDSCH_CBG_TB_CRC , "PDSCH_CBG_TB_CRC" },
     { PDSCH_MU_MIMO_NUM_USERS , "PDSCH_MU_MIMO_NUM_USERS" },
     { PDSCH_MU_MIMO_USER_INDEX , "PDSCH_MU_MIMO_USER_INDEX" },
-    { PDSCH_DL_PDU_MU_MIMO_INDEX , "PDSCH_DL_PDU_MU_MIMO_INDEX" },
-    { PDSCH_MU_MIMO_PAIRING , "PDSCH_MU_MIMO_PAIRING" },
-    { PDSCH_MU_MIMO_RB_START , "PDSCH_MU_MIMO_RB_START" },
-    { PDSCH_MU_MIMO_RB_NUM , "PDSCH_MU_MIMO_RB_NUM" },
-    { PDSCH_MU_MIMO_SYMB_START , "PDSCH_MU_MIMO_SYMB_START" },
-    { PDSCH_MU_MIMO_NUM_SYM , "PDSCH_MU_MIMO_NUM_SYM" },
-    { PDSCH_MU_MIMO_DMRS_SYM_POS , "PDSCH_MU_MIMO_DMRS_SYM_POS" },
-    { PDSCH_MU_MIMO_CDM_GROUP , "PDSCH_MU_MIMO_CDM_GROUP" },
-    { PDSCH_MU_MIMO_CSIRS_PORTS , "PDSCH_MU_MIMO_CSIRS_PORTS" },
-    { PDSCH_MU_MIMO_DIG_BF_INDEX , "PDSCH_MU_MIMO_DIG_BF_INDEX" },
-    { PDSCH_MU_MIMO_DMRS_PORTS , "PDSCH_MU_MIMO_DMRS_PORTS" },
-    { PDSCH_MU_MIMO_PRE_CYC_LEN , "PDSCH_MU_MIMO_PRE_CYC_LEN" },
-    { PDSCH_DL_DATA_USER_INDEX , "PDSCH_DL_DATA_USER_INDEX" },
     { PDSCH_RM_NUM_SSB , "PDSCH_RM_NUM_SSB" },
+    { PDSCH_RM_SSB , "PDSCH_RM_SSB" },
     { PDSCH_RM_NUM_CORESET_PDCCH , "PDSCH_RM_NUM_CORESET_PDCCH" },
-    { PDSCH_RM_NUM_CSIRS , "PDSCH_RM_NUM_CSIRS" },
+    { PDSCH_RM_NUM_CSIRS , "PDSCH_RM_NUM_CSIRS"},
     { PDSCH_RM_CSIRS , "PDSCH_RM_CSIRS"},
-    { PDSCH_RM_SSB , "PDSCH_RM_SSB"},
-    { PDSCH_DMRS_CSIRS_OVERLAP , "PDSCH_DMRS_CSIRS_OVERLAP"},
-    { PDSCH_CSIRS_OVERLAP , "PDSCH_CSIRS_OVERLAP"},
-    { PDSCH_SSB_OVERLAP , "PDSCH_SSB_OVERLAP"},
-    { PDSCH_MU_MIMO_RM_USER , "PDSCH_MU_MIMO_RM_USER"},
+    { PDSCH_RM_CORESET_PDCCH , "PDSCH_RM_CORESET_PDCCH"},
     { 0, NULL }
 };
 static const value_string sub_error_TX_CSIRS[] = {
+    { CSI_RS_PDU_INDEX , "CSI_RS_PDU_INDEX" },
     { CSI_RS_NCSID , "CSI_RS_NCSID" },
     { CSI_RS_TYPE , "CSI_RS_TYPE" },
     { CSI_RS_START_RB , "CSI_RS_START_RB" },
@@ -858,11 +849,36 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_PUSCH_INVALID_PDU , "FAPI_E_PHY_PUSCH_INVALID_PDU" },
     { FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED , "FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC , "FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START , "FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM , "FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM , "FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM , "FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS , "FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP , "FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET , "FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET , "FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN , "FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS , "FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS , "FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER , "FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER" },
+    { FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX , "FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING , "FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING" },
+    { FAPI_E_PHY_PDSCH_SSB_OVERLAP , "FAPI_E_PHY_PDSCH_SSB_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_CSIRS_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP , "FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
+    { FAPI_E_PHY_SSB_CSIRS_OVERLAP , "FAPI_E_PHY_SSB_CSIRS_OVERLAP" },
     { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
     { FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED , "FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R , "FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R" },
     { FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED , "FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED , "FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED , "FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED , "FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED" },
     { 0, NULL }
 };
 static const value_string pie_e_header_fragment_string[] = {
@@ -945,19 +961,6 @@ static const value_string fapi_msg_error_codes_string[] = {
     {MSG_TX_ERR         , "MSG_TX_ERR"},
     {PDSCH_MU_MIMO_NUM_USERS    , "PDSCH_MU_MIMO_NUM_USERS"},
     {PDSCH_MU_MIMO_USER_INDEX   , "PDSCH_MU_MIMO_USER_INDEX"},
-    {PDSCH_DL_PDU_MU_MIMO_INDEX , "PDSCH_DL_PDU_MU_MIMO_INDEX"},
-    {PDSCH_MU_MIMO_PAIRING      , "PDSCH_MU_MIMO_PAIRING"},
-    {PDSCH_MU_MIMO_RB_START     , "PDSCH_MU_MIMO_RB_START"},
-    {PDSCH_MU_MIMO_RB_NUM       , "PDSCH_MU_MIMO_RB_NUM"},
-    {PDSCH_MU_MIMO_SYMB_START   , "PDSCH_MU_MIMO_SYMB_START"},
-    {PDSCH_MU_MIMO_NUM_SYM      , "PDSCH_MU_MIMO_NUM_SYM"},
-    {PDSCH_MU_MIMO_DMRS_SYM_POS , "PDSCH_MU_MIMO_DMRS_SYM_POS"},
-    {PDSCH_MU_MIMO_CDM_GROUP    , "PDSCH_MU_MIMO_CDM_GROUP"},
-    {PDSCH_MU_MIMO_CSIRS_PORTS  , "PDSCH_MU_MIMO_CSIRS_PORTS"},
-    {PDSCH_MU_MIMO_DIG_BF_INDEX , "PDSCH_MU_MIMO_DIG_BF_INDEX"},
-    {PDSCH_MU_MIMO_DMRS_PORTS   , "PDSCH_MU_MIMO_DMRS_PORTS"},
-    {PDSCH_MU_MIMO_PRE_CYC_LEN  , "PDSCH_MU_MIMO_PRE_CYC_LEN"},
-    {PDSCH_DL_DATA_USER_INDEX   , "PDSCH_DL_DATA_USER_INDEX"},
     {PDSCH_PTRS_PRESENT         , "PDSCH_PTRS_PRESENT"},
     {PDSCH_DIG_PRECODER_CYCLE_LEN , "PDSCH_DIG_PRECODER_CYCLE_LEN"},
     // vendor specific error types will start at an offset of 200
@@ -2315,6 +2318,7 @@ static gint  pdu_typeRX=-1;
 static gint  pdu_type_error_in=-1;
 static gint  pdu_type1=-1;
 static gint  pdu_sub_type=-1;
+static gint  pdu_sub_type_ul=-1;
 static gint  target_sfn=-1;
 static gint  current_sfn=-1;
 static gint  target_slot=-1;
