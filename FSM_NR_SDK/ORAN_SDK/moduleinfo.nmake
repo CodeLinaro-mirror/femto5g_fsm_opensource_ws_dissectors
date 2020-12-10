@@ -1,0 +1,29 @@
+# Copyrights
+COMPANY_CR=" "
+YEAR_CR="2020"
+
+# The name
+PACKAGE=oranSdk
+
+# The Description
+PACKAGE_DIS="ORAN Dissector"
+
+# The Owner
+AUTHOR="Stan"
+
+# The version
+MODULE_VERSION_MAJOR=2
+MODULE_VERSION_MINOR=4
+MODULE_VERSION_MICRO=0
+MODULE_VERSION_EXTRA=0
+
+# the dissector sources (without any helpers)
+PACKAGE_SRC = \
+	packetOranSdk.c
+
+
+# corresponding headers
+PACKAGE_INCLUDES = \
+	packetOranSdk.h
+
+
