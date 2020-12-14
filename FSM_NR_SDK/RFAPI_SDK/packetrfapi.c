@@ -224,6 +224,10 @@ void proto_register_rfapi_sdk(void)
     { "maxFreq", "rfapi_sdk.msg_maxFreq.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &maxIbw,
+    { "maxIbw", "rfapi_sdk.msg_maxIbw.len_body",
+    FT_UINT32, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
     { &numBeams,
     { "numBeams", "rfapi_sdk.msg_numBeams.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -368,6 +372,10 @@ void proto_register_rfapi_sdk(void)
     { "maxOperatingTemperature", "rfapi_sdk.msg_getCapMaxOperatingTemp.len_body",
     FT_INT16, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &getCapAntHardwareId,
+    { "AntHardwareId", "rfapi_sdk.msg_getCapAntHardwareId.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
     { &getCapNumBands,
     { "numBands", "rfapi_sdk.msg_getCapNumBands.len_body",
     FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -394,6 +402,10 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &getCapMaxFreq,
     { "maxFreq", "rfapi_sdk.msg_getCapMaxFreq.len_body",
+    FT_UINT32, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &getCapMaxIbw,
+    { "maxIbw", "rfapi_sdk.msg_getCapMaxIbw.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &pathIdRxagc,
@@ -2856,6 +2868,7 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
   gint16  maxTxPowert;
   guint32  minFreqt;
   guint32  maxFreqt;
+  guint32  maxIbwt;
   guint8 sizePerIteration = 0;
   gint16 a = 0;
   proto_tree* rfapi_sdk_msg_dsc = NULL;
@@ -2886,7 +2899,7 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
   proto_tree_add_uint(rfapi_sdk_msg_dsc, numBands, tvb, *plen, sizeof(numBandst), numBandst);
   *plen += sizeof(numBandst);
   sizePerIteration = sizeof(bandt)  + sizeof(minTxPowert) + sizeof(maxTxPowert) +
-                     sizeof(minFreqt) + sizeof(maxFreqt);
+                     sizeof(minFreqt) + sizeof(maxFreqt) + sizeof(maxIbwt);
 
   for (num_Bandst = 0; num_Bandst < numBandst; num_Bandst++)
   {
@@ -2911,6 +2924,9 @@ dissect_rf_hw_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gu
     maxFreqt = sci_tvb_get_ntohl(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc20, maxFreq, tvb, *plen, sizeof(maxFreqt), maxFreqt);
     *plen += sizeof(maxFreqt);
+    maxIbwt = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, maxIbw, tvb, *plen, sizeof(maxIbwt), maxIbwt);
+    *plen += sizeof(maxIbwt);
   }
 }
 
@@ -2934,6 +2950,7 @@ dissect_rf_get_capabilities_rsp
   gint16  maxPerformanceTemperature_temp;
   gint16  minOperatingTemperature_temp;
   gint16  maxOperatingTemperature_temp;
+  guint16 antHardwareId_temp;
   guint16  numBands_temp;
   guint16  numBands_itr;
 
@@ -2946,6 +2963,7 @@ dissect_rf_get_capabilities_rsp
   gint16   limTxPower_inloop;
   guint32  minFreq_inloop;
   guint32  maxFreq_inloop;
+  guint32  maxIbw_inloop;
 
   guint8 sizePerIteration = 0;
 
@@ -3036,6 +3054,12 @@ dissect_rf_get_capabilities_rsp
                       maxOperatingTemperature_temp);
   *plen += size;
 
+  antHardwareId_temp = sci_tvb_get_ntohs(tvb, *plen);
+  size = sizeof(antHardwareId_temp);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, getCapAntHardwareId, tvb, *plen, size,
+                      antHardwareId_temp);
+  *plen += size;
+
   numBands_temp = sci_tvb_get_ntohs(tvb, *plen);
   size = sizeof(numBands_temp);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, getCapNumBands, tvb, *plen, size,
@@ -3044,7 +3068,7 @@ dissect_rf_get_capabilities_rsp
 
   sizePerIteration = sizeof(band_inloop) + sizeof(minTxPower_inloop) +
                      sizeof(maxTxPower_inloop) + sizeof(minFreq_inloop) +
-                     sizeof(maxFreq_inloop);
+                     sizeof(maxFreq_inloop) + sizeof(maxIbw_inloop);
 
   for(numBands_itr = 0; numBands_itr < numBands_temp; numBands_itr++)
   {
@@ -3083,6 +3107,11 @@ dissect_rf_get_capabilities_rsp
     proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapMaxFreq, tvb, *plen,
                         sizeof(maxFreq_inloop), maxFreq_inloop);
     *plen += sizeof(maxFreq_inloop);
+
+    maxIbw_inloop = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, getCapMaxIbw, tvb, *plen,
+                        sizeof(maxIbw_inloop), maxIbw_inloop);
+    *plen += sizeof(maxIbw_inloop);
   }
 }
 
