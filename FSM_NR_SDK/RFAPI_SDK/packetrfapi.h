@@ -70,10 +70,15 @@ typedef enum
   RF_GET_WBRSSI_REQ        = 0x0015,
   RF_GET_WBRSSI_RSP        = 0x0016,
   RF_GET_WBRSSI_IND        = 0x0017,
-  RF_READ_REG_REQ          = 0x0018,
-  RF_READ_REG_RSP          = 0x0019,
-  RF_WRITE_REG_REQ         = 0x001A,
-  RF_WRITE_REG_RSP         = 0x001B,
+  RF_GET_TX_POWER_REQ      = 0x0018,
+  RF_GET_TX_POWER_RSP      = 0x0019,
+  RF_GET_TX_POWER_IND      = 0x001A,
+  RF_GET_TEMPERATURE_REQ   = 0x001B,
+  RF_GET_TEMPERATURE_RSP   = 0x001C,
+  RF_READ_REG_REQ          = 0x001D,
+  RF_READ_REG_RSP          = 0x001E,
+  RF_WRITE_REG_REQ         = 0x001F,
+  RF_WRITE_REG_RSP         = 0x0020,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -143,15 +148,24 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
   { RF_GET_CAPABILITIES_REQ, "RF_GET_CAPABILITIES_REQ"},
   { RF_GET_CAPABILITIES_RSP, "RF_GET_CAPABILITIES_RSP"},
-  { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
-  { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
-  { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
-  { RF_WRITE_REG_RSP, "RF_WRITE_REG_RSP"},
+  { RF_DPD_STATIC_CFG_REQ, "RF_DPD_STATIC_CFG_REQ"},
+  { RF_DPD_STATIC_CFG_RSP, "RF_DPD_STATIC_CFG_RSP"},
+  { RF_DPD_USER_RUN_REQ, "RF_DPD_USER_RUN_REQ"},
+  { RF_DPD_USER_RUN_RSP, "RF_DPD_USER_RUN_RSP"},
   { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
   { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
   { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
   { RF_GET_WBRSSI_RSP, "RF_GET_WBRSSI_RSP" },
   { RF_GET_WBRSSI_IND, "RF_GET_WBRSSI_IND" },
+  { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
+  { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
+  { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
+  { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
+  { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
+  { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
+  { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
+  { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
+  { RF_WRITE_REG_RSP, "RF_WRITE_REG_RSP"},
   { 0, NULL },
 };
 
@@ -199,10 +213,8 @@ static gint  pathIdRxagc = -1;
 static gint  enableRxagc = -1;
 static gint  forceGainRxagc = -1;
 static gint  gainIdxRxagc = -1;
-static gint  wbrssiPeakWindowRxagc = -1;
-static gint  wbrssiTargetRxagc = -1;
-static gint  wbrssiThresholdRxagc = -1;
-static gint  gainStepRxagc = -1;
+static gint  riseSlotThresholdRxagc = -1;
+static gint  fallSlotThresholdRxagc = -1;
 static gint  numRxPathsRxagc = -1;
 static gint  wbrssiReqIdxWbrssi = -1;
 static gint  scsWbrssi = -1;
@@ -223,8 +235,39 @@ static gint  numBandsCapabilities = -1;
 static gint  bandCapabilities = -1;
 static gint  numBandwidthsCapabilities = -1;
 static gint  bandwidthsSupportedCapabilities = -1;
-
-
+static gint  dpdMinPowerSet = -1;
+static gint  dpdMinPower = -1;
+static gint  aclrViolationThresholdSet = -1;
+static gint  aclrViolationThreshold = -1;
+static gint  maxAclrIterSet = -1;
+static gint  maxAclrIter = -1;
+static gint  maxIterPerAclrSet = -1;
+static gint  maxIterPerAclr = -1;
+static gint  dpdOverrideModeSet = -1;
+static gint  dpdOverrideMode = -1;
+static gint  settlingTimeInSecSet = -1;
+static gint  settlingTimeInSec = -1;
+static gint  psampSet = -1;
+static gint  centerBandNum = -1;
+static gint  adjacentBandNum = -1;
+static gint  numOfSegmentsACLR = -1;
+static gint  transitionBandNum = -1;
+static gint  numTxPathsDPDRun = -1;
+static gint  pathIdDPDRun = -1;
+static gint  dpdRunDPDRun = -1;
+static gint  numTrxDevicesTemperature = -1;
+static gint  trxDeviceNumTemperature = -1;
+static gint  temperatureValue = -1;
+static gint  txReqIdxTxPower = -1;
+static gint  carrierIdTxPower = -1;
+static gint  scsTxPower = -1;
+static gint  txPathIdTxPower = -1;
+static gint  sfnTxPower = -1;
+static gint  slotTxPower = -1;
+static gint  startSymbolTxPower = -1;
+static gint  numSymbolsTxPower = -1;
+static gint  txdBFS10TxPower = -1;
+static gint  txPowerdBm10TxPower = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
