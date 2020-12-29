@@ -1267,7 +1267,7 @@ dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
             symbRSSIdBFSTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
                                 | (firstHalfPacketWbrssi);
             proto_tree_add_int(rfapiSdkMsgDsc20, symbRSSIdBFSWbrssi, tvb, *plen,
-                               sizeof(symbRSSIdBFSTemp) / 2, (guint16)symbRSSIdBFSTemp);
+                               sizeof(symbRSSIdBFSTemp) / 2, (gint16)symbRSSIdBFSTemp);
             *plen += sizeof(symbRSSIdBFSTemp) / 2;
             ifHalfBrokenWbrssi = NO_PARAM;
             locationBrokenWbrssi = NO_PARAM;
@@ -1277,7 +1277,7 @@ dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
             packs -= sizeof(symbRSSIdBFSTemp);
             symbRSSIdBFSTemp = sci_tvb_get_ntohs(tvb, *plen);
             proto_tree_add_int(rfapiSdkMsgDsc20, symbRSSIdBFSWbrssi, tvb, *plen,
-                               sizeof(symbRSSIdBFSTemp), (guint16)symbRSSIdBFSTemp);
+                               sizeof(symbRSSIdBFSTemp), (gint16)symbRSSIdBFSTemp);
             *plen += sizeof(symbRSSIdBFSTemp);
             lastParamSuccessWbrssi = SEVENTH_PARAM;
             locationBrokenWbrssi = NO_PARAM;
@@ -1300,7 +1300,7 @@ dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
             rxGaindBTemp = (secondHalfPacket << SECOND_HALF_PACKET_BITS)
                             | (firstHalfPacketWbrssi);
             proto_tree_add_int(rfapiSdkMsgDsc20, rxGaindBWbrssi, tvb, *plen,
-                               sizeof(rxGaindBTemp) / 2, (guint16)rxGaindBTemp);
+                               sizeof(rxGaindBTemp) / 2, (gint16)rxGaindBTemp);
             *plen += sizeof(rxGaindBTemp) / 2;
             ifHalfBrokenWbrssi = NO_PARAM;
             locationBrokenWbrssi = NO_PARAM;
@@ -1310,7 +1310,7 @@ dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
             packs -= sizeof(rxGaindBTemp);
             rxGaindBTemp = sci_tvb_get_ntohs(tvb, *plen);
             proto_tree_add_int(rfapiSdkMsgDsc20, rxGaindBWbrssi, tvb, *plen,
-                               sizeof(rxGaindBTemp), (guint16)rxGaindBTemp);
+                               sizeof(rxGaindBTemp), (gint16)rxGaindBTemp);
             *plen += sizeof(rxGaindBTemp);
             lastParamSuccessWbrssi = EIGHTH_PARAM;
             locationBrokenWbrssi = NO_PARAM;
