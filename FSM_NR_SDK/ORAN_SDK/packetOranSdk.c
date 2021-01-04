@@ -59,6 +59,11 @@
  * 273 prbs (with 12 I and 12 Q samples each) are possible along
  * with header fields and multiple sections possible in u plane.
  * So accordingly taken 27000 as size of array that will read the input.
+ * 273(prbs) * 24(12 I and 12 Q samples) * 2 (max 2 bytes each) = ~ 13,104 bytes.
+ * wireshark has hexadecimal dump, so 1 byte represented by 2 chars.
+ * so 13,000 * 2 = 26,000.
+ * also 16 bytes of header fields + multiple section headers in a single u plane.
+ * keeping enough buffer for multiple sections and concatenated packets, taken size as 27,000.
  */
 #define INPUT_ARRAY_SIZE            (27000)
 #define BINARY_ARRAY_SIZE           (200)
@@ -68,11 +73,20 @@
  * 273 prbs are possible along with header fields and multiple
  * sections possible in u plane. So accordingly taken 14000 as
  * size of array that will store all the field values.
+ * 273(prbs) * 24(12 I and 12 Q samples) = ~ 6,552 fields.
+ * also 20 of header fields + multiple section headers in a single u plane.
+ * keeping enough buffer for multiple sections and concatenated packets, taken size as 14,00.
  */
 #define OUTPUT_ARRAY_SIZE           (14000)
 
 guint binary_array[BINARY_ARRAY_SIZE];
 guint iqsample_binary_array[BINARY_ARRAY_SIZE];
+
+/*
+ * Size of delay profile structure.
+ * Will be used to skip buffer bytes that are for future use.
+ */
+#define SIZE_OF_DELAY_PROFILE_STRUCTURE (36)
 
 // Global Declarations for U Plane Message
 guint headerfields_array_u[HDR_FIELD_SIZE_U] = {4, 3, 1, 8, 16, 16, 8, 1, 7, 1, 3, 4, 8, 4,
@@ -86,6 +100,10 @@ guint iq_sample_bin_ptr = 0;
 guint32 check = 0;
 
 // Global Declarations for C Plane Message
+/*
+ * Taken 8000 as approximate size to store c plane extension values
+ * such that multiple extensions values can be stored for a c plane.
+ */
 guint dump_array[8000];
 guint output_array_C[OUTPUT_ARRAY_SIZE];
 guint extension_fields[3] = {1, 7, 8};
@@ -841,9 +859,45 @@ void proto_register_oran_sdk(void)
     {&dropDueToAnyOtherReason,
     {"dropDueToAnyOtherReason", "oran_sdk.msg_data.dropDueToAnyOtherReason",
     FT_UINT64, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&dlCplaneReceiveWindowDefinition ,
+    {"dlCplaneReceiveWindowDefinition", "oran_sdk.msg_data.dlCplaneReceiveWindowDefinition",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&ulCplaneReceiveWindowDefinition ,
+    {"ulCplaneReceiveWindowDefinition", "oran_sdk.msg_data.ulCplaneReceiveWindowDefinition",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&tddUlDlConfigSupport,
+    {"tddUlDlConfigSupport", "oran_sdk.msg_data.tddUlDlConfigSupport",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&tddUlDlConfigUpdateLeadingTime,
+    {"tddUlDlConfigUpdateLeadingTime", "oran_sdk.msg_data.tddUlDlConfigUpdateLeadingTime",
+    FT_UINT16, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&tddUlDlConfigInd,
+    {"tddUlDlConfigInd", "oran_sdk.msg_data.tddUlDlConfigInd",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&targetSfn,
+    {"targetSfn", "oran_sdk.msg_data.targetSfn",
+    FT_UINT16, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&numTddUlDlPatterns,
+    {"numTddUlDlPatterns", "oran_sdk.msg_data.numTddUlDlPatterns",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&transmissionPeriodicity,
+    {"transmissionPeriodicity", "oran_sdk.msg_data.transmissionPeriodicity",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&numDlSlots,
+    {"numDlSlots", "oran_sdk.msg_data.numDlSlots",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&numDlSymbols,
+    {"numDlSymbols", "oran_sdk.msg_data.numDlSymbols",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&numUlSlots,
+    {"numUlSlots", "oran_sdk.msg_data.numUlSlots",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    {&numUlSymbols,
+    {"numUlSymbols", "oran_sdk.msg_data.numUlSymbols",
+    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
     {&exponent,
     {"exponent", "oran_sdk.msg_data.exponent",
-    FT_UINT8, BASE_HEX, NULL, 0x00, NULL, HFILL } },
+    FT_UINT16, BASE_HEX, NULL, 0x00, NULL, HFILL } },
     };
 
     static gint *ett[] = {
@@ -971,7 +1025,7 @@ void dissect_ORAN_E_PNF_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *pinfo,
     proto_item *ti1, *ti2, *ti3, *ti4, *ti5, *ti6, *ti7, *ti8;
 
     guint32 beam_type = 0, num_section_type = 0;
-    guint num_beams, num_tlv, num_tx_carriers, num_structures;
+    guint num_tlv, num_tx_carriers, num_structures;
     guint num_compression_method, num_extension, num_delay_bw, num_supported_ref_list;
     guint num_band_support, num_rx_carrier, num_phy, num_endpoints;
 
@@ -1495,44 +1549,54 @@ void dissect_ORAN_E_PNF_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *pinfo,
             *plen += 4;
 
             ti5 = proto_tree_add_protocol_format(oran_sdk_msg_dsc4, proto_oran_sdk,
-                tvb, *plen, 36, "duDelayProfile", loop_var1);
+                tvb, *plen, 0, "ruDelayProfile", loop_var1);
             oran_sdk_msg_dsc5 = proto_item_add_subtree(ti5, ett_oran_sdk_msg_data_subtree5);
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMinUp, tvb, *plen, 4, val);
-            *plen += 4;
+            for(loop_var2 = 0; loop_var2 < ORAN_MAX_SUPPORTED_CONFIGURATION; loop_var2++)
+            {
+                ti6 = proto_tree_add_protocol_format(oran_sdk_msg_dsc5, proto_oran_sdk,
+                    tvb, *plen, 36, "config[%d]", loop_var2);
+                oran_sdk_msg_dsc6 = proto_item_add_subtree(ti6, ett_oran_sdk_msg_data_subtree5);
+                val = oran_tvb_get_ntohl(tvb, *plen);
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMaxUp, tvb, *plen, 4, val);
-            *plen += 4;
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMinUp, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMinCpDl, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMaxUp, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMaxCpDl, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMinCpDl, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, tcpAdvDl, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMaxCpDl, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, ta3Min, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, tcpAdvDl, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, ta3Max, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, ta3Min, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMinCpUl, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, ta3Max, tvb, *plen, 4, val);
+                *plen += 4;
 
-            val = oran_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_uint(oran_sdk_msg_dsc5, t2aMaxCpUl, tvb, *plen, 4, val);
-            *plen += 4;
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMinCpUl, tvb, *plen, 4, val);
+                *plen += 4;
+
+                val = oran_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc6, t2aMaxCpUl, tvb, *plen, 4, val);
+                *plen += 4;
+            }
+
+            /* Skipping bytes equal to 2 delay profiles */
+            *plen += 2 * SIZE_OF_DELAY_PROFILE_STRUCTURE;
         }
 
         ti3 = proto_tree_add_protocol_format(oran_sdk_msg_dsc2, proto_oran_sdk,
@@ -1985,186 +2049,157 @@ void dissect_ORAN_E_PNF_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *pinfo,
         proto_tree_add_uint(oran_sdk_msg_dsc5, numberOfBeams, tvb, *plen, 2, val);
         *plen += 2;
 
-        num_beams = val;
+        ti6 = proto_tree_add_protocol_format(oran_sdk_msg_dsc5, proto_oran_sdk,
+            tvb, *plen, 0, "beamDomain[%d]", loop_var1);
+        oran_sdk_msg_dsc6 = proto_item_add_subtree(ti6, ett_oran_sdk_msg_data_subtree6);
 
-        for(loop_var1 = 0; loop_var1 < num_beams; loop_var1++)
+        if(beam_type == ORAN_E_BEAMFORMING_TYPE_FREQUENCY)
         {
-            ti6 = proto_tree_add_protocol_format(oran_sdk_msg_dsc5, proto_oran_sdk,
-                tvb, *plen, 0, "beamDomain[%d]", loop_var1);
-            oran_sdk_msg_dsc6 = proto_item_add_subtree(ti6, ett_oran_sdk_msg_data_subtree6);
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
+                tvb, *plen, 2, val);
+            *plen += 2;
 
-            if(beam_type == ORAN_E_BEAMFORMING_TYPE_FREQUENCY)
-            {
-                val = oran_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
-                    tvb, *plen, 2, val);
-                *plen += 2;
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId, tvb, *plen, 2, val);
+            *plen += 2;
 
-                val = oran_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId, tvb, *plen, 2, val);
-                *plen += 2;
+            ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
+                tvb, *plen, 1, "compresionMethod");
+            oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
+                ett_oran_sdk_msg_data_subtree7);
 
-                ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
-                    tvb, *plen, 1, "compresionMethod");
-                oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
-                    ett_oran_sdk_msg_data_subtree7);
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
+                tvb, *plen, 1, val);
+            *plen += 1;
 
-                val = tvb_get_guint8(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
-                    tvb, *plen, 1, val);
-                *plen += 1;
-
-                num_compression_method = val;
-
-                for(loop_var2 = 0; loop_var2 < num_compression_method; loop_var2++)
-                {
-                    ti8 = proto_tree_add_protocol_format(oran_sdk_msg_dsc7, proto_oran_sdk,
-                        tvb, *plen, 4, "compresionMethod[%d]", loop_var2);
-                    oran_sdk_msg_dsc8 = proto_item_add_subtree(ti8,
-                        ett_oran_sdk_msg_data_subtree8);
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, iqBitwidth, tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, compressionType,
-                        tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, compressionFormatId,
-                        tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, fsOffset, tvb, *plen, 1, val);
-                    *plen += 1;
-               }
-            }
-
-            if(beam_type == ORAN_E_BEAMFORMING_TYPE_TIME)
-            {
-                val = oran_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
-                    tvb, *plen, 2, val);
-                *plen += 2;
-
-                val = oran_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId,
-                    tvb, *plen, 2, val);
-                *plen += 2;
-
-                val = tvb_get_guint8(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, frequencyGranularity,
-                    tvb, *plen, 1, val);
-                *plen += 1;
-
-                val = tvb_get_guint8(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc6, timeGranularity,
-                    tvb, *plen, 1, val);
-                *plen += 1;
-
-                ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
-                    tvb, *plen, 1, "compresionMethod");
-                oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
-                    ett_oran_sdk_msg_data_subtree7);
-
-                val = tvb_get_guint8(tvb, *plen);
-                proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
-                    tvb, *plen, 1, val);
-                *plen += 1;
-
-                num_compression_method = val;
-
-                for(loop_var2 = 0; loop_var2 < num_compression_method; loop_var2++)
-                {
-                    ti8 = proto_tree_add_protocol_format(oran_sdk_msg_dsc7, proto_oran_sdk,
-                        tvb, *plen, 4, "compresionMethod[%d]", loop_var2);
-                    oran_sdk_msg_dsc8 = proto_item_add_subtree(ti8,
-                        ett_oran_sdk_msg_data_subtree8);
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, iqBitwidth,
-                        tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, compressionType,
-                        tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, compressionFormatId,
-                        tvb, *plen, 1, val);
-                    *plen += 1;
-
-                    val = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(oran_sdk_msg_dsc8, fsOffset, tvb, *plen, 1, val);
-                    *plen += 1;
-                }
-            }
-
-           if(beam_type == ORAN_E_BEAMFORMING_TYPE_HYBRID)
-           {
-               val = oran_tvb_get_ntohs(tvb, *plen);
-               proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
-                   tvb, *plen, 2, val);
-               *plen += 2;
-
-               val = oran_tvb_get_ntohs(tvb, *plen);
-               proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId, tvb, *plen, 2, val);
-               *plen += 2;
-
-               val = tvb_get_guint8(tvb, *plen);
-               proto_tree_add_uint(oran_sdk_msg_dsc6, frequencyGranularity,
-                   tvb, *plen, 1, val);
-               *plen += 1;
-
-               val = tvb_get_guint8(tvb, *plen);
-               proto_tree_add_uint(oran_sdk_msg_dsc6, timeGranularity,
-                   tvb, *plen, 1, val);
-               *plen += 1;
-
-               ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
-                   tvb, *plen, 1, "compresionMethod");
-               oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
-                   ett_oran_sdk_msg_data_subtree7);
-
-               val = tvb_get_guint8(tvb, *plen);
-               proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
-                   tvb, *plen, 1, val);
-               *plen += 1;
-
-               num_compression_method = val;
-
-               for(loop_var2 = 0; loop_var2 < num_compression_method; loop_var2++)
-               {
-                   ti8 = proto_tree_add_protocol_format(oran_sdk_msg_dsc7, proto_oran_sdk,
-                       tvb, *plen, 4, "compresionMethod[%d]", loop_var2);
-                   oran_sdk_msg_dsc8 = proto_item_add_subtree(ti8,
-                       ett_oran_sdk_msg_data_subtree8);
-
-                   val = tvb_get_guint8(tvb, *plen);
-                   proto_tree_add_uint(oran_sdk_msg_dsc8, iqBitwidth, tvb, *plen, 1, val);
-                   *plen += 1;
-
-                   val = tvb_get_guint8(tvb, *plen);
-                   proto_tree_add_uint(oran_sdk_msg_dsc8, compressionType,
-                       tvb, *plen, 1, val);
-                   *plen += 1;
-
-                  val = tvb_get_guint8(tvb, *plen);
-                  proto_tree_add_uint(oran_sdk_msg_dsc8, compressionFormatId,
-                      tvb, *plen, 1, val);
-                  *plen += 1;
-
-                  val = tvb_get_guint8(tvb, *plen);
-                  proto_tree_add_uint(oran_sdk_msg_dsc8, fsOffset, tvb, *plen, 1, val);
-                  *plen += 1;
-               }
-           }
+            num_compression_method = val;
         }
+
+        if(beam_type == ORAN_E_BEAMFORMING_TYPE_TIME)
+        {
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
+                tvb, *plen, 2, val);
+            *plen += 2;
+
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId,
+                tvb, *plen, 2, val);
+            *plen += 2;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, frequencyGranularity,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, timeGranularity,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
+                tvb, *plen, 1, "compresionMethod");
+            oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
+                ett_oran_sdk_msg_data_subtree7);
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            num_compression_method = val;
+        }
+
+        if(beam_type == ORAN_E_BEAMFORMING_TYPE_HYBRID)
+        {
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, maxNumberOfBeamIds,
+                tvb, *plen, 2, val);
+            *plen += 2;
+
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, initialBeamId, tvb, *plen, 2, val);
+            *plen += 2;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, frequencyGranularity,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc6, timeGranularity,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            ti7 = proto_tree_add_protocol_format(oran_sdk_msg_dsc6, proto_oran_sdk,
+                tvb, *plen, 1, "compresionMethod");
+            oran_sdk_msg_dsc7 = proto_item_add_subtree(ti7,
+                ett_oran_sdk_msg_data_subtree7);
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc7, nCompresionMethod,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            num_compression_method = val;
+        }
+
+        for(loop_var2 = 0; loop_var2 < num_compression_method; loop_var2++)
+        {
+            ti8 = proto_tree_add_protocol_format(oran_sdk_msg_dsc7, proto_oran_sdk,
+            tvb, *plen, 4, "compresionMethod[%d]", loop_var2);
+                oran_sdk_msg_dsc8 = proto_item_add_subtree(ti8,
+                ett_oran_sdk_msg_data_subtree8);
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc8, iqBitwidth, tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc8, compressionType,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc8, compressionFormatId,
+                tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc8, fsOffset, tvb, *plen, 1, val);
+            *plen += 1;
+        }
+
+        ti3 = proto_tree_add_protocol_format(oran_sdk_msg_dsc2, proto_oran_sdk,
+            tvb, *plen, 2, "oranDlUlCplaneWindowCapability");
+        oran_sdk_msg_dsc3 = proto_item_add_subtree(ti3, ett_oran_sdk_msg_data_subtree3);
+
+        val = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(oran_sdk_msg_dsc3,  dlCplaneReceiveWindowDefinition,
+            tvb, *plen, 1, val);
+        *plen += 1;
+
+        val = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(oran_sdk_msg_dsc3,  ulCplaneReceiveWindowDefinition,
+            tvb, *plen, 1, val);
+        *plen += 1;
+
+        ti3 = proto_tree_add_protocol_format(oran_sdk_msg_dsc2, proto_oran_sdk,
+            tvb, *plen, 3, "oranTddUlDlCapability");
+        oran_sdk_msg_dsc3 = proto_item_add_subtree(ti3, ett_oran_sdk_msg_data_subtree3);
+
+        val = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(oran_sdk_msg_dsc3,  tddUlDlConfigSupport,
+            tvb, *plen, 1, val);
+        *plen += 1;
+
+        val = oran_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(oran_sdk_msg_dsc3, tddUlDlConfigUpdateLeadingTime,
+            tvb, *plen, 2, val);
+        *plen += 2;
+
    }
 
     ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
@@ -2200,7 +2235,7 @@ void dissect_ORAN_E_PNF_CONFIG_REQ(tvbuff_t *tvb, packet_info *pinfo,
 
     guint num_tlv, num_phy, num_tx_carriers, num_sampling_offset;
     guint num_endpoints, num_enteries, num_prb, num_rows, num_columns, num_bands;
-    guint num_delay_bandwidth, num_compression_method;
+    guint num_delay_bandwidth, num_compression_method, num_tdd_pattern;
 
     oran_sdk_msg_dsc = proto_item_add_subtree(tree, ett_oran_sdk_msg_header);
     param = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk, tvb,
@@ -2955,10 +2990,56 @@ void dissect_ORAN_E_PNF_CONFIG_REQ(tvbuff_t *tvb, packet_info *pinfo,
                     tvb, *plen, 4, val);
                 *plen += 4;
             }
+
+            ti3 = proto_tree_add_protocol_format(oran_sdk_msg_dsc2, proto_oran_sdk,
+                tvb, *plen, 4, "oranTddUlDlConfig");
+            oran_sdk_msg_dsc3 = proto_item_add_subtree(ti3, ett_oran_sdk_msg_data_subtree3);
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc3, tddUlDlConfigInd, tvb, *plen, 1, val);
+            *plen += 1;
+
+            val = oran_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc3, targetSfn, tvb, *plen, 2, val);
+            *plen += 2;
+
+            val = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(oran_sdk_msg_dsc3, numTddUlDlPatterns, tvb, *plen, 1, val);
+            *plen += 1;
+
+            num_tdd_pattern = val;
+
+            for(loop_var1 = 0; loop_var1 < num_tdd_pattern; loop_var1++)
+            {
+                ti4 = proto_tree_add_protocol_format(oran_sdk_msg_dsc3,
+                    proto_oran_sdk, tvb, *plen, 5, "tddUlDlPattern[%d]", loop_var1);
+                oran_sdk_msg_dsc4 = proto_item_add_subtree(ti4,
+                    ett_oran_sdk_msg_data_subtree4);
+
+                val = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc4, transmissionPeriodicity,
+                    tvb, *plen, 1, val);
+                *plen += 1;
+
+                val = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc4, numDlSlots, tvb, *plen, 1, val);
+                *plen += 1;
+
+                val = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc4, numDlSymbols, tvb, *plen, 1, val);
+                *plen += 1;
+
+                val = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc4, numUlSlots, tvb, *plen, 1, val);
+                *plen += 1;
+
+                val = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(oran_sdk_msg_dsc4, numUlSymbols, tvb, *plen, 1, val);
+                *plen += 1;
+
+            }
         }
     }
-
-    return;
 }
 
 void dissect_ORAN_E_PNF_CONFIG_RSP(tvbuff_t *tvb, packet_info *pinfo,
@@ -3441,9 +3522,9 @@ void dissect_ORAN_E_PHY_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *
     proto_tree *oran_sdk_msg_dsc2 = NULL;
     proto_tree *oran_sdk_msg_dsc3 = NULL;
     proto_item *param;
-    proto_item *ti1, *ti2, *ti3;
+    proto_item *ti1, *ti2;
 
-    guint num_tlv, num_phy;
+    guint num_phy;
 
     oran_sdk_msg_dsc = proto_item_add_subtree(tree, ett_oran_sdk_msg_header);
     param = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
@@ -3498,41 +3579,6 @@ void dissect_ORAN_E_PHY_CAPABILITY_RSP(tvbuff_t *tvb, packet_info *
         val = oran_tvb_get_ntohs(tvb, *plen);
         proto_tree_add_uint(oran_sdk_msg_dsc2, length, tvb, *plen, 2, val);
         *plen += 2;
-    }
-
-    ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,
-        tvb, *plen, 2, "ORAN_T_TLV");
-    oran_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_oran_sdk_msg_data_subtree1);
-
-    val = oran_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(oran_sdk_msg_dsc1, numTlv, tvb, *plen, 2, val);
-    *plen += 2;
-
-    num_tlv = val;
-
-    for(loop_var = 0; loop_var < num_tlv; loop_var++)
-    {
-        ti2 = proto_tree_add_protocol_format(oran_sdk_msg_dsc1, proto_oran_sdk,
-            tvb, *plen, 4, "tlv[%d]", loop_var);
-        oran_sdk_msg_dsc2 = proto_item_add_subtree(ti2,
-            ett_oran_sdk_msg_data_subtree2);
-
-        val = oran_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(oran_sdk_msg_dsc2, tag, tvb, *plen, 2, val);
-        *plen += 2;
-
-        val = oran_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(oran_sdk_msg_dsc2, length, tvb, *plen, 2, val);
-        *plen += 2;
-
-        ti3 = proto_tree_add_protocol_format(oran_sdk_msg_dsc2, proto_oran_sdk,
-            tvb, *plen, 2, "oranInterfacesConfig");
-        oran_sdk_msg_dsc3 = proto_item_add_subtree(ti3,
-            ett_oran_sdk_msg_data_subtree3);
-
-         val = tvb_get_guint8(tvb, *plen);
-         proto_tree_add_uint(oran_sdk_msg_dsc3, largeMTUSupported, tvb, *plen, 1, val);
-         *plen += 1;
     }
 
     ti1 = proto_tree_add_protocol_format(oran_sdk_msg_dsc, proto_oran_sdk,

@@ -79,6 +79,10 @@ typedef enum
 #define ORAN_E_PHY_TX_ENDPOINT_CONFIG_TAG   0x53
 #define ORAN_E_PHY_RX_ENDPOINT_CONFIG_TAG   0x54
 
+/* For Static TDD */
+#define ORAN_MAX_SUPPORTED_CONFIGURATION    (2)
+
+
 /* ORAN Message Header strings */
 static const value_string oran_msg_header_string[] =
 {
@@ -379,6 +383,17 @@ static gint scheduledSlot = -1;
 static gint dropDueToAnyOtherReason = -1;
 static gint targetSfn = -1;
 static gint exponent = -1;
+static gint tddUlDlConfigSupport = -1;
+static gint tddUlDlConfigUpdateLeadingTime = -1;
+static gint tddUlDlConfigInd = -1;
+static gint numTddUlDlPatterns = -1;
+static gint transmissionPeriodicity = -1;
+static gint numDlSlots = -1;
+static gint numDlSymbols = -1;
+static gint numUlSlots = -1;
+static gint numUlSymbols = -1;
+static gint dlCplaneReceiveWindowDefinition = -1;
+static gint ulCplaneReceiveWindowDefinition = -1;
 
 /* These are the ids of the subtrees that we may be creating */
 static gint ett_oran_sdk_msg_header = -1;
