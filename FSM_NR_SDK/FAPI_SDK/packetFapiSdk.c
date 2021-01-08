@@ -1369,8 +1369,8 @@ void proto_register_fapi_sdk(void)
         { "supportedUserMuxSchemesInSlot", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.supportedUserMuxSchemesInSlot",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
-        { &dynamicSlotFormatSupport,
-        { "dynamicSlotFormatSupport", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.dynamicSlotFormatSupport",
+        { &tddUlDlConfigSupport,
+        { "tddUlDlConfigSupport", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.tddUlDlConfigSupport",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &maxDigBfTableEntries,
@@ -10242,7 +10242,7 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         *plen += 1;
         received += 1;
         val8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc18, dynamicSlotFormatSupport, tvb, *plen, 1, val8);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, tddUlDlConfigSupport, tvb, *plen, 1, val8);
         *plen += 1;
         received += 1;
         val = sci_tvb_get_ntohs(tvb, *plen);
