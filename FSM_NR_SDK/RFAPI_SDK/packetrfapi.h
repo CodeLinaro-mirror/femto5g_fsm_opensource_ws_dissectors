@@ -1,5 +1,5 @@
 /* packetrfapi.h
-* Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2021 The Linux Foundation. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -41,7 +41,7 @@
 #define NUM_PARAMS_SET_BEAM            9
 #define NUM_PARAMS_GET_BEAM            9
 #define NUM_PARAMS_GET_WBRSSI          8
-#define NUM_PARAMS_GET_TX_POWER        2
+#define NUM_PARAMS_GET_TX_POWER        4
 #define SET_ITERATORS_SET_BEAM_RSP     1
 #define SET_ITERATORS_GET_BEAM_RSP     2
 #define SET_ITERATORS_GET_WBRSSI_IND   3
@@ -101,6 +101,9 @@ typedef enum
   RF_GET_TX_POWER_REQ      = 0x0035,
   RF_GET_TX_POWER_RSP      = 0x0036,
   RF_GET_TX_POWER_IND      = 0x0037,
+  RF_TEST_REQ              = 0x0038,
+  RF_TEST_RSP              = 0x0039,
+  RF_TEST_IND              = 0x0040,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -240,6 +243,9 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
   { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
   { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
+  { RF_TEST_REQ, "RF_TEST_REQ" },
+  { RF_TEST_RSP, "RF_TEST_RSP" },
+  { RF_TEST_IND, "RF_TEST_IND" },
   { 0, NULL },
 };
 
@@ -286,7 +292,6 @@ static gint  minTxPower = -1;
 static gint  maxTxPower = -1;
 static gint  minFreq = -1;
 static gint  maxFreq = -1;
-static gint  maxIbw = -1;
 static gint  numBeams = -1;
 static gint  newBeamId = -1;
 static gint  oldBeamId = -1;
@@ -324,7 +329,6 @@ static gint  getCapMinPerfTemp = -1;
 static gint  getCapMaxPerfTemp = -1;
 static gint  getCapMinOperatingTemp = -1;
 static gint  getCapMaxOperatingTemp = -1;
-static gint  getCapAntHardwareId = -1;
 static gint  getCapNumBands = -1;
 static gint  getCapBand = -1;
 static gint  getCapMinTxPower = -1;
@@ -332,7 +336,6 @@ static gint  getCapMaxTxPower = -1;
 static gint  getCapLimTxPower = -1;
 static gint  getCapMinFreq = -1;
 static gint  getCapMaxFreq = -1;
-static gint  getCapMaxIbw = -1;
 static gint  pathIdRxagc = -1;
 static gint  enableRxagc = -1;
 static gint  forceGainRxagc = -1;
@@ -414,7 +417,9 @@ static gint  scsTxPower = -1;
 static gint  sfnTxPower = -1;
 static gint  slotTxPower = -1;
 static gint  numTxPathsTxPower = -1;
+static gint  numTrxDevicesTxPower = -1;
 static gint  txPathIdTxPower = -1;
+static gint  txDeviceIdTxPower = -1;
 static gint  txPowerDbmTxPower = -1;
 static gint  numLayersAlarm = -1;
 static gint  numTrxDevicesAlarm = -1;
@@ -432,6 +437,9 @@ static gint  thresMaxPerformanceTemp = -1;
 static gint  thresMinPerformanceTemp = -1;
 static gint  thresMaxOperatingTemp = -1;
 static gint  thresMinOperatingTemp = -1;
+static gint  testIdx = -1;
+static gint  testType = -1;
+static gint  testStatus = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
