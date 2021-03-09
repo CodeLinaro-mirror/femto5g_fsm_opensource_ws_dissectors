@@ -60,11 +60,17 @@ typedef enum
 {
     C_PLANE_MESSAGE_DATA             = 0,
     C_EXTENSION_DATA                 = 1,
-    C_SECTION_TYPE_1                 = 2,
-    C_SECTION_TYPE_0_3               = 3,
-    U_PLANE_HEADER_DATA              = 4,
-    IQ_SAMPLE_DATA                   = 5,
+    U_PLANE_HEADER_DATA              = 2,
+    IQ_SAMPLE_DATA                   = 3,
 } MESSAGE_TYPE;
+
+/* Cplane section types supported according to ORAN spec */
+typedef enum
+{
+    ORAN_SECTION_TYPE_0             = 0,
+    ORAN_SECTION_TYPE_1             = 1,
+    ORAN_SECTION_TYPE_3             = 3,
+} ORAN_SECTION_TYPE;
 
 typedef enum
 {
@@ -380,7 +386,8 @@ static gint uplaneButNoCplane = -1;
 static gint resetRequest = -1;
 static gint scheduledSfn = -1;
 static gint scheduledSlot = -1;
-static gint dropDueToAnyOtherReason = -1;
+static gint dropDueToUnsupportedSectionType = -1;
+static gint dropDueToMalformedConcatenation = -1;
 static gint targetSfn = -1;
 static gint exponent = -1;
 static gint tddUlDlConfigSupport = -1;
