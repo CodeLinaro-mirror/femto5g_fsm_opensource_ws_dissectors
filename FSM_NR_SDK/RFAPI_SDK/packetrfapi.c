@@ -411,12 +411,12 @@ void proto_register_rfapi_sdk(void)
     { "txPowerdBm10TxPower", "rfapi_sdk.msg_txPowerdBm10TxPower.len_body",
     FT_INT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &numTrxDevicesTemperature,
-    { "numTrxDevicesTemperature", "rfapi_sdk.msg_numTrxDevicesTemperature.len_body",
+    { &numPathsTemperature,
+    { "numPathsTemperature", "rfapi_sdk.msg_numPathsTemperature.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &trxDeviceNumTemperature,
-    { "trxDeviceNumTemperature", "rfapi_sdk.msg_trxDeviceNumTemperature.len_body",
+    { &pathTemperature,
+    { "pathTemperature", "rfapi_sdk.msg_pathTemperature.len_body",
     FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &tempTemperature,
@@ -447,12 +447,12 @@ void proto_register_rfapi_sdk(void)
     { "moduleAlarmMaskAlarm", "rfapi_sdk.msg_moduleAlarmMaskAlarm.len_body",
     FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &numLayerAlarm,
-    { "numLayerAlarm", "rfapi_sdk.msg_numLayerAlarm.len_body",
+    { &numPathAlarm,
+    { "numPathAlarm", "rfapi_sdk.msg_numPathAlarm.len_body",
     FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &layerIdAlarm,
-    { "layerIdAlarm", "rfapi_sdk.msg_layerIdAlarm.len_body",
+    { &pathIdAlarm,
+    { "pathIdAlarm", "rfapi_sdk.msg_pathIdAlarm.len_body",
     FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &alarmMaskAlarm,
@@ -1181,8 +1181,8 @@ dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint3
 {
   guint32 statust;
   guint16 moduleAlarmMaskt;
-  guint16 numLayerAlarmt;
-  guint16 layerIdt;
+  guint16 numPathAlarmt;
+  guint16 pathIdt;
   guint16 alarmMaskt;
   guint16 numAlarmt;
   gint16 rxGainStatet;
@@ -1201,22 +1201,22 @@ dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint3
   proto_tree_add_uint(rfapi_sdk_msg_dsc, moduleAlarmMaskAlarm, tvb, *plen, sizeof(moduleAlarmMaskt),
                       moduleAlarmMaskt);
   *plen += sizeof(moduleAlarmMaskt);
-  numLayerAlarmt = sci_tvb_get_ntohs(tvb, *plen);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, numLayerAlarm, tvb, *plen, sizeof(numLayerAlarmt),
-                      numLayerAlarmt);
-  *plen += sizeof(numLayerAlarmt);
-  sizePerIteration = sizeof(layerIdt) + sizeof(alarmMaskt) + sizeof(rxGainStatet) +
+  numPathAlarmt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, numPathAlarm, tvb, *plen, sizeof(numPathAlarmt),
+                      numPathAlarmt);
+  *plen += sizeof(numPathAlarmt);
+  sizePerIteration = sizeof(pathIdt) + sizeof(alarmMaskt) + sizeof(rxGainStatet) +
                      sizeof(temperaturet) + sizeof(aclrlt) + sizeof(aclrut);
-  for (numAlarmt = 0; numAlarmt < numLayerAlarmt; numAlarmt++)
+  for (numAlarmt = 0; numAlarmt < numPathAlarmt; numAlarmt++)
   {
     ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb,
-                                         *plen, sizePerIteration,"numLayerAlarm[%d]",
+                                         *plen, sizePerIteration,"numPathAlarm[%d]",
                                           numAlarmt);
     rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
-    layerIdt = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapi_sdk_msg_dsc20, layerIdAlarm, tvb, *plen,
-                        sizeof(layerIdt), layerIdt);
-    *plen += sizeof(layerIdt);
+    pathIdt = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, pathIdAlarm, tvb, *plen,
+                        sizeof(pathIdt), pathIdt);
+    *plen += sizeof(pathIdt);
     alarmMaskt = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(rfapi_sdk_msg_dsc20, alarmMaskAlarm, tvb, *plen,
                         sizeof(alarmMaskt), alarmMaskt);
@@ -1786,8 +1786,8 @@ static void
 dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32 statusTemp;
-  guint16 numTrxDevicesTemp;
-  guint8  trxDeviceNumTemp;
+  guint16 numPathsTemp;
+  guint8  pathTemp;
   gint16  temperatureTemp;
 
   guint16 numTrxDevicesItr;
@@ -1804,13 +1804,13 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
                       sizeof(statusTemp), statusTemp);
   *plen += sizeof(statusTemp);
 
-  numTrxDevicesTemp = sci_tvb_get_ntohs(tvb, *plen);
-  proto_tree_add_uint(rfapiSdkMsgDsc, numTrxDevicesTemperature, tvb, *plen,
-                      sizeof(numTrxDevicesTemp), numTrxDevicesTemp);
-  *plen += sizeof(numTrxDevicesTemp);
+  numPathsTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, numPathsTemperature, tvb, *plen,
+                      sizeof(numPathsTemp), numPathsTemp);
+  *plen += sizeof(numPathsTemp);
 
-  packLen = sizeof(trxDeviceNumTemp) + sizeof(temperatureTemp);
-  for(numTrxDevicesItr = 0; numTrxDevicesItr < numTrxDevicesTemp; numTrxDevicesItr++)
+  packLen = sizeof(pathTemp) + sizeof(temperatureTemp);
+  for(numTrxDevicesItr = 0; numTrxDevicesItr < numPathsTemp; numTrxDevicesItr++)
   {
     tiDevices = proto_tree_add_protocol_format(rfapiSdkMsgDsc,
       proto_rfapi_sdk, tvb, *plen, packLen, "Device[%d]", numTrxDevicesItr);
@@ -1818,10 +1818,10 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
     rfapiSdkMsgDsc1 = proto_item_add_subtree(tiDevices,
       ett_rfapi_sdk_msg_data_subtree1);
 
-    trxDeviceNumTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc1, trxDeviceNumTemperature, tvb, *plen,
-                        sizeof(trxDeviceNumTemp), trxDeviceNumTemp);
-    *plen += sizeof(trxDeviceNumTemp);
+    pathTemp = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc1, pathTemperature, tvb, *plen,
+                        sizeof(pathTemp), pathTemp);
+    *plen += sizeof(pathTemp);
 
     temperatureTemp = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_int(rfapiSdkMsgDsc1, tempTemperature, tvb, *plen,
