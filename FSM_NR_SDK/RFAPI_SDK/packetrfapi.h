@@ -39,7 +39,7 @@
 #define MAX_TRX_DEVICES                8
 #define MAX_NUM_LAYERS                 2
 #define NUM_PARAMS_SET_BEAM            9
-#define NUM_PARAMS_GET_BEAM            9
+#define NUM_PARAMS_GET_BEAM           10
 #define NUM_PARAMS_GET_WBRSSI          8
 #define NUM_PARAMS_GET_TX_POWER        4
 #define SET_ITERATORS_SET_BEAM_RSP     1
@@ -47,7 +47,7 @@
 #define SET_ITERATORS_GET_WBRSSI_IND   3
 #define SET_ITERATORS_GET_REG_DATA_RSP 4
 #define SIZE_PER_ITR_SET_BEAM_REQ     12
-#define SIZE_PER_ITR_GET_BEAM_RSP     16
+#define SIZE_PER_ITR_GET_BEAM_RSP     12
 #define NUM_BITS_FOR_SYSTEM_FRAME     10
 #define NUM_BITS_FOR_SUBFRAME          6
 #define START_BIT_FOR_SYSTEM_FRAME     1
@@ -292,6 +292,7 @@ static gint  minTxPower = -1;
 static gint  maxTxPower = -1;
 static gint  minFreq = -1;
 static gint  maxFreq = -1;
+static gint  maxIbw = -1;
 static gint  numBeams = -1;
 static gint  newBeamId = -1;
 static gint  oldBeamId = -1;
@@ -314,6 +315,7 @@ static gint  rxGain = -1;
 static gint  txPhase = -1;
 static gint  txGain = -1;
 static gint  CodebookIdx = -1;
+static gint  adjustDb = -1;
 static gint  pathId2 = -1;
 static gint  maxBeamSwitchesPerSlot = -1;
 static gint  maxComponentCarriers = -1;
@@ -329,6 +331,7 @@ static gint  getCapMinPerfTemp = -1;
 static gint  getCapMaxPerfTemp = -1;
 static gint  getCapMinOperatingTemp = -1;
 static gint  getCapMaxOperatingTemp = -1;
+static gint  getCapAntHardwareId = -1;
 static gint  getCapNumBands = -1;
 static gint  getCapBand = -1;
 static gint  getCapMinTxPower = -1;
@@ -336,6 +339,7 @@ static gint  getCapMaxTxPower = -1;
 static gint  getCapLimTxPower = -1;
 static gint  getCapMinFreq = -1;
 static gint  getCapMaxFreq = -1;
+static gint  getCapMaxIbw = -1;
 static gint  pathIdRxagc = -1;
 static gint  enableRxagc = -1;
 static gint  forceGainRxagc = -1;
@@ -440,6 +444,8 @@ static gint  thresMinOperatingTemp = -1;
 static gint  testIdx = -1;
 static gint  testType = -1;
 static gint  testStatus = -1;
+static gint  bandEnable = -1;
+static gint  subBandEnable = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
