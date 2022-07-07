@@ -61,24 +61,26 @@ typedef enum
   RF_SET_TX_POWER_RSP      = 0x000c,
   RF_GET_CAPABILITIES_REQ  = 0x000d,
   RF_GET_CAPABILITIES_RSP  = 0x000e,
-  RF_DPD_STATIC_CFG_REQ    = 0x000f,
-  RF_DPD_STATIC_CFG_RSP    = 0x0010,
-  RF_DPD_USER_RUN_REQ      = 0x0011,
-  RF_DPD_USER_RUN_RSP      = 0x0012,
-  RF_RXAGC_CTRL_REQ        = 0x0013,
-  RF_RXAGC_CTRL_RSP        = 0x0014,
-  RF_GET_WBRSSI_REQ        = 0x0015,
-  RF_GET_WBRSSI_RSP        = 0x0016,
-  RF_GET_WBRSSI_IND        = 0x0017,
-  RF_GET_TX_POWER_REQ      = 0x0018,
-  RF_GET_TX_POWER_RSP      = 0x0019,
-  RF_GET_TX_POWER_IND      = 0x001A,
-  RF_GET_TEMPERATURE_REQ   = 0x001B,
-  RF_GET_TEMPERATURE_RSP   = 0x001C,
-  RF_READ_REG_REQ          = 0x001D,
-  RF_READ_REG_RSP          = 0x001E,
-  RF_WRITE_REG_REQ         = 0x001F,
-  RF_WRITE_REG_RSP         = 0x0020,
+  RF_RXAGC_CTRL_REQ        = 0x000f,
+  RF_RXAGC_CTRL_RSP        = 0x0010,
+  RF_GET_WBRSSI_REQ        = 0x0011,
+  RF_GET_WBRSSI_RSP        = 0x0012,
+  RF_GET_WBRSSI_IND        = 0x0013,
+  RF_GET_TX_POWER_REQ      = 0x0014,
+  RF_GET_TX_POWER_RSP      = 0x0015,
+  RF_GET_TX_POWER_IND      = 0x0016,
+  RF_GET_TSSI_REQ          = 0x0017,
+  RF_GET_TSSI_RSP          = 0x0018,
+  RF_GET_TSSI_IND          = 0x0019,
+  RF_GET_TEMPERATURE_REQ   = 0x001A,
+  RF_GET_TEMPERATURE_RSP   = 0x001B,
+  RF_ALARMS_IND            = 0x001C,
+  RF_SET_THRESHOLDS_REQ    = 0x001D,
+  RF_SET_THRESHOLDS_RSP    = 0x001E,
+  RF_READ_REG_REQ          = 0x001F,
+  RF_READ_REG_RSP          = 0x0020,
+  RF_WRITE_REG_REQ         = 0x0021,
+  RF_WRITE_REG_RSP         = 0x0022,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -130,7 +132,11 @@ static const value_string rfapi_status_string[] = {
   {0x000F , "RF_ERR_EXECTIME_LATE"},
   {0x00010 , "RF_ERR_TIMEOUT"},
   {0x00011 , "RF_ERR_INVALID_REQ"},
-  {0x00012 , "RF_ERR_LAST"},
+  {0x00012 , "RF_ERR_INVALID_CONFIG"},
+  {0x00013 , "RF_ERR_TXMEAS_BUSY"},
+  {0x00014 , "RF_ERR_SEND_MSG"},
+  {0x00015 , "RF_ERR_REQ_IN_PROGRESS"},
+  {0x00016 , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -148,10 +154,6 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
   { RF_GET_CAPABILITIES_REQ, "RF_GET_CAPABILITIES_REQ"},
   { RF_GET_CAPABILITIES_RSP, "RF_GET_CAPABILITIES_RSP"},
-  { RF_DPD_STATIC_CFG_REQ, "RF_DPD_STATIC_CFG_REQ"},
-  { RF_DPD_STATIC_CFG_RSP, "RF_DPD_STATIC_CFG_RSP"},
-  { RF_DPD_USER_RUN_REQ, "RF_DPD_USER_RUN_REQ"},
-  { RF_DPD_USER_RUN_RSP, "RF_DPD_USER_RUN_RSP"},
   { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
   { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
   { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
@@ -167,6 +169,28 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
   { RF_WRITE_REG_RSP, "RF_WRITE_REG_RSP"},
   { 0, NULL },
+};
+
+static const value_string rfapi_bandwidth_string[] = {
+  { 0x00000001 , "1.4 Mhz"},
+  { 0x00000002 , "3 Mhz"},
+  { 0x00000004 , "5 Mhz"},
+  { 0x00000008 , "10 Mhz"},
+  { 0x00000010 , "15 Mhz"},
+  { 0x00000020 , "20 Mhz"},
+  { 0x00000040 , "25 Mhz"},
+  { 0x00000080 , "30 Mhz"},
+  { 0x00000100 , "40 Mhz"},
+  { 0x00000200 , "50 Mhz"},
+  { 0x00000400 , "60 Mhz"},
+  { 0x00000800 , "70 Mhz"},
+  { 0x00001000 , "80 Mhz"},
+  { 0x00002000 , "90 Mhz"},
+  { 0x00004000 , "100 Mhz"},
+  { 0x00008000 , "200 Mhz"},
+  { 0x00010000 , "400 Mhz"},
+  { 0x00020000 , "800 Mhz"},
+  { 0x00040000 , "1000 Mhz"},
 };
 
 static gboolean global_rfapi_sdk_BIG_ENDIAN = FALSE;
@@ -201,6 +225,8 @@ static gint  bandwidth1 = -1;
 static gint  frequency1 = -1;
 static gint  carrierId = -1;
 static gint  pathId2 = -1;
+static gint  pathId3 = -1;
+static gint  pathId4 = -1;
 static gint  num_reg_read = -1;
 static gint  reg_address = -1;
 static gint  num_reg_write = -1;
@@ -235,16 +261,12 @@ static gint  numBandsCapabilities = -1;
 static gint  bandCapabilities = -1;
 static gint  numBandwidthsCapabilities = -1;
 static gint  bandwidthsSupportedCapabilities = -1;
-static gint  dpdMinPowerSet = -1;
-static gint  dpdMinPower = -1;
 static gint  aclrViolationThresholdSet = -1;
 static gint  aclrViolationThreshold = -1;
 static gint  maxAclrIterSet = -1;
 static gint  maxAclrIter = -1;
 static gint  maxIterPerAclrSet = -1;
 static gint  maxIterPerAclr = -1;
-static gint  dpdOverrideModeSet = -1;
-static gint  dpdOverrideMode = -1;
 static gint  settlingTimeInSecSet = -1;
 static gint  settlingTimeInSec = -1;
 static gint  psampSet = -1;
@@ -252,12 +274,11 @@ static gint  centerBandNum = -1;
 static gint  adjacentBandNum = -1;
 static gint  numOfSegmentsACLR = -1;
 static gint  transitionBandNum = -1;
-static gint  numTxPathsDPDRun = -1;
-static gint  pathIdDPDRun = -1;
-static gint  dpdRunDPDRun = -1;
-static gint  numTrxDevicesTemperature = -1;
-static gint  trxDeviceNumTemperature = -1;
-static gint  temperatureValue = -1;
+static gint  onBoardTemperature = -1;
+static gint  txPathTemperature = -1;
+static gint  sdrSensorNumTemperature = -1;
+static gint  sdrTempTemperature = -1;
+static gint  txTempTemperature = -1;
 static gint  txReqIdxTxPower = -1;
 static gint  carrierIdTxPower = -1;
 static gint  scsTxPower = -1;
