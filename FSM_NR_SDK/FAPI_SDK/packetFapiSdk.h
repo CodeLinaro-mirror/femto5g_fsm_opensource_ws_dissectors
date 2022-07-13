@@ -2492,6 +2492,7 @@ static gint  denumCb=-1;
 static gint  decbCrcStatus=-1;
 static gint  deulSnr=-1;
 static gint  detimingAdvance=-1;
+static gint  rssi=-1;
 //
 //ULSCH_DATA
 static gint rxdhandle=-1;
