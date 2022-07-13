@@ -1,15 +1,16 @@
 /* packetFapiSdk.h
-*Copyright (c) 2019 The Linux Foundation. All rights reserved.
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; version 2
-* of the License only
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*/
+ * Copyright (c) 2019-2022 The Linux Foundation. All rights reserved.
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; version 2
+ * of the License only
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
 #ifndef SCI_FAPI_SDK_H
 #define SCI_FAPI_SDK_H
 #define ENDIANESS  LITTLE_ENDIAN
@@ -1961,16 +1962,16 @@ static gint dlDataPduBytes=-1;
 //5G
 static gint PNF_CAPABILITY_RSP_error_code =-1;
 static gint PNF_CAPABILITY_RSP_num_TLV =-1;
-static gint ssPbchMultipleCarriersInABand = -1;
 static gint multipleCellSsPbchsInACarrier = -1;
 static gint ssPbchDigitalBfTechniques= -1;
 static gint prachLongFormats=-1;
 static gint prachShortFormats=-1;
 static gint prachRestrictedSets=-1;
-static gint prachMultipleCarriersInABand=-1;
+static gint lra=-1;
 static gint minSeparationBetweenPrachSlots=-1;
 static gint nSsPbchsPerRachOccasion=-1;
-static gint phy_prach_ncs=-1;
+static gint phy_prach_ncs_short=-1;
+static gint phy_prach_ncs_long=-1;
 static gint cceMappingType  =-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
 static gint coresetNonContigFreqDomainAlloc=-1;
@@ -1978,6 +1979,7 @@ static gint precoderGranularityCoreset=-1;
 static gint pdcchMuMimo=-1;
 static gint pdcchPrecoderCycling=-1;
 static gint maxPdcchPrecoderCycleLength=-1;
+static gint pdcchDigitalBeamforming=-1;
 static gint pucchFormats=-1;
 static gint pucchIntraslotFreqHopping=-1;
 static gint pucchInterslotFreqHopping=-1;
@@ -1985,6 +1987,7 @@ static gint twoSybmolShortFormat=-1;
 static gint pucchGroupHopping=-1;
 static gint pucchNrofSlots=-1;
 static gint pucchMultiplexingUe=-1;
+static gint pucchmaxnummultiplexingues=-1;
 static gint additionalDmrs=-1;
 static gint pi2Bpsk=-1;
 static gint pnftype=-1;
@@ -1999,6 +2002,7 @@ static gint pdschDmrsConfigTypes=-1;
 static gint pdschDmrsMaxLength=-1;
 static gint pdschDmrsAdditionalPos=-1;
 static gint pdschDataInDmrsSymbols=-1;
+static gint pdschMaxPtrsPorts=-1;
 static gint pdschSuMimoPrecoding=-1;
 static gint pdschMuMimoPrecoding=-1;
 static gint pdschSuMimoDigitalBeamforming=-1;
@@ -2007,9 +2011,7 @@ static gint preemptionSupport=-1;
 static gint pdschNonSlotSupport=-1;
 static gint pdschPrecoderCycling=-1;
 static gint maxPdschPrecoderCycleLength=-1;
-static gint uciMuxUlschInPusch=-1;
-static gint uciOnlyPusch=-1;
-static gint harqAckNackInUciOnPusch=-1;
+static gint puschUlschUciMux=-1;
 static gint puschDataInDmrsSymbols=-1;
 static gint maxDigBfTableEntries=-1;
 static gint pdschCsirsTimeFrequencyOverlap=-1;
@@ -2025,13 +2027,17 @@ static gint puschDmrsAdditionalPos=-1;
 static gint puschCbg=-1;
 static gint puschMappingTypes=-1;
 static gint puschAllocationTypes=-1;
-static gint puschMuMimoOverlap=-1;
-static gint puschVrbToPrbMapping=-1;
+static gint puschMuMimoTimeFreqResources=-1;
 static gint puschAggregationFactor=-1;
 static gint puschLbrm=-1;
+static gint numUlDataPduIndexMuMimo=-1;
+static gint ulDataPduIndexMuMimo=-1;
+
 static gint puschMaxPtrsPorts=-1;
-static gint cdmDmrsPortsOfMuMimoUsers=-1;
-static gint puschNonSlotSupport=-1;
+static gint puschcdmDmrsPortsOfMuMimoUsers=-1;
+static gint csirsDigitalBeamforming=-1;
+static gint csirsconfigsupport=-1;
+static gint csirsPduIndex=-1;
 static gint srsSupport=-1;
 static gint freqHoppingSupport=-1;
 static gint groupHoppingSupport=-1;
@@ -2041,7 +2047,8 @@ static gint Cp=-1;
 static gint ssPbchRmsiMuxPatterns=-1;
 static gint sulSupport=-1;
 static gint supportedUserMuxSchemesInSlot=-1;
-static gint tddUlDlConfigSupport=-1;
+static gint tdduldlconfigsupport=-1;
+
 static gint nBandCombinations=-1;
 static gint nBands=-1;
 static gint bandList=-1;
@@ -2054,12 +2061,15 @@ static gint  nFeatureSetPerBand=-1;
 static gint  nFeatureSetCombinations=-1;
 static gint  supportedSubcarrierSpacingsDl=-1;
 static gint  supportedBandwidthDl=-1;
-static gint  maxNumberMimoLayersPdsch=-1;
+static gint  maxNumberMimoLayersPdschSuMimo=-1;
+static gint  maxNumberMimoLayersPdschMuMimo=-1;
 static gint  supportedModulationOrderDl=-1;
 static gint  maxMuMimoUsersDl=-1;
 static gint  supportedSubcarrierSpacingsUl=-1;
 static gint  supportedBandwidthUl=-1;
-static gint  maxNumberMimoLayersNonCbPusch=-1;
+static gint  maxNumberMimoLayersPuschSuMimo=-1;
+static gint  maxNumberMimoLayersPuschMuMimo=-1;
+
 static gint  supportedModulationOrderUl=-1;
 static gint  dftsOfdmSupport=-1;
 static gint  maxMuMimoUsersUl=-1;
@@ -2087,7 +2097,8 @@ static gint  maxSsPbchBlocksPerSlot=-1;
 //Prach
 static gint  maxPrachFdOccasionsInASlot=-1;
 static gint  maxPrachFdOccasionsInASlotPerCarrier=-1;
-static gint  maxRootSequencesPerSlotPerFd=-1;
+static gint  maxRootSequencesPerSlotPerFdLong=-1;
+static gint  maxRootSequencesPerSlotPerFdShort=-1;
 static gint  supportedSubcarrierSpacingsPrachShort=-1;
 static gint  supportedSubcarrierSpacingsPrachLong=-1;
 static gint  N5=-1;
@@ -2095,6 +2106,7 @@ static gint  prachConfigIdx=-1;
 static gint  cp1=-1;
 //pdcch
 static gint  maxPdcchsPerSlot=-1;
+static gint  maxPdcchsPerSymbol=-1;
 //pucch
 static gint  pucchPolarMaxK=-1;
 static gint  pucchPolarMaxN=-1;
@@ -2117,6 +2129,13 @@ static gint  maxUciOnlyPuschs=-1;
 static gint  puschUciMaxK=-1;
 static gint  puschUciMaxN=-1;
 static gint  puschUciMaxE=-1;
+static gint  puschUciSimplexMaxE=-1;
+static gint  maxNumCsiPart1ParamsForPart2Length=-1;
+static gint  maxAllocatedPuschBwPerSlot=-1;
+static gint  maxPuschs=-1;
+
+static gint  maxNumCsiimPdusPerCarrier=-1;
+static gint  csirsBwRestriction=-1;
 static gint  N41=-1;
 static gint  N42=-1;
 static gint  P1=-1;
@@ -2125,9 +2144,14 @@ static gint  maxDurationWithinReTxInSlots=-1;
 //csiRs
 static gint  maxNumPortsCsirsTxPerSymbol=-1;
 static gint  maxNumAggrPortsCsirsTxPerSlot=-1;
+static gint  maxNumPortsCsirsTxPerCarrier=-1;
+static gint  maxNumPortsTrsTxPerCarrier=-1;
+static gint  maxNumPortsTrsTxPerSlot=-1;
+static gint  maxNumCsiimPdusPerSlot=-1;
 //Srs
 static gint  maxNumPortsPerUe=-1;
 static gint  maxNumSymbolsPerUe=-1;
+static gint  maxNumSymbolsPerSlot=-1;
 static gint  maxNumRepetitionsPerUe=-1;
 static gint  maxNumAggrPortsPerUe=-1;
 static gint  maxNumAggrPortsPerSlot=-1;
@@ -2136,7 +2160,9 @@ static gint  dlusersPerSlot=-1;
 static gint  ulusersPerSlot=-1;
 static gint  maxNumPolarDecodesPerSlot=-1;
 static gint  maxNumRmDecodesPerSlot=-1;
-static gint  maxNumCsiReportsPerSlot=-1;
+static gint  maxNumCsiReportsPerPuschPdu=-1;
+static gint  maxNumTotalPdcchPdschPdu=-1;
+
 //pnf_confgi_req
 static gint pnf_tag=-1;
 static gint pnf_length=-1;
@@ -2205,8 +2231,9 @@ static gint  Num_PDU_TLVs=-1;
 static gint  pduType=-1;
 static gint  pduLength=-1;
 static gint  bandwidthPart=-1;
+static gint  dlSymbolBitmask=-1;
+static gint  ulSymbolBitmask=-1;
 static gint  frequencyDomainResources=-1;
-//static gint  startSymbol=-1;
 static gint  duration =-1;
 static gint  regBundleSize=-1;
 static gint  cceRegMappingType=-1;
@@ -2231,7 +2258,6 @@ static gint  payload=-1;
 static gint  betaPdcch=-1;
 static gint  cycleLength=-1;
 static gint  nCsiRsPorts=-1;
-//static gint  precoderIndices=-1;
 static gint  ssbPduIndex=-1;
 static gint  physCellId=-1;
 static gint  digBfIndices=-1;
@@ -2254,6 +2280,7 @@ static gint  ucyclicPrefix=-1;
 static gint  ubandwidthPart=-1;
 static gint  uqamModOrder=-1;
 static gint  uinitialCodeRate=-1;
+static gint  ulDataPduIdx=-1;
 static gint  unRnti=-1;
 static gint  ulDataScramblingId=-1;
 static gint  ulDmrsSymPositions=-1;
@@ -2272,6 +2299,7 @@ static gint  uuplinkFrequencyShift7p5khz=-1;
 static gint  pduIndex=-1;
 static gint  bwp=-1;
 static gint  tbSizeBytes=-1;
+static gint  tbSizeLbrm=-1;
 static gint  tbSizeLbrmBytes=-1;
 static gint  rvIndex=-1;
 static gint  targetCodeRate=-1;
@@ -2286,6 +2314,7 @@ static gint  dlDmrsSymbPos=-1;
 static gint  dlDmrsConfigType=-1;
 static gint  dlDmrsScramblingId=-1;
 static gint  yonScid=-1;
+static gint  cdmGrpSpecificCinit=-1;
 static gint  numDmrsCdmGrpsNoData=-1;
 static gint  dmrsPorts=-1;
 static gint  erSFN=-1;
@@ -2368,6 +2397,7 @@ static gint  ulPtrsPreDftDensity=-1;
 static gint  ulPtrsTimeDensityTransformPrecoding=-1;
 static gint  csiPart2BitLength=-1;
 static gint  rbBitmap=-1;
+static gint  raType=-1;
 static gint  startSymbol=-1;
 static gint  symbolLength=-1;
 static gint  vrbToPrbMapping=-1;
@@ -2394,6 +2424,8 @@ static gint  numCoresetPdcchRateMatched=-1;
 static gint  coresetPdcchPduIndex=-1;
 static gint  numCsiRsRateMatched=-1;
 static gint  csiRsPduIndex_rate_matching=-1;
+static gint  numCsiRsPunctured=-1;
+static gint  csiRsPduPuncturedIndex=-1;
 static gint  nScid=-1;
 static gint  type=-1;
 static gint  startRb=-1;
@@ -2492,6 +2524,10 @@ static gint  denumCb=-1;
 static gint  decbCrcStatus=-1;
 static gint  deulSnr=-1;
 static gint  detimingAdvance=-1;
+static gint  rssi=-1;
+static gint  nRxAntenna=-1;
+static gint  RxAntennaIndex=-1;
+static gint  perAntennaRSSI=-1;
 //
 //ULSCH_DATA
 static gint rxdhandle=-1;
@@ -2551,6 +2587,7 @@ static gint infra_numPdu=-1;
 static gint infra_tag=-1;
 static gint infra_length=-1;
 static gint infra_gpio=-1;
+static gint infra_num_gpio=-1;
 static gint infra_enable=-1;
 static gint infra_targetSfn=-1;
 static gint infra_targetSlot=-1;
