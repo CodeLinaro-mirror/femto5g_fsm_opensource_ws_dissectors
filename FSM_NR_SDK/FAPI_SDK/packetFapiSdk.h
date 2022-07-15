@@ -53,6 +53,9 @@ typedef struct{
 pdu_lengths_t   dl_pdu_lengths[MAX_DL_TX_PDUS];
 guint32         dl_pdu_lengths_idx = 0;
 pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
+
+#define LEFT_SHIFT_1_BY(x)        (1 << (x))
+
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -1973,6 +1976,7 @@ static gint nSsPbchsPerRachOccasion=-1;
 static gint phy_prach_ncs_short=-1;
 static gint phy_prach_ncs_long=-1;
 static gint cceMappingType  =-1;
+static gint numPdcchsInterleavedCoreset=-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
 static gint coresetNonContigFreqDomainAlloc=-1;
 static gint precoderGranularityCoreset=-1;
@@ -1996,6 +2000,7 @@ static gint pdschMappingTypes=-1;
 static gint pdschAllocationTypes=-1;
 static gint pdschMuMimoTimeFreqResources=-1;
 static gint pdschVrbToPrbMapping=-1;
+static gint pdschCdmDmrsPortsOfMuMimoUsers=-1;
 static gint pdschAggregationFactor=-1;
 static gint pdschCbg=-1;
 static gint pdschDmrsConfigTypes=-1;
@@ -2147,6 +2152,8 @@ static gint  maxNumAggrPortsCsirsTxPerSlot=-1;
 static gint  maxNumPortsCsirsTxPerCarrier=-1;
 static gint  maxNumPortsTrsTxPerCarrier=-1;
 static gint  maxNumPortsTrsTxPerSlot=-1;
+static gint  maxNumCsirsConfigsPerCarrier=-1;
+static gint  maxNumTrsConfigsPerCarrier=-1;
 static gint  maxNumCsiimPdusPerSlot=-1;
 //Srs
 static gint  maxNumPortsPerUe=-1;
@@ -2380,8 +2387,9 @@ static gint  betaOffsetCsi2=-1;
 static gint  csiPart2Indicator=-1;
 static gint  numCsiReports=-1;
 static gint  csiPart1BitLength=-1;
-static gint  riOffset=-1;
-static gint  riBitwidth=-1;
+static gint  numCsiPart1Params=-1;
+static gint  bitBitwidth=-1;
+static gint  bitOffset=-1;
 static gint  ulPtrs0ReOffset=-1;
 static gint  ulPtrs1ReOffset=-1;
 static gint  ulPtrs0DmrsPort=-1;
