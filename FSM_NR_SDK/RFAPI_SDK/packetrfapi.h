@@ -45,6 +45,8 @@
 #define NUM_PARAMS_GET_WBRSSI          8
 #define NUM_BANDWIDTHS_41              1
 #define NUM_BANDWIDTHS_78              9
+#define MAX_NUM_TX_PATHS               4
+#define MAX_SENSOR_ON_SDR              4
 typedef enum
 {
   RF_START_REQ             = 0x0001,
@@ -274,7 +276,6 @@ static gint  centerBandNum = -1;
 static gint  adjacentBandNum = -1;
 static gint  numOfSegmentsACLR = -1;
 static gint  transitionBandNum = -1;
-static gint  onBoardTemperature = -1;
 static gint  txPathTemperature = -1;
 static gint  sdrSensorNumTemperature = -1;
 static gint  sdrTempTemperature = -1;
