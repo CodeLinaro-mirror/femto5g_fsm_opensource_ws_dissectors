@@ -387,10 +387,6 @@ void proto_register_rfapi_sdk(void)
     { "txPowerdBm10TxPower", "rfapi_sdk.msg_txPowerdBm10TxPower.len_body",
     FT_INT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &onBoardTemperature,
-    { "onBoardTemperature", "rfapi_sdk.msg_onBoardTemperature.len_body",
-    FT_INT32, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
     { &sdrSensorNumTemperature,
     { "sdrSensorNumTemperature", "rfapi_sdk.msg_sdrSensorNumTemperature.len_body",
     FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
@@ -1369,7 +1365,6 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
 {
   guint32 statusTemp;
   guint8  pathTemp;
-  gint32  onBoardTemp;
   guint8  sdrSensorNumTemp;
   gint32  temperatureTemp;
 
@@ -1388,13 +1383,8 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
                       sizeof(statusTemp), statusTemp);
   *plen += sizeof(statusTemp);
 
-  onBoardTemp = sci_tvb_get_ntohl(tvb, *plen);
-  proto_tree_add_int(rfapiSdkMsgDsc, onBoardTemperature, tvb, *plen,
-                      sizeof(onBoardTemp), onBoardTemp);
-  *plen += sizeof(onBoardTemp);
-
   packLen = sizeof(sdrSensorNumTemp) + sizeof(temperatureTemp);
-  for(sensorNumItr = 0; sensorNumItr < 4; sensorNumItr++)
+  for(sensorNumItr = 0; sensorNumItr < MAX_SENSOR_ON_SDR; sensorNumItr++)
   {
     tiDevices = proto_tree_add_protocol_format(rfapiSdkMsgDsc,
       proto_rfapi_sdk, tvb, *plen, packLen, "SDR SensorNum[%d]", sensorNumItr);
@@ -1413,7 +1403,7 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
     *plen += sizeof(temperatureTemp);
   }
   packLen = sizeof(pathTemp) + sizeof(temperatureTemp);
-  for(numTrxDevicesItr = 0; numTrxDevicesItr < 4; numTrxDevicesItr++)
+  for(numTrxDevicesItr = 0; numTrxDevicesItr < MAX_NUM_TX_PATHS; numTrxDevicesItr++)
   {
     tiDevices = proto_tree_add_protocol_format(rfapiSdkMsgDsc,
       proto_rfapi_sdk, tvb, *plen, packLen, "TX Path Num[%d]", numTrxDevicesItr);
