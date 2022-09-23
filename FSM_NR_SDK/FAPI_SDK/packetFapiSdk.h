@@ -1,5 +1,6 @@
 /* packetFapiSdk.h
  * Copyright (c) 2019-2022 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
  * as published by the Free Software Foundation; version 2
@@ -2434,6 +2435,7 @@ static gint  numCsiRsRateMatched=-1;
 static gint  csiRsPduIndex_rate_matching=-1;
 static gint  numCsiRsPunctured=-1;
 static gint  csiRsPduPuncturedIndex=-1;
+static gint  csiRsPduRateMatchedIndex=-1;
 static gint  nScid=-1;
 static gint  type=-1;
 static gint  startRb=-1;

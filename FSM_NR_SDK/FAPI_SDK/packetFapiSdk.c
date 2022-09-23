@@ -1,5 +1,6 @@
 /* packetFapiSdk.c
  * Copyright (c) 2019-2022 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
  * as published by the Free Software Foundation; version 2
@@ -2499,10 +2500,6 @@ void proto_register_fapi_sdk(void)
         { "symbolLength", "fapi_sdk.msg_data.TX_CONTROL.symbolLength",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
-        { &csiRsPduPuncturedIndex,
-        { "csiRsPduPuncturedIndex", "fapi_sdk.msg_data.TX_CONTROL.csiRsPduPuncturedIndex",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
         { &vrbToPrbMapping,
         { "vrbToPrbMapping", "fapi_sdk.msg_data.TX_CONTROL.vrbToPrbMapping",
         FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -2895,6 +2892,10 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &numCsiRsPunctured,
         { "numCsiRsPunctured", "fapi_sdk.msg_data.TX_CONTROL.numCsiRsPunctured",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &csiRsPduRateMatchedIndex,
+        { "csiRsPduRateMatchedIndex", "fapi_sdk.msg_data.TX_CONTROL.csiRsPduRateMatchedIndex",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &csiRsPduPuncturedIndex,
@@ -8513,6 +8514,7 @@ dissect_FAPI_PDSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
     proto_tree* fapi_sdk_msg_dsc48 = NULL;
     proto_tree* fapi_sdk_msg_dsc49 = NULL;
     proto_tree* fapi_sdk_msg_dsc50 = NULL;
+    proto_tree* fapi_sdk_msg_dsc51 = NULL;
     proto_item* ti2;
     proto_item* ti3;
     proto_item* ti4;
@@ -8532,6 +8534,7 @@ dissect_FAPI_PDSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
     proto_item *paramtree18;
     proto_item *paramtree19;
     proto_item *paramtree20;
+    proto_item *paramtree21;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
     paramtree7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 6,
@@ -8776,24 +8779,27 @@ dissect_FAPI_PDSCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
     for (i = 0; i < val82; i++)
     {
         ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc48, proto_fapi_sdk, tvb, *plen, 1,
-            "csiRsPduIndex[%d]", i);
+            "csiRsPduRateMatchedIndex[%d]", i);
         fapi_sdk_msg_dsc49 = proto_item_add_subtree(ti6, ett_fapi_sdk_msg_data_subtree1);
         val8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc49, csiRsPduIndex, tvb, *plen, 1, val8);
+        proto_tree_add_uint(fapi_sdk_msg_dsc49, csiRsPduRateMatchedIndex, tvb, *plen, 1, val8);
         *plen += 1;
     }
 
+    paramtree21 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc43, proto_fapi_sdk,
+        tvb, *plen, 1, "CSIRS_PUNCTURING");
+    fapi_sdk_msg_dsc50 = proto_item_add_subtree(paramtree21, ett_fapi_sdk_msg_data_subtree1);
     val82 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc48, numCsiRsPunctured  , tvb, *plen, 1, val82);
+    proto_tree_add_uint(fapi_sdk_msg_dsc50, numCsiRsPunctured  , tvb, *plen, 1, val82);
     *plen += 1;
 
     for (i = 0; i < val82; i++)
     {
-        ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc48, proto_fapi_sdk, tvb, *plen, 1,
+        ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc50, proto_fapi_sdk, tvb, *plen, 1,
             "csiRsPduPuncturedIndex[%d]", i);
-        fapi_sdk_msg_dsc50 = proto_item_add_subtree(ti6, ett_fapi_sdk_msg_data_subtree1);
+        fapi_sdk_msg_dsc51 = proto_item_add_subtree(ti6, ett_fapi_sdk_msg_data_subtree1);
         val8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc50,csiRsPduPuncturedIndex, tvb, *plen, 1, val8);
+        proto_tree_add_uint(fapi_sdk_msg_dsc51,csiRsPduPuncturedIndex, tvb, *plen, 1, val8);
         *plen += 1;
     }
 }
