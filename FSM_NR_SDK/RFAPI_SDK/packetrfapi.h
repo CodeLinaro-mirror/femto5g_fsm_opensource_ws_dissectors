@@ -47,6 +47,8 @@
 #define NUM_BANDWIDTHS_78              9
 #define MAX_NUM_TX_PATHS               4
 #define MAX_SENSOR_ON_SDR              4
+
+
 typedef enum
 {
   RF_START_REQ             = 0x0001,
@@ -79,10 +81,12 @@ typedef enum
   RF_ALARMS_IND            = 0x001C,
   RF_SET_THRESHOLDS_REQ    = 0x001D,
   RF_SET_THRESHOLDS_RSP    = 0x001E,
-  RF_READ_REG_REQ          = 0x001F,
-  RF_READ_REG_RSP          = 0x0020,
-  RF_WRITE_REG_REQ         = 0x0021,
-  RF_WRITE_REG_RSP         = 0x0022,
+  RF_SET_DPD_PARAMS_REQ    = 0x001F,
+  RF_SET_DPD_PARAMS_RSP    = 0x0020,
+  RF_READ_REG_REQ          = 0x0021,
+  RF_READ_REG_RSP          = 0x0022,
+  RF_WRITE_REG_REQ         = 0x0023,
+  RF_WRITE_REG_RSP         = 0x0024,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -164,6 +168,7 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
   { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
   { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
+  { RF_ALARMS_IND, "RF_ALARMS_IND"},
   { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
   { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
@@ -237,13 +242,17 @@ static gint  reg_value_write = -1;
 static gint  num_reg_read_rsp = -1;
 static gint  reg_addr1 = -1;
 static gint  reg_value1 = -1;
-static gint  pathIdRxagc = -1;
+static gint  antBitmaskRxagc = -1;
 static gint  enableRxagc = -1;
-static gint  forceGainRxagc = -1;
-static gint  gainIdxRxagc = -1;
-static gint  riseSlotThresholdRxagc = -1;
-static gint  fallSlotThresholdRxagc = -1;
-static gint  numRxPathsRxagc = -1;
+static gint  initialGainStateRxagc = -1;
+static gint  criticalThresholdRxagc = -1;
+static gint  upThresholdRxagc = -1;
+static gint  downThresholdRxagc = -1;
+static gint  numberOfSlotsRxagc = -1;
+static gint  nominalStepRxagc = -1;
+static gint  criticalStepRxagc = -1;
+static gint  delayUsecRxagc = -1;
+static gint  rssiIntegRxagc = -1;
 static gint  wbrssiReqIdxWbrssi = -1;
 static gint  scsWbrssi = -1;
 static gint  sfnWbrssi = -1;
@@ -281,15 +290,28 @@ static gint  sdrSensorNumTemperature = -1;
 static gint  sdrTempTemperature = -1;
 static gint  txTempTemperature = -1;
 static gint  txReqIdxTxPower = -1;
-static gint  carrierIdTxPower = -1;
 static gint  scsTxPower = -1;
 static gint  txPathIdTxPower = -1;
 static gint  sfnTxPower = -1;
 static gint  slotTxPower = -1;
 static gint  startSymbolTxPower = -1;
 static gint  numSymbolsTxPower = -1;
-static gint  txdBFS10TxPower = -1;
+static gint  tSSIdBFS10TxPower = -1;
 static gint  txPowerdBm10TxPower = -1;
+static gint  moduleAlarmMaskAlarm = -1;
+static gint  numPathAlarm = -1;
+static gint  pathIdAlarm = -1;
+static gint  alarmMaskAlarm = -1;
+static gint  rxGainStateAlarm = -1;
+static gint  temperatureAlarm = -1;
+static gint  aclrlAlarm = -1;
+static gint  aclruAlarm = -1;
+static gint  measTxPowerAlarm = -1;
+static gint  setTxPowerAlarm = -1;
+static gint  dpdFailureAclrThreshold = -1;
+static gint  dpdTrainingAclrThreshold = -1;
+static gint  periodicDpdTimer = -1;
+
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;

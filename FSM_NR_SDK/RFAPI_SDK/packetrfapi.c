@@ -188,33 +188,49 @@ void proto_register_rfapi_sdk(void)
     { "reg_value1", "rfapi_sdk.msg_reg_value1.len_body",
     FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &pathIdRxagc,
-    { "pathId", "rfapi_sdk.msg_pathIdRxagc.len_body",
-    FT_UINT16, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
     { &enableRxagc,
     { "enable", "rfapi_sdk.msg_enableRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &forceGainRxagc,
-    { "forceGain", "rfapi_sdk.msg_forceGainRxagc.len_body",
+    { &antBitmaskRxagc,
+    { "antBitmask", "rfapi_sdk.msg_antBitmaskRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &gainIdxRxagc,
-    { "gainIdx", "rfapi_sdk.msg_gainIdxRxagc.len_body",
+    { &initialGainStateRxagc,
+    { "initialGainState", "rfapi_sdk.msg_initialGainStateRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &numRxPathsRxagc,
-    { "numRxPaths", "rfapi_sdk.msg_numRxPathsRxagc.len_body",
+    { &criticalThresholdRxagc,
+    { "criticalThreshold", "rfapi_sdk.msg_criticalThresholdRxagc.len_body",
+    FT_INT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &upThresholdRxagc,
+    { "upThresholdRxagc", "rfapi_sdk.msg_upThresholdRxagc.len_body",
+    FT_INT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &downThresholdRxagc,
+    { "downThresholdRxagc", "rfapi_sdk.msg_downThresholdRxagc.len_body",
+    FT_INT8, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numberOfSlotsRxagc,
+    { "numberOfSlotsRxagc", "rfapi_sdk.msg_numberOfSlotsRxagc.len_body",
+    FT_UINT16, BASE_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &nominalStepRxagc,
+    { "nominalStepRxagc", "rfapi_sdk.msg_nominalStepRxagc.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &riseSlotThresholdRxagc,
-    { "riseSlotThresholdRxagc", "rfapi_sdk.msg_riseSlotThresholdRxagc.len_body",
-    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    { &criticalStepRxagc,
+    { "criticalStepRxagc", "rfapi_sdk.msg_criticalStepRxagc.len_body",
+    FT_UINT8, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &fallSlotThresholdRxagc,
-    { "fallSlotThresholdRxagc", "rfapi_sdk.msg_fallSlotThresholdRxagc.len_body",
-    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    { &delayUsecRxagc,
+    { "delayUsecRxagc", "rfapi_sdk.msg_delayUsecRxagc.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rssiIntegRxagc,
+    { "rssiIntegRxagc", "rfapi_sdk.msg_rssiIntegRxagc.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &wbrssiReqIdxWbrssi,
     { "wbrssiReqIdx", "rfapi_sdk.msg_wbrssiReqIdxWbrssi.len_body",
@@ -351,10 +367,6 @@ void proto_register_rfapi_sdk(void)
     { "txReqIdxTxPower", "rfapi_sdk.msg_txReqIdxTxPower.len_body",
     FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &carrierIdTxPower,
-    { "carrierIdTxPower", "rfapi_sdk.msg_carrierIdTxPower.len_body",
-    FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
-    NULL, HFILL } },
     { &scsTxPower,
     { "scsTxPower", "rfapi_sdk.msg_scsTxPower.len_body",
     FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
@@ -379,8 +391,8 @@ void proto_register_rfapi_sdk(void)
     { "numSymbolsTxPower", "rfapi_sdk.msg_numSymbolsTxPower.len_body",
     FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &txdBFS10TxPower,
-    { "txdBFS10TxPower", "rfapi_sdk.msg_txdBFS10TxPower.len_body",
+    { &tSSIdBFS10TxPower,
+    { "tSSIdBFS10TxPower", "rfapi_sdk.msg_tSSIdBFS10TxPower.len_body",
     FT_INT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
     { &txPowerdBm10TxPower,
@@ -402,6 +414,58 @@ void proto_register_rfapi_sdk(void)
     { &txTempTemperature,
     { "txTempTemperature", "rfapi_sdk.msg_txTempTemperature.len_body",
     FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &moduleAlarmMaskAlarm,
+    { "moduleAlarmMaskAlarm", "rfapi_sdk.msg_moduleAlarmMaskAlarm.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &numPathAlarm,
+    { "numPathAlarm", "rfapi_sdk.msg_numPathAlarm.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &pathIdAlarm,
+    { "pathIdAlarm", "rfapi_sdk.msg_pathIdAlarm.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &alarmMaskAlarm,
+    { "alarmMaskAlarm", "rfapi_sdk.msg_alarmMaskAlarm.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rxGainStateAlarm,
+    { "rxGainStateAlarm", "rfapi_sdk.msg_rxGainStateAlarm.len_body",
+    FT_INT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &temperatureAlarm,
+    { "temperatureAlarm", "rfapi_sdk.msg_temperatureAlarm.len_body",
+    FT_INT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &aclrlAlarm,
+    { "aclrlAlarm", "rfapi_sdk.msg_aclrlAlarm.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &aclruAlarm,
+    { "aclruAlarm", "rfapi_sdk.msg_aclruAlarm.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &measTxPowerAlarm,
+    { "measTxPowerAlarm", "rfapi_sdk.msg_measTxPowerAlarm.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &setTxPowerAlarm,
+    { "setTxPowerAlarm", "rfapi_sdk.msg_setTxPowerAlarm.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &dpdFailureAclrThreshold,
+    { "dpdFailureAclrThreshold", "rfapi_sdk.msg_dpdFailureAclrThreshold.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &dpdTrainingAclrThreshold,
+    { "dpdTrainingAclrThreshold", "rfapi_sdk.msg_dpdTrainingAclrThreshold.len_body",
+    FT_INT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &periodicDpdTimer,
+    { "periodicDpdTimer", "rfapi_sdk.msg_periodicDpdTimer.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
   };
 
@@ -699,7 +763,6 @@ static void
 dissect_rf_get_tx_power_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint16 txReqIdxTemp;
-  guint8 carrierIdTemp;
   guint8 scsTemp;
   guint8 txPathIdTemp;
   guint16 sfnTemp;
@@ -713,10 +776,6 @@ dissect_rf_get_tx_power_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
   proto_tree_add_uint(rfapiSdkMsgDsc, txReqIdxTxPower, tvb, *plen,
                        sizeof(txReqIdxTemp), txReqIdxTemp);
   *plen += sizeof(txReqIdxTemp);
-  carrierIdTemp = tvb_get_guint8(tvb, *plen);
-  proto_tree_add_uint(rfapiSdkMsgDsc, carrierIdTxPower, tvb, *plen,
-                      sizeof(carrierIdTemp), carrierIdTemp);
-  *plen += sizeof(carrierIdTemp);
   scsTemp = tvb_get_guint8(tvb, *plen);
   proto_tree_add_uint(rfapiSdkMsgDsc, scsTxPower, tvb, *plen,
                       sizeof(scsTemp), scsTemp);
@@ -746,57 +805,64 @@ dissect_rf_get_tx_power_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
 static void
 dissect_rf_rxagc_ctrl_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-  guint16    pathIdTemp;
   guint8     enableTemp;
-  guint8     numRxPathsTemp;
-  guint8     forceGainTemp;
-  guint8     gainIdxTemp;
-  guint8     numRxPathsItr;
-  guint16    riseSlotThresholdTemp;
-  guint16    fallSlotThresholdTemp;
-  gint16     temp  = 0;
-  guint8     sizePerIterartion = 0;
-  proto_item* ti;
-  proto_tree* rfapSdkMsgDsc = NULL;
-  proto_tree* rfapiSdkMsgDsc20 = NULL;
-  rfapSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
-  numRxPathsTemp = tvb_get_guint8(tvb, *plen);
-  sizePerIterartion = sizeof(pathIdTemp) + sizeof(enableTemp)+ sizeof(forceGainTemp) +
-                      sizeof(gainIdxTemp) + sizeof(riseSlotThresholdTemp) +
-                      sizeof(fallSlotThresholdTemp);
-  proto_tree_add_uint(rfapSdkMsgDsc, numRxPathsRxagc, tvb, *plen,
-                      sizeof(numRxPathsTemp),numRxPathsTemp);
-  *plen += sizeof(numRxPathsTemp);
-  for(numRxPathsItr = 0; numRxPathsItr < numRxPathsTemp; numRxPathsItr++)
-  {
-    ti = proto_tree_add_protocol_format(rfapSdkMsgDsc, proto_rfapi_sdk, tvb, *plen,
-                                        sizePerIterartion,"rxPath: %d",numRxPathsItr);
-    rfapiSdkMsgDsc20 = proto_item_add_subtree(ti, ett_rfapi_sdk_msg_data_subtree1);
-    pathIdTemp = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, pathIdRxagc, tvb, *plen,
-                       sizeof(pathIdTemp),pathIdTemp);
-    *plen += sizeof(pathIdTemp);
-    enableTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, enableRxagc, tvb, *plen,
-                       sizeof(enableTemp),enableTemp);
-    *plen += sizeof(enableTemp);
-    forceGainTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, forceGainRxagc, tvb, *plen,
-                       sizeof(forceGainTemp),forceGainTemp);
-    *plen += sizeof(forceGainTemp);
-    gainIdxTemp = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, gainIdxRxagc, tvb, *plen,
-                       sizeof(gainIdxTemp),gainIdxTemp);
-    *plen += sizeof(gainIdxTemp);
-    riseSlotThresholdTemp = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, riseSlotThresholdRxagc, tvb, *plen,
-                       sizeof(riseSlotThresholdTemp),riseSlotThresholdTemp);
-    *plen += sizeof(riseSlotThresholdTemp);
-    fallSlotThresholdTemp = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc20, fallSlotThresholdRxagc, tvb, *plen,
-                       sizeof(fallSlotThresholdTemp),fallSlotThresholdTemp);
-    *plen += sizeof(fallSlotThresholdTemp);
-  }
+  guint8     antBitmaskTemp;
+  guint8     initialGainStateTemp;
+  gint8      criticalThresholdTemp;
+  gint8      upThresholdTemp;
+  gint8      downThresholdTemp;
+  guint16    numberOfSlotsTemp;
+  guint8     nominalStepTemp;
+  guint8     criticalStepTemp;
+  guint32    delayUsecTemp;
+  guint32    rssiIntegTemp;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  enableTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, enableRxagc, tvb, *plen,
+                       sizeof(enableTemp), enableTemp);
+  *plen += sizeof(enableTemp);
+  antBitmaskTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, antBitmaskRxagc, tvb, *plen,
+                      sizeof(antBitmaskTemp), antBitmaskTemp);
+  *plen += sizeof(antBitmaskTemp);
+  initialGainStateTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, initialGainStateRxagc, tvb, *plen,
+                      sizeof(initialGainStateTemp), initialGainStateTemp);
+  *plen += sizeof(initialGainStateTemp);
+  criticalThresholdTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, criticalThresholdRxagc, tvb, *plen,
+                      sizeof(criticalThresholdTemp), criticalThresholdTemp);
+  *plen += sizeof(criticalThresholdTemp);
+  upThresholdTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, upThresholdRxagc, tvb, *plen,
+                      sizeof(upThresholdTemp), upThresholdTemp);
+  *plen += sizeof(upThresholdTemp);
+  downThresholdTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, downThresholdRxagc, tvb, *plen,
+                      sizeof(downThresholdTemp), downThresholdTemp);
+  *plen += sizeof(downThresholdTemp);
+  numberOfSlotsTemp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, numberOfSlotsRxagc, tvb, *plen,
+                      sizeof(numberOfSlotsTemp), numberOfSlotsTemp);
+  *plen += sizeof(numberOfSlotsTemp);
+  nominalStepTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, nominalStepRxagc, tvb, *plen,
+                      sizeof(nominalStepTemp), nominalStepTemp);
+  *plen += sizeof(nominalStepTemp);
+  criticalStepTemp = tvb_get_guint8(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, criticalStepRxagc, tvb, *plen,
+                      sizeof(criticalStepTemp), criticalStepTemp);
+  *plen += sizeof(criticalStepTemp);
+  delayUsecTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, delayUsecRxagc, tvb, *plen,
+                      sizeof(delayUsecTemp), delayUsecTemp);
+  *plen += sizeof(delayUsecTemp);
+  rssiIntegTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, rssiIntegRxagc, tvb, *plen,
+                      sizeof(rssiIntegTemp), rssiIntegTemp);
+  *plen += sizeof(rssiIntegTemp);
 }
 
 static void
@@ -829,6 +895,112 @@ dissect_rf_get_wbrssi_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
   proto_tree_add_uint(rfapiSdkMsgDsc, numSlotsWbrssi, tvb, *plen,
                       sizeof(numSlotTemp), numSlotTemp);
   *plen += sizeof(numSlotTemp);
+}
+
+static void
+dissect_rf_set_dpd_params_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  gint32 dpdTrainingAclrThresholdt;
+  gint32 dpdFailureAclrThresholdt;
+  guint32 periodicDpdTimert;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  dpdTrainingAclrThresholdt = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, dpdTrainingAclrThreshold, tvb, *plen,
+                       sizeof(dpdTrainingAclrThresholdt), dpdTrainingAclrThresholdt);
+  *plen += sizeof(dpdTrainingAclrThresholdt);
+
+  dpdFailureAclrThresholdt = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, dpdFailureAclrThreshold, tvb, *plen,
+                       sizeof(dpdFailureAclrThresholdt), dpdFailureAclrThresholdt);
+  *plen += sizeof(dpdFailureAclrThresholdt);
+
+  periodicDpdTimert = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, periodicDpdTimer, tvb, *plen,
+                       sizeof(periodicDpdTimert), periodicDpdTimert);
+  *plen += sizeof(periodicDpdTimert);
+}
+
+
+static void
+dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statust;
+  guint32 moduleAlarmMaskt;
+  guint16 numPathAlarmt;
+  guint16 pathIdt;
+  guint16 alarmMaskt;
+  guint16 numAlarmt;
+  gint16 rxGainStatet;
+  gint16 temperaturet;
+  gint32 aclrlt;
+  gint32 aclrut;
+  gint32 measTxPowert;
+  gint32 setTxPowert;
+  guint8 sizePerIteration = 0;
+  proto_tree* rfapi_sdk_msg_dsc = NULL;
+  proto_item* ti1;
+  proto_tree* rfapi_sdk_msg_dsc20 = NULL;
+  rfapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statust = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, status2, tvb, *plen, sizeof(statust), statust);
+  *plen += sizeof(statust);
+  moduleAlarmMaskt = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, moduleAlarmMaskAlarm, tvb, *plen, sizeof(moduleAlarmMaskt),
+                      moduleAlarmMaskt);
+  *plen += sizeof(moduleAlarmMaskt);
+  numPathAlarmt = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_uint(rfapi_sdk_msg_dsc, numPathAlarm, tvb, *plen, sizeof(numPathAlarmt),
+                      numPathAlarmt);
+  *plen += sizeof(numPathAlarmt);
+  sizePerIteration = sizeof(pathIdt) + sizeof(alarmMaskt) + sizeof(rxGainStatet) +
+                     sizeof(temperaturet) + sizeof(aclrlt) + sizeof(aclrut);
+  for (numAlarmt = 0; numAlarmt < numPathAlarmt; numAlarmt++)
+  {
+    ti1 = proto_tree_add_protocol_format(rfapi_sdk_msg_dsc, proto_rfapi_sdk, tvb,
+                                         *plen, sizePerIteration,"numPathAlarm[%d]",
+                                          numAlarmt);
+    rfapi_sdk_msg_dsc20 = proto_item_add_subtree(ti1, ett_rfapi_sdk_msg_data_subtree1);
+    pathIdt = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, pathIdAlarm, tvb, *plen,
+                        sizeof(pathIdt), pathIdt);
+    *plen += sizeof(pathIdt);
+    alarmMaskt = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(rfapi_sdk_msg_dsc20, alarmMaskAlarm, tvb, *plen,
+                        sizeof(alarmMaskt), alarmMaskt);
+    *plen += sizeof(alarmMaskt);
+    rxGainStatet = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, rxGainStateAlarm, tvb, *plen,
+                      sizeof(rxGainStatet), rxGainStatet);
+    *plen += sizeof(rxGainStatet);
+
+    temperaturet = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, temperatureAlarm, tvb, *plen,
+                      sizeof(temperaturet), temperaturet);
+    *plen += sizeof(temperaturet);
+
+    aclrlt = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, aclrlAlarm, tvb, *plen,
+                      sizeof(aclrlt), aclrlt);
+    *plen += sizeof(aclrlt);
+
+    aclrut = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, aclruAlarm, tvb, *plen,
+                      sizeof(aclrut), aclrut);
+    *plen += sizeof(aclrut);
+
+    measTxPowert = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, measTxPowerAlarm, tvb, *plen,
+                      sizeof(measTxPowert), measTxPowert);
+    *plen += sizeof(measTxPowert);
+
+    setTxPowert = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_int(rfapi_sdk_msg_dsc20, setTxPowerAlarm, tvb, *plen,
+                      sizeof(setTxPowert), setTxPowert);
+    *plen += sizeof(setTxPowert);
+  }
 }
 
 static guint16
@@ -1516,17 +1688,47 @@ dissect_rf_enable_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint
 }
 
 static void
+dissect_rf_set_dpd_params_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statust;
+  gint32 dpdTrainingAclrThresholdt;
+  gint32 dpdFailureAclrThresholdt;
+  guint32 periodicDpdTimert;
+
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  statust = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statust), statust);
+  *plen += sizeof(statust);
+
+  dpdTrainingAclrThresholdt = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, dpdTrainingAclrThreshold, tvb, *plen,
+                       sizeof(dpdTrainingAclrThresholdt), dpdTrainingAclrThresholdt);
+  *plen += sizeof(dpdTrainingAclrThresholdt);
+
+  dpdFailureAclrThresholdt = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, dpdFailureAclrThreshold, tvb, *plen,
+                       sizeof(dpdFailureAclrThresholdt), dpdFailureAclrThresholdt);
+  *plen += sizeof(dpdFailureAclrThresholdt);
+
+  periodicDpdTimert = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, periodicDpdTimer, tvb, *plen,
+                       sizeof(periodicDpdTimert), periodicDpdTimert);
+  *plen += sizeof(periodicDpdTimert);
+}
+
+static void
 dissect_rf_get_tx_power_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint16 txReqIdxTemp;
-  guint8 carrierIdTemp;
   guint8 scsTemp;
   guint8 txPathIdTemp;
   guint16 sfnTemp;
   guint8 slotTemp;
   guint8 startSymbolTemp;
   guint8 numSymbolsTemp;
-  gint16 txdBFS10Temp;
+  gint16 tSSIdBFS10Temp;
   gint16 txPowerdBm10Temp;
   guint32 statusTemp;
   proto_tree* rfapiSdkMsgDsc = NULL;
@@ -1539,10 +1741,6 @@ dissect_rf_get_tx_power_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
   proto_tree_add_uint(rfapiSdkMsgDsc, txReqIdxTxPower, tvb, *plen,
                        sizeof(txReqIdxTemp), txReqIdxTemp);
   *plen += sizeof(txReqIdxTemp);
-  carrierIdTemp = tvb_get_guint8(tvb, *plen);
-  proto_tree_add_uint(rfapiSdkMsgDsc, carrierIdTxPower, tvb, *plen,
-                      sizeof(carrierIdTemp), carrierIdTemp);
-  *plen += sizeof(carrierIdTemp);
   scsTemp = tvb_get_guint8(tvb, *plen);
   proto_tree_add_uint(rfapiSdkMsgDsc, scsTxPower, tvb, *plen,
                       sizeof(scsTemp), scsTemp);
@@ -1567,10 +1765,10 @@ dissect_rf_get_tx_power_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
   proto_tree_add_uint(rfapiSdkMsgDsc, numSymbolsTxPower, tvb, *plen,
                       sizeof(numSymbolsTemp), numSymbolsTemp);
   *plen += sizeof(numSymbolsTemp);
-  txdBFS10Temp = sci_tvb_get_ntohs(tvb, *plen);
-  proto_tree_add_int(rfapiSdkMsgDsc, txdBFS10TxPower, tvb, *plen,
-                     sizeof(txdBFS10Temp), txdBFS10Temp);
-  *plen += sizeof(txdBFS10Temp);
+  tSSIdBFS10Temp = sci_tvb_get_ntohs(tvb, *plen);
+  proto_tree_add_int(rfapiSdkMsgDsc, tSSIdBFS10TxPower, tvb, *plen,
+                     sizeof(tSSIdBFS10Temp), tSSIdBFS10Temp);
+  *plen += sizeof(tSSIdBFS10Temp);
   txPowerdBm10Temp = sci_tvb_get_ntohs(tvb, *plen);
   proto_tree_add_int(rfapiSdkMsgDsc, txPowerdBm10TxPower, tvb, *plen,
                      sizeof(txPowerdBm10Temp), txPowerdBm10Temp);
@@ -1656,6 +1854,9 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_GET_TEMPERATURE_RSP:
       dissect_rf_get_temperature_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_ALARMS_IND:
+      dissect_rf_alarm_ind(tvb, pinfo, ti, plen);
       break;
     default:
       proto_item_append_text(ti, " Dissecting of this message type is not supported");
