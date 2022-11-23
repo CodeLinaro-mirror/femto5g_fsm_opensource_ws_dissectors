@@ -1977,6 +1977,8 @@ static gint nSsPbchsPerRachOccasion=-1;
 static gint phy_prach_ncs_short=-1;
 static gint phy_prach_ncs_long=-1;
 static gint cceMappingType  =-1;
+static gint maxNumInterleavedCoresetsPerCarrier=-1;
+static gint timeFreqResourceOverlappingAmongCoresets=-1;
 static gint numPdcchsInterleavedCoreset=-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
 static gint coresetNonContigFreqDomainAlloc=-1;
@@ -2114,6 +2116,8 @@ static gint  cp1=-1;
 static gint  maxPdcchsPerSlot=-1;
 static gint  maxPdcchsPerSymbol=-1;
 //pucch
+static gint  pucchUciMaxK=-1;
+static gint  pucchUciMaxN=-1;
 static gint  pucchPolarMaxK=-1;
 static gint  pucchPolarMaxN=-1;
 static gint  pucchUciMaxE=-1;
@@ -2170,7 +2174,21 @@ static gint  maxNumPolarDecodesPerSlot=-1;
 static gint  maxNumRmDecodesPerSlot=-1;
 static gint  maxNumCsiReportsPerPuschPdu=-1;
 static gint  maxNumTotalPdcchPdschPdu=-1;
-
+static gint  scenarioSpecificPhyParamtersDlIds=-1;
+static gint  scenarioSpecificPhyParamtersUlIds=-1;
+//Scenario Specific DL and UL Phy Params
+static gint index=-1;
+static gint frameDuplexType=-1;
+static gint numTxPort=-1;
+static gint numRxPort=-1;
+static gint maxNumUlCc=-1;
+static gint maxNumDlCc=-1;
+static gint ulUsersPerSlot=-1;
+static gint dlUsersPerSlot=-1;
+static gint maxObw=-1;
+static gint maxNumTotalPdcchPdschSymbol=-1;
+static gint nScenarioSpecificPhyParametersDl=-1;
+static gint nScenarioSpecificPhyParametersUl=-1;
 //pnf_confgi_req
 static gint pnf_tag=-1;
 static gint pnf_length=-1;
