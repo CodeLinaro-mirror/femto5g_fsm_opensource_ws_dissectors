@@ -1,5 +1,6 @@
 /* packetrfapi.h
 * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
++ ​​​​Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.​
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -18,7 +19,7 @@
 #define ntohs(A) (A)
 #define ntohl(A) (A)
 #define SIZE_OF_DATA_PER_SLOT 4
-#define SIZE_OF_DATA_PER_LAYER 62
+#define SIZE_OF_DATA_PER_Path 62
 #define SIZE_OF_COMMON_MSG_HEADER 11
 #elif ENDIANESS == LITTLE_ENDIAN
 #define htons(A) ((((unsigned short)(A) & 0xff00) >> 8) | \
@@ -47,7 +48,7 @@
 #define NUM_BANDWIDTHS_78              9
 #define MAX_NUM_TX_PATHS               4
 #define MAX_SENSOR_ON_SDR              4
-
+#define NUM_CARRIERS                   4
 
 typedef enum
 {
