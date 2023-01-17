@@ -1,6 +1,6 @@
 /* packetFapiSdk.h
  * Copyright (c) 2019-2022 The Linux Foundation. All rights reserved.
- * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
  * as published by the Free Software Foundation; version 2
@@ -120,6 +120,8 @@ typedef enum
     FAPI_CSI_RS             = 0x151,
     FAPI_PDSCH              = 0x152,
     FAPI_E_INFRA_CONTROL_CMD= 0x200,
+    FAPI_E_INTRUSIVE_CAL_REQ= 0x201,
+    FAPI_E_INTRUSIVE_CAL_RSP= 0x202,
 } FAPI_E_MSG_TYPE;
 typedef enum
 {
@@ -268,7 +270,7 @@ typedef enum
     FAPI_E_DUPLICATE_MSG                    = 5,
     /* 4 - 9 Reserve for future use */
     //PRACH INVALID CONFIG
-    FAPI_E_PHY_PRACH_CONFIG_BITMASK         = 10,
+    FAPI_E_PHY_PRACH_CONFIG                 = 10,
     FAPI_E_PHY_PRACH_ERROR_BITMASK          = 11,
     /* 12 - 19 Reserve for future use */
     //PUCCH INVALID CONFIG
@@ -283,6 +285,8 @@ typedef enum
     FAPI_E_PHY_PUSCH_INVALID_PDU            = 34,
     FAPI_E_PHY_PUSCH_HARQ_RT_PDU            = 35,
     FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU       = 36,
+    FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX   = 37,
+    FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG = 38,
     //PDSCH INVALID CONFIG
     FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED      = 40,
     FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED     = 41,
@@ -314,6 +318,7 @@ typedef enum
     FAPI_E_PHY_SSB_CSIRS_OVERLAP               = 82,
     FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED        = 90,
     FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED          = 91,
+    FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP            = 92,
 }FAPI_E_PHY_INVALID_MSG_TYPE;
 typedef enum
 {
@@ -371,20 +376,24 @@ typedef enum
     PUSCH_BWP_CP                    =   0x4,
     PUSCH_QAM_MOD_ORDER             =   0x5,
     PUSCH_INITIAL_CODE_RATE         =   0x6,
-    PUSCH_DATA_RNTI                 =   0x7,
-    PUSCH_DATA_SCRAMBLING_ID        =   0x8,
-    PUSCH_DMRS_SYMBOL_POS           =   0x9,
-    PUSCH_DMRS_CONFIG_TYPE          =   0xA,
-    PUSCH_DMRS_SCRAMBLING_ID        =   0xB,
-    PUSCH_DMRS_NSCID                =   0xC,
-    PUSCH_DMRS_CDMGRP_TYPE          =   0xD,
-    PUSCH_DMRS_PORTS                =   0xE,
-    PUSCH_ALLOC_RBBITMAP            =   0xF,
-    PUSCH_ALLOC_START_SYMB          =   0x10,
-    PUSCH_ALLOC_SYMBOL_LEN          =   0x11,
-    PUSCH_ALLOC_FREQ_HOP            =   0x12,
-    PUSCH_ALLOC_TXDIRECT_CURRENT_LOC=   0x13,
-    PUSCH_ALLOC_7p5ULFREQSHIFT      =   0x14,
+    PUSCH_UL_DATA_PDU_IDX           =   0x7,
+    PUSCH_DATA_RNTI                 =   0x8,
+    PUSCH_DATA_SCRAMBLING_ID        =   0x9,
+    PUSCH_DMRS_SYMBOL_POS           =   0xA,
+    PUSCH_DMRS_CONFIG_TYPE          =   0xB,
+    PUSCH_DMRS_SCRAMBLING_ID        =   0xC,
+    PUSCH_DMRS_NSCID                =   0xD,
+    PUSCH_DMRS_CDMGRP_CINIT         =   0xE,
+    PUSCH_DMRS_CDMGRP_TYPE          =   0xF,
+    PUSCH_DMRS_PORTS                =   0x10,
+    PUSCH_ALLOC_RBBITMAP            =   0x11,
+    PUSCH_ALLOC_START_SYMB          =   0x12,
+    PUSCH_ALLOC_SYMBOL_LEN          =   0x13,
+    PUSCH_ALLOC_FREQ_HOP            =   0x14,
+    PUSCH_ALLOC_TXDIRECT_CURRENT_LOC=   0x15,
+    PUSCH_ALLOC_7p5ULFREQSHIFT      =   0x16,
+    PUSCH_MU_MIMO_NUM_USERS         =   0x17,
+    PUSCH_MU_MIMO_USER_INDEX        =   0x18,
 }RX_SUB_ERROR_CODE_PUSCH;
 typedef enum
 {
@@ -637,12 +646,14 @@ static const value_string sub_error_RX_PUSCH[] = {
     { PUSCH_BWP_CP , "PUSCH_BWP_CP" },
     { PUSCH_QAM_MOD_ORDER , "PUSCH_QAM_MOD_ORDER" },
     { PUSCH_INITIAL_CODE_RATE , "PUSCH_INITIAL_CODE_RATE" },
+    { PUSCH_UL_DATA_PDU_IDX , "PUSCH_UL_DATA_PDU_IDX" },
     { PUSCH_DATA_RNTI , "PUSCH_DATA_RNTI" },
     { PUSCH_DATA_SCRAMBLING_ID , "PUSCH_DATA_SCRAMBLING_ID" },
     { PUSCH_DMRS_SYMBOL_POS , "PUSCH_DMRS_SYMBOL_POS" },
     { PUSCH_DMRS_CONFIG_TYPE , "PUSCH_DMRS_CONFIG_TYPE" },
     { PUSCH_DMRS_SCRAMBLING_ID , "PUSCH_DMRS_SCRAMBLING_ID" },
     { PUSCH_DMRS_NSCID , "PUSCH_DMRS_NSCID" },
+    { PUSCH_DMRS_CDMGRP_CINIT , "PUSCH_DMRS_CDMGRP_CINIT" },
     { PUSCH_DMRS_CDMGRP_TYPE , "PUSCH_DMRS_CDMGRP_TYPE" },
     { PUSCH_DMRS_PORTS , "PUSCH_DMRS_PORTS" },
     { PUSCH_ALLOC_RBBITMAP , "PUSCH_ALLOC_RBBITMAP" },
@@ -651,6 +662,8 @@ static const value_string sub_error_RX_PUSCH[] = {
     { PUSCH_ALLOC_FREQ_HOP , "PUSCH_ALLOC_FREQ_HOP" },
     { PUSCH_ALLOC_TXDIRECT_CURRENT_LOC , "PUSCH_ALLOC_TXDIRECT_CURRENT_LOC" },
     { PUSCH_ALLOC_7p5ULFREQSHIFT , "PUSCH_ALLOC_7p5ULFREQSHIFT" },
+    { PUSCH_MU_MIMO_NUM_USERS , "PUSCH_MU_MIMO_NUM_USERS" },
+    { PUSCH_MU_MIMO_USER_INDEX , "PUSCH_MU_MIMO_USER_INDEX" },
     { 0, NULL }
 };
 static const value_string sub_error_RX_PUSCH_DEC[] = {
@@ -843,7 +856,7 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_INVALID_CMD_PDU , "FAPI_E_PHY_INVALID_CMD_PDU" },
     { FAPI_E_PHY_MAX_POLAR_ENC_EXCEED , "FAPI_E_PHY_MAX_POLAR_ENC_EXCEED" },
     { FAPI_E_DUPLICATE_MSG , "FAPI_E_DUPLICATE_MSG" },
-    { FAPI_E_PHY_PRACH_CONFIG_BITMASK , "FAPI_E_PHY_PRACH_CONFIG_BITMASK" },
+    { FAPI_E_PHY_PRACH_CONFIG , "FAPI_E_PHY_PRACH_CONFIG" },
     { FAPI_E_PHY_PRACH_ERROR_BITMASK , "FAPI_E_PHY_PRACH_ERROR_BITMASK" },
     { FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED" },
     { FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED" },
@@ -852,6 +865,10 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED , "FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED" },
     { FAPI_E_PHY_PUSCH_DFTS_CONFIG , "FAPI_E_PHY_PUSCH_DFTS_CONFIG" },
     { FAPI_E_PHY_PUSCH_INVALID_PDU , "FAPI_E_PHY_PUSCH_INVALID_PDU" },
+    { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
+    { FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU , "FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU" },
+    { FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX , "FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX" },
+    { FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG , "FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG" },
     { FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED , "FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED" },
     { FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC , "FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC" },
@@ -876,7 +893,6 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP , "FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP" },
     { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
     { FAPI_E_PHY_SSB_CSIRS_OVERLAP , "FAPI_E_PHY_SSB_CSIRS_OVERLAP" },
-    { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
     { FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED , "FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED" },
     { FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R , "FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R" },
@@ -884,6 +900,7 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED , "FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED" },
     { FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED , "FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED , "FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP , "FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP" },
     { 0, NULL }
 };
 static const value_string pie_e_header_fragment_string[] = {
@@ -951,6 +968,8 @@ static const value_string fapi_msg_header_string[] = {
     {ULSCH_Decode_indication,"ULSCH_Decode_indication"},
     {RACH_IND, "Rach_Ind"},
     {FAPI_E_INFRA_CONTROL_CMD, "FAPI_E_INFRA_CONTROL_CMD"},
+    {FAPI_E_INTRUSIVE_CAL_REQ, "FAPI_E_INTRUSIVE_CAL_REQ"},
+    {FAPI_E_INTRUSIVE_CAL_RSP, "FAPI_E_INTRUSIVE_CAL_RSP"},
     { 0, NULL }
 };
 /* FAPI Error Codes */
@@ -1023,6 +1042,7 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {7      , "FAPI_E_MSG_UL_DCI_ERR"},
     {8      , "FAPI_E_MSG_TX_ERR"},
     {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
+    {11     , "FAPI_E_MSG_CAL_ONGOING"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -2055,7 +2075,6 @@ static gint Cp=-1;
 static gint ssPbchRmsiMuxPatterns=-1;
 static gint sulSupport=-1;
 static gint supportedUserMuxSchemesInSlot=-1;
-static gint tdduldlconfigsupport=-1;
 
 static gint nBandCombinations=-1;
 static gint nBands=-1;
@@ -2160,6 +2179,9 @@ static gint  maxNumPortsTrsTxPerSlot=-1;
 static gint  maxNumCsirsConfigsPerCarrier=-1;
 static gint  maxNumTrsConfigsPerCarrier=-1;
 static gint  maxNumCsiimPdusPerSlot=-1;
+static gint  dlChannelPerPduWeight=-1;
+static gint  maxDlChannelWeightedSumPerSymbol=-1;
+
 //Srs
 static gint  maxNumPortsPerUe=-1;
 static gint  maxNumSymbolsPerUe=-1;
@@ -2199,6 +2221,9 @@ static gint length=-1;
 static gint carrier_tag=-1;
 static gint carrier_length=-1;
 static gint numPhyConfig=-1;
+static gint duplexType=-1;
+static gint frequencyRange=-1;
+static gint subcarrierSpacing=-1;
 static gint phyId=-1;
 static gint nCarriers=-1;
 static gint cellConfig=-1;
@@ -2207,7 +2232,6 @@ static gint downlinkFrequency=-1;
 static gint downlinkGridStart=-1;
 static gint downlinkGridSize=-1;
 static gint uplinkBandwidth=-1;
-static gint pnfPhyIndex=-1;
 static gint uplinkFrequency=-1;
 static gint uplinkGridStart=-1;
 static gint uplinkGridSize=-1;
@@ -2215,7 +2239,15 @@ static gint uplinkFrequencyShift7p5khz=-1;
 static gint referenceSsPbchPower=-1;
 static gint BFtag=-1;
 static gint BFlength=-1;
+static gint TddCfgtag=-1;
+static gint TddCfglength=-1;
 static gint BFnumEntries=-1;
+static gint transmissionPeriodicity=-1;
+static gint numDownlinkSlots=-1;
+static gint numDownlinkSymbols=-1;
+static gint numUplinkSlots=-1;
+static gint numUplinkSymbols=-1;
+static gint nTddUlDlPatterns=-1;
 static gint numRows=-1;
 static gint numColumns=-1;
 static gint digBeamValReal=-1;
@@ -2632,7 +2664,12 @@ static gint infra_slot2=-1;
 static gint infra_numerology2=-1;
 static gint infra_numDataBits=-1;
 static gint infra_data=-1;
-//
+static gint start_sfn=-1;
+static gint start_slot=-1;
+static gint num_slots=-1;
+static gint reply_before_numSlots=-1;
+static gint informBeforeNumSlots=-1;
+
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sf = -1;
