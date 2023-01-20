@@ -172,6 +172,10 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_ALARMS_IND, "RF_ALARMS_IND"},
   { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
   { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
+  { RF_SET_THRESHOLDS_REQ, "RF_RF_SET_THRESHOLDS_REQ"},
+  { RF_SET_THRESHOLDS_RSP, "RF_RF_SET_THRESHOLDS_RSP"},
+  { RF_SET_DPD_PARAMS_REQ, "RF_RF_SET_DPD_PARAMS_REQ"},
+  { RF_SET_DPD_PARAMS_RSP, "RF_RF_SET_DPD_PARAMS_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -312,6 +316,10 @@ static gint  setTxPowerAlarm = -1;
 static gint  dpdFailureAclrThreshold = -1;
 static gint  dpdTrainingAclrThreshold = -1;
 static gint  periodicDpdTimer = -1;
+static gint  maxPerformanceTemp = -1;
+static gint  minPerformanceTemp = -1;
+static gint  maxOperatingTemp = -1;
+static gint  minOperatingTemp = -1;
 
 
 static gint ett_rfapi_sdk_msg_header = -1;
