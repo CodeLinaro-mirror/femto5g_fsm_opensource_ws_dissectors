@@ -163,7 +163,7 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &rssi ,
         { "rssi ", "fapi_sdk.msg_data.RX_DATA_ULSCH_DECODE.rssi",
-        FT_UINT16, BASE_DEC, NULL, 0x0,
+        FT_FLOAT, BASE_NONE, NULL, 0x0,
         NULL, HFILL } },
         { &nRxAntenna ,
         { "nRxAntenna ", "fapi_sdk.msg_data.RX_DATA_ULSCH_DECODE.nRxAntenna",
@@ -175,7 +175,7 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &perAntennaRSSI ,
         { "perAntennaRSSI ", "fapi_sdk.msg_data.RX_DATA_ULSCH_DECODE.perAntennaRSSI",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_FLOAT, BASE_NONE, NULL, 0x0,
         NULL, HFILL } },
         { &decbCrcStatus,
         { "cbCrcStatus", "fapi_sdk.msg_data.RX_DATA_ULSCH_DECODE.decbCrcStatus",
@@ -6915,6 +6915,7 @@ void dissect_INTRUSIVE_CAL_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
 dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
     guint16 val;
+    float valdb;
     guint16 valx;
     guint16 valw;
     guint16 val_bit;
@@ -7155,9 +7156,10 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
                     tvb, *plen, 3, "RSSI PDU");
                 fapi_sdk_msg_dsc11 = proto_item_add_subtree(ti9,
                     ett_fapi_sdk_msg_data_subtree1);
-                val = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc11, rssi,
-                    tvb, *plen, 2, val);
+                valdb = sci_tvb_get_ntohs(tvb, *plen);
+                valdb = (float) valdb/10 - RSSI_RANGE;
+                proto_tree_add_float(fapi_sdk_msg_dsc11, rssi,
+                           tvb, *plen, 2, valdb);
                 *plen += 2;
                 val8 = tvb_get_guint8(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc11, nRxAntenna,
@@ -7175,9 +7177,10 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
                     proto_tree_add_uint(fapi_sdk_msg_dsc12, RxAntennaIndex,
                     tvb, *plen, 1, val8);
                     *plen += 1;
-                    val = sci_tvb_get_ntohs(tvb, *plen);
-                    proto_tree_add_uint(fapi_sdk_msg_dsc12, perAntennaRSSI,
-                    tvb, *plen, 2, val);
+                    valdb = sci_tvb_get_ntohs(tvb, *plen);
+                    valdb = (float) valdb/10 - RSSI_RANGE;
+                    proto_tree_add_float(fapi_sdk_msg_dsc12, perAntennaRSSI,
+                    tvb, *plen, 2, valdb);
                     *plen += 2;
                 }
             }
@@ -7188,6 +7191,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
 dissect_FAPI_ULSCH_DECODE_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
     guint16 val;
+    float valdB;
     guint16 val_bitmap;
     guint16 val8_nRxAntenna;
     guint16 val1;
@@ -7308,8 +7312,9 @@ dissect_FAPI_ULSCH_DECODE_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tre
             fapi_sdk_msg_dsc5 = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
             paramtree3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc5, proto_fapi_sdk,
                 tvb, *plen, 3, "RSSI PDU");
-            val = sci_tvb_get_ntohs(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc5, rssi, tvb, *plen, 2, val);
+            valdB = sci_tvb_get_ntohs(tvb, *plen);
+            valdB = (float) valdB/10 - RSSI_RANGE;
+            proto_tree_add_float(fapi_sdk_msg_dsc5, rssi, tvb, *plen, 2, valdB);
             *plen += 2;
             val8_nRxAntenna = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc5, nRxAntenna, tvb, *plen, 1, val8_nRxAntenna);
@@ -7323,8 +7328,9 @@ dissect_FAPI_ULSCH_DECODE_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tre
                 val8 = tvb_get_guint8(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc6, nRxAntenna, tvb, *plen, 1, val8);
                 *plen += 1;
-                val = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc6, perAntennaRSSI, tvb, *plen, 2, val);
+                valdB = sci_tvb_get_ntohs(tvb, *plen);
+                valdB = (float) valdB/10 - RSSI_RANGE;
+                proto_tree_add_float(fapi_sdk_msg_dsc6, perAntennaRSSI, tvb, *plen, 2, valdB);
                 *plen += 2;
             }
 

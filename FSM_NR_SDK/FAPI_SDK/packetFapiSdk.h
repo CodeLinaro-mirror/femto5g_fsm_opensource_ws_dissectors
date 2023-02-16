@@ -56,7 +56,7 @@ guint32         dl_pdu_lengths_idx = 0;
 pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 
 #define LEFT_SHIFT_1_BY(x)        (1 << (x))
-
+#define RSSI_RANGE  128
 /*********************************
     *  MAC-PHY Interface message
     *  types
