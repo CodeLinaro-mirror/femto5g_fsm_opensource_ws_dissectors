@@ -1156,6 +1156,10 @@ dissect_rf_get_wbrssi_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, g
     statusTemp = sci_tvb_get_ntohl(tvb, *plen);
     proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen,
                         sizeof(statusTemp), statusTemp);
+    if(statusTemp != 0)
+    {
+      return;
+    }
     *plen += sizeof(statusTemp);
     wbrssiReqIdxTemp = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(rfapiSdkMsgDsc, wbrssiReqIdxWbrssi, tvb, *plen,
