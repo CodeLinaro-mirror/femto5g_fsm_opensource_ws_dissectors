@@ -1,15 +1,17 @@
 /* packetFapiSdk.h
-*Copyright (c) 2019 The Linux Foundation. All rights reserved.
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; version 2
-* of the License only
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*/
+ * Copyright (c) 2019 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; version 2
+ * of the License only
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
 #ifndef SCI_FAPI_SDK_H
 #define SCI_FAPI_SDK_H
 #define ENDIANESS  LITTLE_ENDIAN
@@ -52,6 +54,9 @@ typedef struct{
 pdu_lengths_t   dl_pdu_lengths[MAX_DL_TX_PDUS];
 guint32         dl_pdu_lengths_idx = 0;
 pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
+
+#define LEFT_SHIFT_1_BY(x)        (1 << (x))
+#define RSSI_RANGE  128
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -115,6 +120,8 @@ typedef enum
     FAPI_CSI_RS             = 0x151,
     FAPI_PDSCH              = 0x152,
     FAPI_E_INFRA_CONTROL_CMD= 0x200,
+    FAPI_E_INTRUSIVE_CAL_REQ= 0x201,
+    FAPI_E_INTRUSIVE_CAL_RSP= 0x202,
 } FAPI_E_MSG_TYPE;
 typedef enum
 {
@@ -185,7 +192,7 @@ typedef enum
     MSG_INVALID_SFN             = 6,
     MSG_HI_ERR                  = 7,
     MSG_TX_ERR                  = 8,
-    // vendor specific error types will start at an offset of 200
+// vendor specific error types will start at an offset of 200
     GLOB_PARAM_ERR              = 200, // vendor specific error type, for global params in a FAPI message.
     N_PDU_LIMIT_SURPASSED       = 201, // vendor specific error type, PHY number of PDUs limitation was surpassed.
     START_REQ_RECEIVED_BEFORE_HARD_SYNC= 202, // vendor specific error type, Start request received before hard sync was received
@@ -252,7 +259,6 @@ typedef enum {
     FR_MID  = 2,
     FR_LAST = 3,
 }SCI_E_PIE_E_HDR_FRAG;
-
 typedef enum
 {
     //Common type of errors
@@ -264,7 +270,7 @@ typedef enum
     FAPI_E_DUPLICATE_MSG                    = 5,
     /* 4 - 9 Reserve for future use */
     //PRACH INVALID CONFIG
-    FAPI_E_PHY_PRACH_CONFIG_BITMASK         = 10,
+    FAPI_E_PHY_PRACH_CONFIG                 = 10,
     FAPI_E_PHY_PRACH_ERROR_BITMASK          = 11,
     /* 12 - 19 Reserve for future use */
     //PUCCH INVALID CONFIG
@@ -278,20 +284,570 @@ typedef enum
     FAPI_E_PHY_PUSCH_DFTS_CONFIG            = 33,
     FAPI_E_PHY_PUSCH_INVALID_PDU            = 34,
     FAPI_E_PHY_PUSCH_HARQ_RT_PDU            = 35,
+    FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU       = 36,
+    FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX   = 37,
+    FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG = 38,
     //PDSCH INVALID CONFIG
     FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED      = 40,
     FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED     = 41,
-    /* 42 - 49 Reserve for future use */
-    //PDCCH INVALID CONFIG
-    FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED      = 50,
-    FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED        = 51,
-    /* 52 - 59 Reserve for future use */
-    //SSB INVALID CONFIG
-    FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED      = 60,
-    FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED    = 61,
-    /* 62 - 69 Reserve for future use */
+    FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC        = 42,
+    FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START       = 43,
+    FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM         = 44,
+    FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM      = 45,
+    FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM        = 46,
+    FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS   = 47,
+    FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP      = 48,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET = 49,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET = 50,
+    FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN  = 51,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS   = 52,
+    FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS   = 53,
+    FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX      = 54,
+    FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER           = 55,
+    FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX      = 56,
+    FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING           = 57,
+    FAPI_E_PHY_PDSCH_SSB_OVERLAP               = 58,
+    FAPI_E_PHY_PDSCH_CSIRS_OVERLAP             = 59,
+    FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP        = 60,
+    FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP     = 61,
+    FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED         = 70,
+    FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED           = 71,
+    FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R      = 72,
+    FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED           = 80,
+    FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED       = 81,
+    FAPI_E_PHY_SSB_CSIRS_OVERLAP               = 82,
+    FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED        = 90,
+    FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED          = 91,
+    FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP            = 92,
 }FAPI_E_PHY_INVALID_MSG_TYPE;
-
+typedef enum
+{
+    /* Suberror codes are w.r.t. offset in API */
+    /* PRACH CMD SUB ERROR CODES */
+    PRACH_CONFIG_INDEX              =   0x0,
+    PRACH_PHY_CELL_ID               =   0x1,
+    PRACH_FORMAT                    =   0x2,
+    PRACH_N_RA_SLOT_T               =   0x3,
+    PRACH_N_RA                      =   0x4,
+    PRACH_START_SYMBOL              =   0x5,
+    PRACH_NCS                       =   0x6,
+    PRACH_DIG_BEAM_INFO             =   0x7,
+}RX_SUB_ERROR_CODE_PRACH;
+typedef enum
+{
+    /* PUCCH CMD SUB ERROR CODES */
+    PUCCH_HANDLE                    =   0x0,
+    PUCCH_PDU_RNTI                  =   0x1,
+    PUCCH_MULTI_SLOT_TX_IND         =   0x2,
+    PUCCH_PDU_FORMAT                =   0x3,
+    PUCCH_PDU_GROUP_HOPPING         =   0x4,
+    PUCCH_PDU_HOPPING_ID            =   0x5,
+    PUCCH_PDU_BWP_LOC               =   0x6,
+    PUCCH_PDU_BWP_BW                =   0x7,
+    PUCCH_PDU_BWP_CP                =   0x8,
+    PUCCH_PDU_START_SYM             =   0x9,
+    PUCCH_PDU_NUM_SYM               =   0xA,
+    PUCCH_PDU_INTER_FREQ_HOP        =   0xB,
+    PUCCH_PDU_INTRA_FREQ_HOP        =   0xC,
+    PUCCH_PDU_NPUCCHRB              =   0xD,
+    PUCCH_PDU_START_PRB             =   0xE,
+    PUCCH_PDU_SECOND_HOP            =   0xF,
+    PUCCH_PDU_DETECT_TYPE           =   0x10,
+    PUCCH_PDU_HARQACK_BIT_LEN       =   0x11,
+    PUCCH_PDU_INIT_CYCLICSHIFT      =   0x12,
+    PUCCH_PDU_DIRECT_LOC            =   0x13,
+    PUCCH_PDU_ORTHO_SEQ_IDX_F1      =   0x14,
+    PUCCH_PDU_NID                   =   0x15,
+    PUCCH_PDU_SCRAMBLING_ID_0       =   0x16,
+    PUCCH_PDU_OCC_LEN_F4            =   0x17,
+    PUCCH_PDU_OCC_IDX_F4            =   0x18,
+    PUCCH_PDU_PAYLOAD_LEN_BITS      =   0x19,
+    PUCCH_PDU_PAYLOAD_CSI_PART2     =   0x1A,
+    PUCCH_PDU_PI_BI_2_BPSK          =   0x1B,
+    PUCCH_PDU_ADDITIONAL_DMRS       =   0x1C,
+}RX_SUB_ERROR_CODE_PUCCH;
+typedef enum
+{
+    /* PUSCH CMD SUB ERROR CODES */
+    PUSCH_PDU_BITMAP                =   0x0,
+    PUSCH_PDU_HANDLE                =   0x1,
+    PUSCH_BWP_LOC                   =   0x2,
+    PUSCH_BWP_BANDWIDTH             =   0x3,
+    PUSCH_BWP_CP                    =   0x4,
+    PUSCH_QAM_MOD_ORDER             =   0x5,
+    PUSCH_INITIAL_CODE_RATE         =   0x6,
+    PUSCH_UL_DATA_PDU_IDX           =   0x7,
+    PUSCH_DATA_RNTI                 =   0x8,
+    PUSCH_DATA_SCRAMBLING_ID        =   0x9,
+    PUSCH_DMRS_SYMBOL_POS           =   0xA,
+    PUSCH_DMRS_CONFIG_TYPE          =   0xB,
+    PUSCH_DMRS_SCRAMBLING_ID        =   0xC,
+    PUSCH_DMRS_NSCID                =   0xD,
+    PUSCH_DMRS_CDMGRP_CINIT         =   0xE,
+    PUSCH_DMRS_CDMGRP_TYPE          =   0xF,
+    PUSCH_DMRS_PORTS                =   0x10,
+    PUSCH_ALLOC_RBBITMAP            =   0x11,
+    PUSCH_ALLOC_START_SYMB          =   0x12,
+    PUSCH_ALLOC_SYMBOL_LEN          =   0x13,
+    PUSCH_ALLOC_FREQ_HOP            =   0x14,
+    PUSCH_ALLOC_TXDIRECT_CURRENT_LOC=   0x15,
+    PUSCH_ALLOC_7p5ULFREQSHIFT      =   0x16,
+    PUSCH_MU_MIMO_NUM_USERS         =   0x17,
+    PUSCH_MU_MIMO_USER_INDEX        =   0x18,
+}RX_SUB_ERROR_CODE_PUSCH;
+typedef enum
+{
+    /* PUSCH Optional parameters sub-error code */
+    /* PUSCH DECODER */
+    PUSCH_DEC_RVINDEX               =   0x00,
+    PUSCH_DEC_TB_SIZE               =   0x01,
+    PUSCH_DEC_HARQNUM               =   0x02,
+    PUSCH_DEC_ISRETX                =   0x03,
+    PUSCH_DEC_NUM_CB                =   0x04,
+}RX_SUB_ERROR_CODE_PUSCH_DEC;
+typedef enum
+{
+    /* PUSCH UCI */
+    PUSCH_UCI_HARQACK_BIT_LEN       =   0x00,
+    PUSCH_UCI_SCALING_ALPHA         =   0x01,
+    PUSCH_UCI_BETAOFFSETHARQACK     =   0x02,
+    PUSCH_UCI_BETAOFFSETCSI1        =   0x03,
+    PUSCH_UCI_BETAOFFSETCSI2        =   0x04,
+    PUSCH_NUMCSI_REPORTS            =   0x05,
+    PUSCH_CSI_PART1_BIT_LENGTH      =   0x06,
+    PUSCH_RI_OFFSET                 =   0x07,
+    PUSCH_RI_BITWIDTH               =   0x08,
+    PUSCH_CSI_PART2_BIT_LENGTH      =   0x09,
+    PUSCH_CSI_PART2_INDICATOR       =   0x0A,
+    PUSCH_CSI_NUM_CSI_REPORTS       =   0x0B,
+    PUSCH_CSI_NUM_CSI_1_LENTH       =   0x0C,
+    PUSCH_CSI_NUM_CSI_1_RI_OFFSET   =   0x0D,
+    PUSCH_CSI_NUM_CSI_1_RI_WIDTH    =   0x0E,
+    PUSCH_CSI_NUM_CSI_2_LENTH       =   0x0F,
+}RX_SUB_ERROR_CODE_PUSCH_UCI;
+typedef enum
+{
+    /* PUSCH PTRS */
+    PUSCH_ULPTRS0_REOFFSET          =   0x00,
+    PUSCH_ULPTRS1_REOFFSET          =   0x01,
+    PUSCH_ULPTRS0_DMRS_PORT         =   0x02,
+    PUSCH_ULPTRS0_DMRS_ASSOC        =   0x03,
+    PUSCH_ULPTRS1_DMRS_PORT         =   0x04,
+    PUSCH_ULPTRS1_DMRS_ASSOC        =   0x05,
+    PUSCH_ULPTRS_FREQ_DENSITY       =   0x06,
+    PUSCH_ULPTRS_TIME_DENSITY       =   0x07,
+    PUSCH_ULPTRS_POWER              =   0x08,
+}RX_SUB_ERROR_CODE_PUSCH_ULPTRS;
+typedef enum
+{
+    /* PUSCH DFTS OFDM PARAMS */
+    PUSCH_LOW_PAPR_GROUP_NUM        =   0x00,
+    PUSCH_LOW_PAPR_SEQ_NUM          =   0x01,
+    PUSCH_UL_PTRS_DFT_DENSITY       =   0x02,
+    PUSCH_UL_PTRS_DENSITY_PRECOD    =   0x03,
+}RX_SUB_ERROR_CODE_PUSCH_OFDM;
+typedef enum
+{
+    /* SRS CMD SUB ERROR CODES */
+    SRS_PDU_HANDLE                  =   0x0,
+    SRS_PDU_RNTI                    =   0x1,
+    SRS_PDU_TX_DIRECT_LOC           =   0x2,
+    SRS_PDU_UL_FREQ_SHIFT           =   0x3,
+    SRS_PDU_NUM_RES_CFG             =   0x4,
+    SRS_PDU_RES_CONFIG_ID           =   0x5,
+    SRS_PDU_RES_NUM_ANT_PORT        =   0x6,
+    SRS_PDU_RES_NUM_SYMB            =   0x7,
+    SRS_PDU_RES_NUM_REPET           =   0x8,
+    SRS_PDU_RES_TIME_START_POS      =   0x9,
+    SRS_PDU_RES_CONFIG_IDX          =   0xA,
+    SRS_PDU_RES_SEQ_ID              =   0xB,
+    SRS_PDU_RES_BANDWIDTH_IDX       =   0xC,
+    SRS_PDU_RES_COMB_SIZE           =   0xD,
+    SRS_PDU_RES_COMB_OFFSET         =   0xE,
+    SRS_PDU_RES_CYCLIC_OFFSET       =   0xF,
+    SRS_PDU_RES_CYCLIC_SHIFT        =   0x10,
+    SRS_PDU_RES_FREQ_POS            =   0x11,
+    SRS_PDU_RES_FREQ_SHIFT          =   0x12,
+    SRS_PDU_RES_FREQ_HOPPING        =   0x13,
+    SRS_PDU_RES_GROUP_SEQ_HOP       =   0x14,
+    SRS_PDU_RES_TX_COUNT            =   0x15,
+}RX_SUB_ERROR_CODE_SRS;
+typedef enum
+{
+/* CORE_SET_COMMAND */
+    CORESET_PDU_INDEX           =   0x0,
+    CORESET_BWP_LOC             =   0x1,
+    CORESET_BWP_BANDWIDTH       =   0x2,
+    CORESET_BWP_CP              =   0x3,
+    CORESET_FD_RES              =   0x4,
+    CORESET_START_SYM           =   0x5,
+    CORESET_DURATION            =   0x6,
+    CORESET_REG_BUNDLE_SIZE     =   0x7,
+    CORESET_CCE_MAP_TYPE        =   0x8,
+    CORESET_INTERLEAVE_SIZE     =   0x9,
+    CORESET_SHIFT_INDEX         =   0xA,
+    CORESET_NID                 =   0xB,
+    CORESET_PRECODE_GRAN        =   0xC,
+    CORESET_DMRS_SUB_REF        =   0xD,
+    CORESET_N_PDCCH             =   0xE,
+}TX_SUB_ERROR_CODE_CORESET;
+typedef enum
+{
+/* PDCCH STRUCTURE, this can be in array hence index of array will represent which one  */
+    PDCCH_PDU_INDEX                 =   0x0,
+    PDCCH_RNTI                      =   0x1,
+    PDCCH_N_RNTI                    =   0x2,
+    PDCCH_CCE_INDEX                 =   0x3,
+    PDCCH_AGGREGATION_LEVEL         =   0x4,
+    PDCCH_PAYLOAD_SIZE              =   0x5,
+    PDCCH_PAYLOAD                   =   0x6,
+    PDCCH_BETA_PDCCH                =   0x7,
+    PDCCH_PRECODER_CYC_LEN          =   0x8,
+    PDCCH_PRECODER_INDICES          =   0x9,
+    PDCCH_NCSI_PORT                 =   0xA,
+    PDCCH_DIG_BF_INDICES            =   0xB,
+}TX_SUB_ERROR_CODE_PDCCH;
+typedef enum
+{
+/* SSB CMD */
+    SSB_PDU_INDEX                   =   0x0,
+    SSB_PHY_CELL_ID                 =   0x1,
+    SSB_BETA_PSS                    =   0x2,
+    SSB_INDEX                       =   0x3,
+    SSB_BCH_PAYLOAD                 =   0x4,
+    SSB_KSSB_TYPEA                  =   0x5,
+    SSB_CRB_OFFSET                  =   0x6,
+    SSB_SUB_CARRIER_OFFSET          =   0x7,
+    SSB_SS_RESOURCE_MAPPING_CASE    =   0x8,
+    SSB_DIG_BF_METHOD               =   0x9,
+    SSB_DIG_BF_CYCLIC_DELAY         =   0xA,
+    SSB_DIG_BF_BEAM_ID              =   0xB,
+}TX_SUB_ERROR_CODE_SSB;
+typedef enum
+{
+/* PDSCH CMD */
+    PDSCH_BWP_LOC                   =   0x0,
+    PDSCH_BWP_BANDWIDTH             =   0x1,
+    PDSCH_BWP_CP                    =   0x2,
+    PDSCH_TB_SIZE                   =   0x3,
+    PDSCH_TB_SIZE_LBRM_BYTES        =   0x4,
+    PDSCH_RV_INDEX                  =   0x5,
+    PDSCH_TARGET_CODE_RATE          =   0x6,
+    PDSCH_QAM_ORDER                 =   0x7,
+    PDSCH_DATA_PDU_INDEX            =   0x8,
+    PDSCH_REF_POINT                 =   0x9,
+    PDSCH_BETA_PDSCH                =   0xA,
+    /* PDSCH DMRS */
+    PDSCH_DMRS_SYM_POS              =   0xB,
+    PDSCH_DMRS_CONFIG_TYPE          =   0xC,
+    PDSCH_DMRS_SCRAMBLING_ID        =   0xD,
+    PDSCH_DMRS_N_SCID               =   0xE,
+    PDSCH_DMRS_CDM_GROUP            =   0xF,
+    PDSCH_DMRS_PORT                 =   0x10,
+    /* PDSCH DATA SCRAMBLING */
+    PDSCH_DATA_SCR_NID              =   0x11,
+    PDSCH_DATA_SCR_N_RNTI           =   0x12,
+    /* PDSCH ALLOCATION */
+    PDSCH_ALLOC_RB_BITMAP           =   0x13,
+    PDSCH_ALLOC_START_SYMBOL        =   0x14,
+    PDSCH_ALLOC_SYMBOL_LEN          =   0x15,
+    PDSCH_ALLOC_VRB_TO_PRB          =   0x16,
+    /* PDSCH PTRS */
+    PDSCH_PTRS_PRESENT              =   0x17,
+    PDSCH_PTRS_TD                   =   0x18,
+    PDSCH_PTRS_FD                   =   0x19,
+    PDSCH_PTRS_RE_OFFSET            =   0x1A,
+    PDSCH_PTRS_BETA_PTRS            =   0x1B,
+    /* PDSCH DIGITAL BEAM FORMING */
+    PDSCH_DIG_PRG_SIZE              =   0x1C,
+    PDSCH_DIG_PRECODER_CYCLE_LEN    =   0x1D,
+    PDSCH_DIG_PRE_CODE_INDICES      =   0x1E,
+    PDSCH_DIG_CSI_RS_PORT           =   0x1F,
+    PDSCH_DIG_INDICES               =   0x20,
+    /* PDSCH CBG RE-TX */
+    PDSCH_CBG_GET_TB_CRC            =   0x21,
+    PDSCH_CBG_IS_LAST_CB_PRESENT    =   0x22,
+    PDSCH_CBG_IS_INLINE_TB_CRC      =   0x23,
+    PDSCH_CBG_TB_CRC                =   0x24,
+    /* PDSCH MU MIMO */
+    PDSCH_MU_MIMO_NUM_USERS         =   0x25,
+    PDSCH_MU_MIMO_USER_INDEX        =   0x26,
+    PDSCH_RM_NUM_SSB                =   0x27,
+    PDSCH_RM_SSB                    =   0x28,
+    PDSCH_RM_NUM_CORESET_PDCCH      =   0x29,
+    PDSCH_RM_CORESET_PDCCH          =   0x2A,
+    PDSCH_RM_NUM_CSIRS              =   0x2B,
+    PDSCH_RM_CSIRS                  =   0x2C,
+}TX_SUB_ERROR_CODE_PDSCH;
+typedef enum
+{
+    /* CSI RS CMD */
+    CSI_RS_PDU_INDEX                =   0x0,
+    CSI_RS_NCSID                    =   0x1,
+    CSI_RS_TYPE                     =   0x2,
+    CSI_RS_START_RB                 =   0x3,
+    CSI_RS_NUM_RB                   =   0x4,
+    CSI_RS_DENSITY                  =   0x5,
+    CSI_RS_CDM_TYPE                 =   0x6,
+    CSI_RS_BETA_CSI_RS_SS           =   0x7,
+    CSI_RS_FREQ_START_LOC           =   0x8,
+    CSI_RS_TIME_START_LOC           =   0x9,
+    CSI_RS_PORT                     =   0xA,
+    CSI_RS_DIG_BF_INDES             =   0xB,
+}TX_SUB_ERROR_CODE_CSIRS;
+static const value_string sub_error_RX_PRACH[] = {
+    { PRACH_CONFIG_INDEX , "PRACH_CONFIG_INDEX" },
+    { PRACH_PHY_CELL_ID, "PRACH_PHY_CELL_ID"},
+    { PRACH_FORMAT  , "PRACH_FORMAT"  },
+    { PRACH_N_RA_SLOT_T , "PRACH_N_RA_SLOT_T" },
+    { PRACH_N_RA , "PRACH_N_RA" },
+    { PRACH_START_SYMBOL , "PRACH_START_SYMBOL" },
+    { PRACH_NCS , "PRACH_NCS" },
+    { PRACH_DIG_BEAM_INFO , "PRACH_DIG_BEAM_INFO" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUCCH[] = {
+    { PUCCH_HANDLE , "PUCCH_HANDLE" },
+    { PUCCH_PDU_RNTI , "PUCCH_PDU_RNTI" },
+    { PUCCH_MULTI_SLOT_TX_IND , "PUCCH_MULTI_SLOT_TX_IND" },
+    { PUCCH_PDU_FORMAT , "PUCCH_PDU_FORMAT" },
+    { PUCCH_PDU_GROUP_HOPPING , "PUCCH_PDU_GROUP_HOPPING" },
+    { PUCCH_PDU_HOPPING_ID , "PUCCH_PDU_HOPPING_ID" },
+    { PUCCH_PDU_BWP_LOC , "PUCCH_PDU_BWP_LOC" },
+    { PUCCH_PDU_BWP_BW , "PUCCH_PDU_BWP_BW" },
+    { PUCCH_PDU_BWP_CP , "PUCCH_PDU_BWP_CP" },
+    { PUCCH_PDU_START_SYM , "PUCCH_PDU_START_SYM" },
+    { PUCCH_PDU_NUM_SYM , "PUCCH_PDU_NUM_SYM" },
+    { PUCCH_PDU_INTER_FREQ_HOP , "PUCCH_PDU_INTER_FREQ_HOP" },
+    { PUCCH_PDU_INTRA_FREQ_HOP , "PUCCH_PDU_INTRA_FREQ_HOP" },
+    { PUCCH_PDU_NPUCCHRB , "PUCCH_PDU_NPUCCHRB" },
+    { PUCCH_PDU_START_PRB , "PUCCH_PDU_START_PRB" },
+    { PUCCH_PDU_SECOND_HOP , "PUCCH_PDU_SECOND_HOP" },
+    { PUCCH_PDU_DETECT_TYPE , "PUCCH_PDU_DETECT_TYPE" },
+    { PUCCH_PDU_HARQACK_BIT_LEN , "PUCCH_PDU_HARQACK_BIT_LEN" },
+    { PUCCH_PDU_INIT_CYCLICSHIFT , "PUCCH_PDU_INIT_CYCLICSHIFT" },
+    { PUCCH_PDU_DIRECT_LOC , "PUCCH_PDU_DIRECT_LOC" },
+    { PUCCH_PDU_ORTHO_SEQ_IDX_F1 , "PUCCH_PDU_ORTHO_SEQ_IDX_F1" },
+    { PUCCH_PDU_NID , "PUCCH_PDU_NID" },
+    { PUCCH_PDU_SCRAMBLING_ID_0 , "PUCCH_PDU_SCRAMBLING_ID_0" },
+    { PUCCH_PDU_OCC_LEN_F4 , "PUCCH_PDU_OCC_LEN_F4" },
+    { PUCCH_PDU_OCC_IDX_F4 , "PUCCH_PDU_OCC_IDX_F4" },
+    { PUCCH_PDU_PAYLOAD_LEN_BITS , "PUCCH_PDU_PAYLOAD_LEN_BITS" },
+    { PUCCH_PDU_PAYLOAD_CSI_PART2 , "PUCCH_PDU_PAYLOAD_CSI_PART2" },
+    { PUCCH_PDU_PI_BI_2_BPSK , "PUCCH_PDU_PI_BI_2_BPSK" },
+    { PUCCH_PDU_ADDITIONAL_DMRS , "PUCCH_PDU_ADDITIONAL_DMRS" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUSCH[] = {
+    { PUSCH_PDU_BITMAP , "PUSCH_PDU_BITMAP" },
+    { PUSCH_PDU_HANDLE , "PUSCH_PDU_HANDLE" },
+    { PUSCH_BWP_LOC , "PUSCH_BWP_LOC" },
+    { PUSCH_BWP_BANDWIDTH , "PUSCH_BWP_BANDWIDTH" },
+    { PUSCH_BWP_CP , "PUSCH_BWP_CP" },
+    { PUSCH_QAM_MOD_ORDER , "PUSCH_QAM_MOD_ORDER" },
+    { PUSCH_INITIAL_CODE_RATE , "PUSCH_INITIAL_CODE_RATE" },
+    { PUSCH_UL_DATA_PDU_IDX , "PUSCH_UL_DATA_PDU_IDX" },
+    { PUSCH_DATA_RNTI , "PUSCH_DATA_RNTI" },
+    { PUSCH_DATA_SCRAMBLING_ID , "PUSCH_DATA_SCRAMBLING_ID" },
+    { PUSCH_DMRS_SYMBOL_POS , "PUSCH_DMRS_SYMBOL_POS" },
+    { PUSCH_DMRS_CONFIG_TYPE , "PUSCH_DMRS_CONFIG_TYPE" },
+    { PUSCH_DMRS_SCRAMBLING_ID , "PUSCH_DMRS_SCRAMBLING_ID" },
+    { PUSCH_DMRS_NSCID , "PUSCH_DMRS_NSCID" },
+    { PUSCH_DMRS_CDMGRP_CINIT , "PUSCH_DMRS_CDMGRP_CINIT" },
+    { PUSCH_DMRS_CDMGRP_TYPE , "PUSCH_DMRS_CDMGRP_TYPE" },
+    { PUSCH_DMRS_PORTS , "PUSCH_DMRS_PORTS" },
+    { PUSCH_ALLOC_RBBITMAP , "PUSCH_ALLOC_RBBITMAP" },
+    { PUSCH_ALLOC_START_SYMB , "PUSCH_ALLOC_START_SYMB" },
+    { PUSCH_ALLOC_SYMBOL_LEN , "PUSCH_ALLOC_SYMBOL_LEN" },
+    { PUSCH_ALLOC_FREQ_HOP , "PUSCH_ALLOC_FREQ_HOP" },
+    { PUSCH_ALLOC_TXDIRECT_CURRENT_LOC , "PUSCH_ALLOC_TXDIRECT_CURRENT_LOC" },
+    { PUSCH_ALLOC_7p5ULFREQSHIFT , "PUSCH_ALLOC_7p5ULFREQSHIFT" },
+    { PUSCH_MU_MIMO_NUM_USERS , "PUSCH_MU_MIMO_NUM_USERS" },
+    { PUSCH_MU_MIMO_USER_INDEX , "PUSCH_MU_MIMO_USER_INDEX" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUSCH_DEC[] = {
+    { PUSCH_DEC_RVINDEX , "PUSCH_DEC_RVINDEX" },
+    { PUSCH_DEC_TB_SIZE , "PUSCH_DEC_TB_SIZE" },
+    { PUSCH_DEC_HARQNUM , "PUSCH_DEC_HARQNUM" },
+    { PUSCH_DEC_ISRETX , "PUSCH_DEC_ISRETX" },
+    { PUSCH_DEC_NUM_CB , "PUSCH_DEC_NUM_CB" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUSCH_UCI[] = {
+    { PUSCH_UCI_HARQACK_BIT_LEN , "PUSCH_UCI_HARQACK_BIT_LEN" },
+    { PUSCH_UCI_SCALING_ALPHA , "PUSCH_UCI_SCALING_ALPHA" },
+    { PUSCH_UCI_BETAOFFSETHARQACK , "PUSCH_UCI_BETAOFFSETHARQACK" },
+    { PUSCH_UCI_BETAOFFSETCSI1 , "PUSCH_UCI_BETAOFFSETCSI1" },
+    { PUSCH_UCI_BETAOFFSETCSI2 , "PUSCH_UCI_BETAOFFSETCSI2" },
+    { PUSCH_NUMCSI_REPORTS , "PUSCH_NUMCSI_REPORTS" },
+    { PUSCH_CSI_PART1_BIT_LENGTH , "PUSCH_CSI_PART1_BIT_LENGTH" },
+    { PUSCH_RI_OFFSET , "PUSCH_RI_OFFSET" },
+    { PUSCH_RI_BITWIDTH , "PUSCH_RI_BITWIDTH" },
+    { PUSCH_CSI_PART2_BIT_LENGTH , "PUSCH_CSI_PART2_BIT_LENGTH" },
+    { PUSCH_CSI_PART2_INDICATOR , "PUSCH_CSI_PART2_INDICATOR" },
+    { PUSCH_CSI_NUM_CSI_REPORTS , "PUSCH_CSI_NUM_CSI_REPORTS" },
+    { PUSCH_CSI_NUM_CSI_1_LENTH , "PUSCH_CSI_NUM_CSI_1_LENTH" },
+    { PUSCH_CSI_NUM_CSI_1_RI_OFFSET , "PUSCH_CSI_NUM_CSI_1_RI_OFFSET" },
+    { PUSCH_CSI_NUM_CSI_1_RI_WIDTH , "PUSCH_CSI_NUM_CSI_1_RI_WIDTH" },
+    { PUSCH_CSI_NUM_CSI_2_LENTH , "PUSCH_CSI_NUM_CSI_2_LENTH" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUSCH_ULPTRS[] = {
+    { PUSCH_ULPTRS0_REOFFSET , "PUSCH_ULPTRS0_REOFFSET" },
+    { PUSCH_ULPTRS1_REOFFSET , "PUSCH_ULPTRS1_REOFFSET" },
+    { PUSCH_ULPTRS0_DMRS_PORT , "PUSCH_ULPTRS0_DMRS_PORT" },
+    { PUSCH_ULPTRS0_DMRS_ASSOC , "PUSCH_ULPTRS0_DMRS_ASSOC" },
+    { PUSCH_ULPTRS1_DMRS_PORT , "PUSCH_ULPTRS1_DMRS_PORT" },
+    { PUSCH_ULPTRS1_DMRS_ASSOC , "PUSCH_ULPTRS1_DMRS_ASSOC" },
+    { PUSCH_ULPTRS_FREQ_DENSITY , "PUSCH_ULPTRS_FREQ_DENSITY" },
+    { PUSCH_ULPTRS_TIME_DENSITY , "PUSCH_ULPTRS_TIME_DENSITY" },
+    { PUSCH_ULPTRS_POWER , "PUSCH_ULPTRS_POWER" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_PUSCH_LOW[] = {
+    { PUSCH_LOW_PAPR_GROUP_NUM , "PUSCH_LOW_PAPR_GROUP_NUM" },
+    { PUSCH_LOW_PAPR_SEQ_NUM , "PUSCH_LOW_PAPR_SEQ_NUM" },
+    { PUSCH_UL_PTRS_DFT_DENSITY , "PUSCH_UL_PTRS_DFT_DENSITY" },
+    { PUSCH_UL_PTRS_DENSITY_PRECOD , "PUSCH_UL_PTRS_DENSITY_PRECOD" },
+    { 0, NULL }
+};
+static const value_string sub_error_RX_SRS[] = {
+    { SRS_PDU_HANDLE , "SRS_PDU_HANDLE" },
+    { SRS_PDU_RNTI , "SRS_PDU_RNTI" },
+    { SRS_PDU_TX_DIRECT_LOC , "SRS_PDU_TX_DIRECT_LOC" },
+    { SRS_PDU_UL_FREQ_SHIFT , "SRS_PDU_UL_FREQ_SHIFT" },
+    { SRS_PDU_NUM_RES_CFG , "SRS_PDU_NUM_RES_CFG" },
+    { SRS_PDU_RES_CONFIG_ID , "SRS_PDU_RES_CONFIG_ID" },
+    { SRS_PDU_RES_NUM_ANT_PORT , "SRS_PDU_RES_NUM_ANT_PORT" },
+    { SRS_PDU_RES_NUM_SYMB , "SRS_PDU_RES_NUM_SYMB" },
+    { SRS_PDU_RES_NUM_REPET , "SRS_PDU_RES_NUM_REPET" },
+    { SRS_PDU_RES_TIME_START_POS , "SRS_PDU_RES_TIME_START_POS" },
+    { SRS_PDU_RES_CONFIG_IDX , "SRS_PDU_RES_CONFIG_IDX" },
+    { SRS_PDU_RES_SEQ_ID , "SRS_PDU_RES_SEQ_ID" },
+    { SRS_PDU_RES_BANDWIDTH_IDX , "SRS_PDU_RES_BANDWIDTH_IDX" },
+    { SRS_PDU_RES_COMB_SIZE , "SRS_PDU_RES_COMB_SIZE" },
+    { SRS_PDU_RES_COMB_OFFSET , "SRS_PDU_RES_COMB_OFFSET" },
+    { SRS_PDU_RES_CYCLIC_OFFSET , "SRS_PDU_RES_CYCLIC_OFFSET" },
+    { SRS_PDU_RES_CYCLIC_SHIFT , "SRS_PDU_RES_CYCLIC_SHIFT" },
+    { SRS_PDU_RES_FREQ_POS , "SRS_PDU_RES_FREQ_POS" },
+    { SRS_PDU_RES_FREQ_SHIFT , "SRS_PDU_RES_FREQ_SHIFT" },
+    { SRS_PDU_RES_FREQ_HOPPING , "SRS_PDU_RES_FREQ_HOPPING" },
+    { SRS_PDU_RES_GROUP_SEQ_HOP , "SRS_PDU_RES_GROUP_SEQ_HOP" },
+    { SRS_PDU_RES_TX_COUNT , "SRS_PDU_RES_TX_COUNT" },
+    { 0, NULL }
+};
+static const value_string sub_error_TX_CORESET[] = {
+    { CORESET_PDU_INDEX , "CORESET_PDU_INDEX" },
+    { CORESET_BWP_LOC , "CORESET_BWP_LOC" },
+    { CORESET_BWP_BANDWIDTH , "CORESET_BWP_BANDWIDTH" },
+    { CORESET_BWP_CP , "CORESET_BWP_CP" },
+    { CORESET_FD_RES , "CORESET_FD_RES" },
+    { CORESET_START_SYM , "CORESET_START_SYM" },
+    { CORESET_DURATION , "CORESET_DURATION" },
+    { CORESET_REG_BUNDLE_SIZE , "CORESET_REG_BUNDLE_SIZE" },
+    { CORESET_CCE_MAP_TYPE , "CORESET_CCE_MAP_TYPE" },
+    { CORESET_INTERLEAVE_SIZE , "CORESET_INTERLEAVE_SIZE" },
+    { CORESET_SHIFT_INDEX , "CORESET_SHIFT_INDEX" },
+    { CORESET_NID , "CORESET_NID" },
+    { CORESET_PRECODE_GRAN , "CORESET_PRECODE_GRAN" },
+    { CORESET_DMRS_SUB_REF , "CORESET_DMRS_SUB_REF" },
+    { CORESET_N_PDCCH , "CORESET_N_PDCCH" },
+    { 0, NULL }
+};
+static const value_string sub_error_TX_PDCCH[] = {
+    { PDCCH_PDU_INDEX , "PDCCH_PDU_INDEX" },
+    { PDCCH_RNTI , "PDCCH_RNTI" },
+    { PDCCH_N_RNTI , "PDCCH_N_RNTI" },
+    { PDCCH_CCE_INDEX , "PDCCH_CCE_INDEX" },
+    { PDCCH_AGGREGATION_LEVEL , "PDCCH_AGGREGATION_LEVEL" },
+    { PDCCH_PAYLOAD_SIZE , "PDCCH_PAYLOAD_SIZE" },
+    { PDCCH_PAYLOAD , "PDCCH_PAYLOAD" },
+    { PDCCH_BETA_PDCCH , "PDCCH_BETA_PDCCH" },
+    { PDCCH_PRECODER_CYC_LEN , "PDCCH_PRECODER_CYC_LEN" },
+    { PDCCH_PRECODER_INDICES , "PDCCH_PRECODER_INDICES" },
+    { PDCCH_NCSI_PORT , "PDCCH_NCSI_PORT" },
+    { PDCCH_DIG_BF_INDICES , "PDCCH_DIG_BF_INDICES" },
+    { 0, NULL }
+};
+static const value_string sub_error_TX_SSB[] = {
+    { SSB_PDU_INDEX , "SSB_PDU_INDEX" },
+    { SSB_PHY_CELL_ID , "SSB_PHY_CELL_ID" },
+    { SSB_BETA_PSS , "SSB_BETA_PSS" },
+    { SSB_INDEX , "SSB_INDEX" },
+    { SSB_BCH_PAYLOAD , "SSB_BCH_PAYLOAD" },
+    { SSB_KSSB_TYPEA , "SSB_KSSB_TYPEA" },
+    { SSB_CRB_OFFSET , "SSB_CRB_OFFSET" },
+    { SSB_SUB_CARRIER_OFFSET , "SSB_SUB_CARRIER_OFFSET" },
+    { SSB_DIG_BF_METHOD , "SSB_DIG_BF_METHOD" },
+    { SSB_DIG_BF_CYCLIC_DELAY , "SSB_DIG_BF_CYCLIC_DELAY" },
+    { SSB_DIG_BF_BEAM_ID , "SSB_DIG_BF_BEAM_ID" },
+    { SSB_SS_RESOURCE_MAPPING_CASE , "SSB_SS_RESOURCE_MAPPING_CASE" },
+    { 0, NULL }
+};
+static const value_string sub_error_TX_PDSCH[] = {
+    { PDSCH_BWP_LOC , "PDSCH_BWP_LOC" },
+    { PDSCH_BWP_BANDWIDTH , "PDSCH_BWP_BANDWIDTH" },
+    { PDSCH_BWP_CP , "PDSCH_BWP_CP" },
+    { PDSCH_TB_SIZE , "PDSCH_TB_SIZE" },
+    { PDSCH_TB_SIZE_LBRM_BYTES , "PDSCH_TB_SIZE_LBRM_BYTES" },
+    { PDSCH_RV_INDEX , "PDSCH_RV_INDEX" },
+    { PDSCH_TARGET_CODE_RATE , "PDSCH_TARGET_CODE_RATE" },
+    { PDSCH_QAM_ORDER , "PDSCH_QAM_ORDER" },
+    { PDSCH_DATA_PDU_INDEX , "PDSCH_DATA_PDU_INDEX" },
+    { PDSCH_REF_POINT , "PDSCH_REF_POINT" },
+    { PDSCH_BETA_PDSCH , "PDSCH_BETA_PDSCH" },
+    { PDSCH_DMRS_SYM_POS , "PDSCH_DMRS_SYM_POS" },
+    { PDSCH_DMRS_CONFIG_TYPE , "PDSCH_DMRS_CONFIG_TYPE" },
+    { PDSCH_DMRS_SCRAMBLING_ID , "PDSCH_DMRS_SCRAMBLING_ID" },
+    { PDSCH_DMRS_N_SCID , "PDSCH_DMRS_N_SCID" },
+    { PDSCH_DMRS_CDM_GROUP , "PDSCH_DMRS_CDM_GROUP" },
+    { PDSCH_DMRS_PORT , "PDSCH_DMRS_PORT" },
+    { PDSCH_DATA_SCR_NID , "PDSCH_DATA_SCR_NID" },
+    { PDSCH_DATA_SCR_N_RNTI , "PDSCH_DATA_SCR_N_RNTI" },
+    { PDSCH_ALLOC_RB_BITMAP , "PDSCH_ALLOC_RB_BITMAP" },
+    { PDSCH_ALLOC_START_SYMBOL , "PDSCH_ALLOC_START_SYMBOL" },
+    { PDSCH_ALLOC_SYMBOL_LEN , "PDSCH_ALLOC_SYMBOL_LEN" },
+    { PDSCH_ALLOC_VRB_TO_PRB , "PDSCH_ALLOC_VRB_TO_PRB" },
+    { PDSCH_PTRS_PRESENT , "PDSCH_PTRS_PRESENT" },
+    { PDSCH_PTRS_TD , "PDSCH_PTRS_TD" },
+    { PDSCH_PTRS_FD , "PDSCH_PTRS_FD" },
+    { PDSCH_PTRS_RE_OFFSET , "PDSCH_PTRS_RE_OFFSET" },
+    { PDSCH_PTRS_BETA_PTRS , "PDSCH_PTRS_BETA_PTRS" },
+    { PDSCH_DIG_PRG_SIZE , "PDSCH_DIG_PRG_SIZE" },
+    { PDSCH_DIG_PRECODER_CYCLE_LEN , "PDSCH_DIG_PRECODER_CYCLE_LEN" },
+    { PDSCH_DIG_PRE_CODE_INDICES , "PDSCH_DIG_PRE_CODE_INDICES" },
+    { PDSCH_DIG_CSI_RS_PORT , "PDSCH_DIG_CSI_RS_PORT" },
+    { PDSCH_DIG_INDICES , "PDSCH_DIG_INDICES"},
+    { PDSCH_CBG_GET_TB_CRC , "PDSCH_CBG_GET_TB_CRC" },
+    { PDSCH_CBG_IS_LAST_CB_PRESENT , "PDSCH_CBG_IS_LAST_CB_PRESENT" },
+    { PDSCH_CBG_IS_INLINE_TB_CRC , "PDSCH_CBG_IS_INLINE_TB_CRC" },
+    { PDSCH_CBG_TB_CRC , "PDSCH_CBG_TB_CRC" },
+    { PDSCH_MU_MIMO_NUM_USERS , "PDSCH_MU_MIMO_NUM_USERS" },
+    { PDSCH_MU_MIMO_USER_INDEX , "PDSCH_MU_MIMO_USER_INDEX" },
+    { PDSCH_RM_NUM_SSB , "PDSCH_RM_NUM_SSB" },
+    { PDSCH_RM_SSB , "PDSCH_RM_SSB" },
+    { PDSCH_RM_NUM_CORESET_PDCCH , "PDSCH_RM_NUM_CORESET_PDCCH" },
+    { PDSCH_RM_NUM_CSIRS , "PDSCH_RM_NUM_CSIRS"},
+    { PDSCH_RM_CSIRS , "PDSCH_RM_CSIRS"},
+    { PDSCH_RM_CORESET_PDCCH , "PDSCH_RM_CORESET_PDCCH"},
+    { 0, NULL }
+};
+static const value_string sub_error_TX_CSIRS[] = {
+    { CSI_RS_PDU_INDEX , "CSI_RS_PDU_INDEX" },
+    { CSI_RS_NCSID , "CSI_RS_NCSID" },
+    { CSI_RS_TYPE , "CSI_RS_TYPE" },
+    { CSI_RS_START_RB , "CSI_RS_START_RB" },
+    { CSI_RS_NUM_RB , "CSI_RS_NUM_RB" },
+    { CSI_RS_DENSITY , "CSI_RS_DENSITY" },
+    { CSI_RS_CDM_TYPE , "CSI_RS_CDM_TYPE" },
+    { CSI_RS_BETA_CSI_RS_SS , "CSI_RS_BETA_CSI_RS_SS" },
+    { CSI_RS_FREQ_START_LOC , "CSI_RS_FREQ_START_LOC" },
+    { CSI_RS_TIME_START_LOC , "CSI_RS_TIME_START_LOC" },
+    { CSI_RS_PORT , "CSI_RS_PORT" },
+    { CSI_RS_DIG_BF_INDES , "CSI_RS_DIG_BF_INDES" },
+    { 0, NULL }
+};
 static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_IPTAR_NULL , "FAPI_E_PHY_IPTAR_NULL" },
     { FAPI_E_PHY_MAX_POLAR_DEC_EXCEED, "FAPI_E_PHY_MAX_POLAR_DEC_EXCEED"},
@@ -300,7 +856,7 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_INVALID_CMD_PDU , "FAPI_E_PHY_INVALID_CMD_PDU" },
     { FAPI_E_PHY_MAX_POLAR_ENC_EXCEED , "FAPI_E_PHY_MAX_POLAR_ENC_EXCEED" },
     { FAPI_E_DUPLICATE_MSG , "FAPI_E_DUPLICATE_MSG" },
-    { FAPI_E_PHY_PRACH_CONFIG_BITMASK , "FAPI_E_PHY_PRACH_CONFIG_BITMASK" },
+    { FAPI_E_PHY_PRACH_CONFIG , "FAPI_E_PHY_PRACH_CONFIG" },
     { FAPI_E_PHY_PRACH_ERROR_BITMASK , "FAPI_E_PHY_PRACH_ERROR_BITMASK" },
     { FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F0_SLOT_EXCEED" },
     { FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED , "FAPI_E_PHY_PUCCH_F2_SLOT_EXCEED" },
@@ -309,13 +865,42 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED , "FAPI_E_PHY_PUSCH_UCI_SLOT_MAX_EXCEED" },
     { FAPI_E_PHY_PUSCH_DFTS_CONFIG , "FAPI_E_PHY_PUSCH_DFTS_CONFIG" },
     { FAPI_E_PHY_PUSCH_INVALID_PDU , "FAPI_E_PHY_PUSCH_INVALID_PDU" },
+    { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
+    { FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU , "FAPI_E_PHY_PUSCH_INVALID_PTRS_PDU" },
+    { FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX , "FAPI_E_PHY_PUSCH_UL_PDU_MU_MIMO_INDEX" },
+    { FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG , "FAPI_E_PHY_PUSCH_UL_INVALID_MU_MIMO_CONFIG" },
     { FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDSCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED , "FAPI_E_PHY_PDSCH_TB_PER_SLOT_EXCEED" },
-    { FAPI_E_PHY_PUSCH_HARQ_RT_PDU , "FAPI_E_PHY_PUSCH_HARQ_RT_PDU" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC , "FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START , "FAPI_E_PHY_PDSCH_MU_MIMO_BWP_LOC_RB_START" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM , "FAPI_E_PHY_PDSCH_MU_MIMO_RB_NUM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM , "FAPI_E_PHY_PDSCH_MU_MIMO_START_SYM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM , "FAPI_E_PHY_PDSCH_MU_MIMO_NUM_SYM" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS , "FAPI_E_PHY_PDSCH_MU_MIMO_DMRS_SYM_POS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP , "FAPI_E_PHY_PDSCH_MU_MIMO_CDM_GROUP" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET , "FAPI_E_PHY_PDSCH_MU_MIMO_UE1_DMRS_PORTS_BIT_SET" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET , "FAPI_E_PHY_PDSCH_MU_MIMO_UE2_DMRS_PORTS_BIT_SET" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN , "FAPI_E_PHY_PDSCH_MU_MIMO_PRECODER_CYC_LEN" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS , "FAPI_E_PHY_PDSCH_MU_MIMO_UE1_CSIRS_PORTS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS , "FAPI_E_PHY_PDSCH_MU_MIMO_UE2_CSIRS_PORTS" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER , "FAPI_E_PHY_PDSCH_MU_MIMO_RM_USER" },
+    { FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX , "FAPI_E_PHY_PDSCH_DL_PDU_MU_MIMO_INDEX" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING , "FAPI_E_PHY_PDSCH_MU_MIMO_PAIRING" },
+    { FAPI_E_PHY_PDSCH_SSB_OVERLAP , "FAPI_E_PHY_PDSCH_SSB_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_CSIRS_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP , "FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
+    { FAPI_E_PHY_SSB_CSIRS_OVERLAP , "FAPI_E_PHY_SSB_CSIRS_OVERLAP" },
     { FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED , "FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R , "FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R" },
     { FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED , "FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED , "FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED , "FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED" },
+    { FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED , "FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP , "FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP" },
     { 0, NULL }
 };
 static const value_string pie_e_header_fragment_string[] = {
@@ -383,6 +968,8 @@ static const value_string fapi_msg_header_string[] = {
     {ULSCH_Decode_indication,"ULSCH_Decode_indication"},
     {RACH_IND, "Rach_Ind"},
     {FAPI_E_INFRA_CONTROL_CMD, "FAPI_E_INFRA_CONTROL_CMD"},
+    {FAPI_E_INTRUSIVE_CAL_REQ, "FAPI_E_INTRUSIVE_CAL_REQ"},
+    {FAPI_E_INTRUSIVE_CAL_RSP, "FAPI_E_INTRUSIVE_CAL_RSP"},
     { 0, NULL }
 };
 /* FAPI Error Codes */
@@ -396,6 +983,10 @@ static const value_string fapi_msg_error_codes_string[] = {
     {MSG_INVALID_SFN    , "MSG_INVALID_SFN"},
     {MSG_HI_ERR         , "MSG_HI_ERR"},
     {MSG_TX_ERR         , "MSG_TX_ERR"},
+    {PDSCH_MU_MIMO_NUM_USERS    , "PDSCH_MU_MIMO_NUM_USERS"},
+    {PDSCH_MU_MIMO_USER_INDEX   , "PDSCH_MU_MIMO_USER_INDEX"},
+    {PDSCH_PTRS_PRESENT         , "PDSCH_PTRS_PRESENT"},
+    {PDSCH_DIG_PRECODER_CYCLE_LEN , "PDSCH_DIG_PRECODER_CYCLE_LEN"},
     // vendor specific error types will start at an offset of 200
     {GLOB_PARAM_ERR     , "GLOB_PARAM_ERR"},
     {N_PDU_LIMIT_SURPASSED, "N_PDU_LIMIT_SURPASSED"},
@@ -450,6 +1041,8 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {6      , "FAPI_E_MSG_INVALID_SFN"},
     {7      , "FAPI_E_MSG_UL_DCI_ERR"},
     {8      , "FAPI_E_MSG_TX_ERR"},
+    {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
+    {11     , "FAPI_E_MSG_CAL_ONGOING"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -1235,6 +1828,14 @@ static const value_string FAPI_E_RX_PDU_TYPEs[] = {
     { 5, "DUPLICATE" },
     { 0, NULL }
 };
+static const value_string FAPI_E_PUSCH_SUB_INDEX[] = {
+    { 0, "FAPI_E_PUSCH_DECODER_PDU" },
+    { 1, "FAPI_E_PUSCH_UCI_PDU" },
+    { 2, "FAPI_E_PUSCH_PTRS_PDU" },
+    { 3, "FAPI_E_DFTS_OFDM_PDU" },
+    { 65535, "INVALID_VALUE" },
+    { 0, NULL }
+};
 static const value_string DUPLICATE_ERROR[] = {
     { 0, "FAPI_E_CORESET_CMD" },
     { 1, "FAPI_E_SSB_CMD" },
@@ -1330,6 +1931,14 @@ static const enum_val_t global_fapi_sdk_duplex_mode_enum[] =
     { "TDD", "TDD", TDD_RADIO},
     { NULL, NULL, 0},
 };
+static gint global_version = 1;
+static const enum_val_t global_version_enum[] =
+{
+    { "1.6", "1.6", 1},
+    { "1.7", "1.7", 2},
+    { "3.1", "3.1", 3},
+    { NULL, NULL, 0},
+};
 /* Preferences bool to control whether or not to dissect 3 new fields in release 10: DL_DCI:associated UL, CSI Size req field; UL_DCI: trans_mode */
 static gboolean global_fapi_sdk_dissect_rel10_dci_fields = TRUE;
 /* Wireshark ID of the DAN LTE SDK protocol */
@@ -1356,6 +1965,7 @@ static gint hf_fapi_sdk_pi_e_header_new_seq = -1;
 static gint hf_fapi_sdk_pi_e_header_padding = -1;
 static gint hf_fapi_sdk_pi_e_header_timestamp = -1;
 static gint hf_fapi_sdk_pi_e_header_sector_id = -1;
+static gint nCells=-1;
 /* FAPI msg header */
 static gint hf_fapi_sdk_msg_header_type = -1;
 static gint hf_fapi_sdk_msg_header_len_ven = -1;
@@ -1369,29 +1979,34 @@ static gint hf_fapi_sdk_msg_header_len_phylen=-1;
 /* FAPI msg header ends */
 static gint dlPtrsPresent=-1;
 static gint dlDataPduIndex=-1;
+static gint dlDataPduIndex_data=-1;
 static gint PDUcount=-1;
 static gint dlDataPduLength=-1;
 static gint dlDataPduBytes=-1;
 //5G
 static gint PNF_CAPABILITY_RSP_error_code =-1;
 static gint PNF_CAPABILITY_RSP_num_TLV =-1;
-static gint ssPbchMultipleCarriersInABand = -1;
 static gint multipleCellSsPbchsInACarrier = -1;
 static gint ssPbchDigitalBfTechniques= -1;
 static gint prachLongFormats=-1;
 static gint prachShortFormats=-1;
 static gint prachRestrictedSets=-1;
-static gint prachMultipleCarriersInABand=-1;
-static gint numberOfPrachSlotsAllowedIna60kHzSlot=-1;
+static gint lra=-1;
+static gint minSeparationBetweenPrachSlots=-1;
 static gint nSsPbchsPerRachOccasion=-1;
-static gint phy_prach_ncs=-1;
+static gint phy_prach_ncs_short=-1;
+static gint phy_prach_ncs_long=-1;
 static gint cceMappingType  =-1;
+static gint maxNumInterleavedCoresetsPerCarrier=-1;
+static gint timeFreqResourceOverlappingAmongCoresets=-1;
+static gint numPdcchsInterleavedCoreset=-1;
 static gint coresetOutsideFirst3OfdmSymsOfSlot=-1;
 static gint coresetNonContigFreqDomainAlloc=-1;
 static gint precoderGranularityCoreset=-1;
 static gint pdcchMuMimo=-1;
 static gint pdcchPrecoderCycling=-1;
 static gint maxPdcchPrecoderCycleLength=-1;
+static gint pdcchDigitalBeamforming=-1;
 static gint pucchFormats=-1;
 static gint pucchIntraslotFreqHopping=-1;
 static gint pucchInterslotFreqHopping=-1;
@@ -1399,31 +2014,38 @@ static gint twoSybmolShortFormat=-1;
 static gint pucchGroupHopping=-1;
 static gint pucchNrofSlots=-1;
 static gint pucchMultiplexingUe=-1;
+static gint pucchmaxnummultiplexingues=-1;
 static gint additionalDmrs=-1;
 static gint pi2Bpsk=-1;
 static gint pnftype=-1;
 static gint pnfsize=-1;
 static gint pdschMappingTypes=-1;
 static gint pdschAllocationTypes=-1;
-static gint pdschMuMimoOverlap=-1;
+static gint pdschMuMimoTimeFreqResources=-1;
 static gint pdschVrbToPrbMapping=-1;
+static gint pdschCdmDmrsPortsOfMuMimoUsers=-1;
 static gint pdschAggregationFactor=-1;
 static gint pdschCbg=-1;
 static gint pdschDmrsConfigTypes=-1;
 static gint pdschDmrsMaxLength=-1;
 static gint pdschDmrsAdditionalPos=-1;
 static gint pdschDataInDmrsSymbols=-1;
+static gint pdschMaxPtrsPorts=-1;
+static gint pdschSuMimoPrecoding=-1;
+static gint pdschMuMimoPrecoding=-1;
+static gint pdschSuMimoDigitalBeamforming=-1;
+static gint pdschMuMimoDigitalBeamforming=-1;
 static gint preemptionSupport=-1;
 static gint pdschNonSlotSupport=-1;
 static gint pdschPrecoderCycling=-1;
 static gint maxPdschPrecoderCycleLength=-1;
-static gint uciMuxUlschInPusch=-1;
-static gint uciOnlyPusch=-1;
-static gint harqAckNackInUciOnPusch=-1;
+static gint puschUlschUciMux=-1;
 static gint puschDataInDmrsSymbols=-1;
 static gint maxDigBfTableEntries=-1;
 static gint pdschCsirsTimeFrequencyOverlap=-1;
 static gint pdschPdcchTimeFrequencyOverlap=-1;
+static gint dlChannelTimeFreqMux=-1;
+static gint ulChannelTimeFreqMux=-1;
 static gint pdschSspbchTimeFrequencyOverlap=-1;
 static gint puschPrecodingType=-1;
 static gint puschFrequencyHopping=-1;
@@ -1433,13 +2055,17 @@ static gint puschDmrsAdditionalPos=-1;
 static gint puschCbg=-1;
 static gint puschMappingTypes=-1;
 static gint puschAllocationTypes=-1;
-static gint puschMuMimoOverlap=-1;
-static gint puschVrbToPrbMapping=-1;
+static gint puschMuMimoTimeFreqResources=-1;
 static gint puschAggregationFactor=-1;
 static gint puschLbrm=-1;
+static gint numUlDataPduIndexMuMimo=-1;
+static gint ulDataPduIndexMuMimo=-1;
+
 static gint puschMaxPtrsPorts=-1;
-static gint cdmDmrsPortsOfMuMimoUsers=-1;
-static gint puschNonSlotSupport=-1;
+static gint puschcdmDmrsPortsOfMuMimoUsers=-1;
+static gint csirsDigitalBeamforming=-1;
+static gint csirsconfigsupport=-1;
+static gint csirsPduIndex=-1;
 static gint srsSupport=-1;
 static gint freqHoppingSupport=-1;
 static gint groupHoppingSupport=-1;
@@ -1449,7 +2075,7 @@ static gint Cp=-1;
 static gint ssPbchRmsiMuxPatterns=-1;
 static gint sulSupport=-1;
 static gint supportedUserMuxSchemesInSlot=-1;
-static gint dynamicSlotFormatSupport=-1;
+
 static gint nBandCombinations=-1;
 static gint nBands=-1;
 static gint bandList=-1;
@@ -1462,15 +2088,21 @@ static gint  nFeatureSetPerBand=-1;
 static gint  nFeatureSetCombinations=-1;
 static gint  supportedSubcarrierSpacingsDl=-1;
 static gint  supportedBandwidthDl=-1;
-static gint  maxNumberMimoLayersPdsch=-1;
+static gint  maxNumberMimoLayersPdschSuMimo=-1;
+static gint  maxNumberMimoLayersPdschMuMimo=-1;
 static gint  supportedModulationOrderDl=-1;
 static gint  maxMuMimoUsersDl=-1;
 static gint  supportedSubcarrierSpacingsUl=-1;
 static gint  supportedBandwidthUl=-1;
-static gint  maxNumberMimoLayersNonCbPusch=-1;
+static gint  maxNumberMimoLayersPuschSuMimo=-1;
+static gint  maxNumberMimoLayersPuschMuMimo=-1;
+
 static gint  supportedModulationOrderUl=-1;
 static gint  dftsOfdmSupport=-1;
 static gint  maxMuMimoUsersUl=-1;
+static gint  nFeatureSets=-1;
+static gint  featureSetItemIds=-1;
+static gint  nFeatureSetItems=-1;
 static gint  featureSetDownlinkId=-1;
 static gint  featureSetUplinkId=-1;
 static gint  nTrxus=-1;
@@ -1484,6 +2116,7 @@ static gint  UintraBandFreqSeparationUl=-1;
 static gint  UmaxTotalBw=-1;
 static gint  CnBands=-1;
 static gint  featureSetPerBandIds=-1;
+static gint  nFeatureSetsPerBand=-1;
 //ssPbch
 static gint  maxSsbsPerCarrierPerCellInBurst=-1;
 static gint  minSsPbchBurstPeriodicity=-1;
@@ -1491,7 +2124,8 @@ static gint  maxSsPbchBlocksPerSlot=-1;
 //Prach
 static gint  maxPrachFdOccasionsInASlot=-1;
 static gint  maxPrachFdOccasionsInASlotPerCarrier=-1;
-static gint  maxRootSequencesPerSlotPerFd=-1;
+static gint  maxRootSequencesPerSlotPerFdLong=-1;
+static gint  maxRootSequencesPerSlotPerFdShort=-1;
 static gint  supportedSubcarrierSpacingsPrachShort=-1;
 static gint  supportedSubcarrierSpacingsPrachLong=-1;
 static gint  N5=-1;
@@ -1499,13 +2133,17 @@ static gint  prachConfigIdx=-1;
 static gint  cp1=-1;
 //pdcch
 static gint  maxPdcchsPerSlot=-1;
+static gint  maxPdcchsPerSymbol=-1;
 //pucch
+static gint  pucchUciMaxK=-1;
+static gint  pucchUciMaxN=-1;
 static gint  pucchPolarMaxK=-1;
 static gint  pucchPolarMaxN=-1;
 static gint  pucchUciMaxE=-1;
 static gint  maxPucchsPerSlot=-1;
 static gint  betaPdcchRange=-1;
 static gint  betaPdschRange=-1;
+static gint  maxPucchsAllFormatsPerSlot=-1;
 static gint  P2=-1;
 //pdsch
 static gint  maxPdschHarqProcesses=-1;
@@ -1520,6 +2158,13 @@ static gint  maxUciOnlyPuschs=-1;
 static gint  puschUciMaxK=-1;
 static gint  puschUciMaxN=-1;
 static gint  puschUciMaxE=-1;
+static gint  puschUciSimplexMaxE=-1;
+static gint  maxNumCsiPart1ParamsForPart2Length=-1;
+static gint  maxAllocatedPuschBwPerSlot=-1;
+static gint  maxPuschs=-1;
+
+static gint  maxNumCsiimPdusPerCarrier=-1;
+static gint  csirsBwRestriction=-1;
 static gint  N41=-1;
 static gint  N42=-1;
 static gint  P1=-1;
@@ -1528,9 +2173,19 @@ static gint  maxDurationWithinReTxInSlots=-1;
 //csiRs
 static gint  maxNumPortsCsirsTxPerSymbol=-1;
 static gint  maxNumAggrPortsCsirsTxPerSlot=-1;
+static gint  maxNumPortsCsirsTxPerCarrier=-1;
+static gint  maxNumPortsTrsTxPerCarrier=-1;
+static gint  maxNumPortsTrsTxPerSlot=-1;
+static gint  maxNumCsirsConfigsPerCarrier=-1;
+static gint  maxNumTrsConfigsPerCarrier=-1;
+static gint  maxNumCsiimPdusPerSlot=-1;
+static gint  dlChannelPerPduWeight=-1;
+static gint  maxDlChannelWeightedSumPerSymbol=-1;
+
 //Srs
 static gint  maxNumPortsPerUe=-1;
 static gint  maxNumSymbolsPerUe=-1;
+static gint  maxNumSymbolsPerSlot=-1;
 static gint  maxNumRepetitionsPerUe=-1;
 static gint  maxNumAggrPortsPerUe=-1;
 static gint  maxNumAggrPortsPerSlot=-1;
@@ -1538,25 +2193,45 @@ static gint  maxNumAggrPortsPerSlot=-1;
 static gint  dlusersPerSlot=-1;
 static gint  ulusersPerSlot=-1;
 static gint  maxNumPolarDecodesPerSlot=-1;
-static gint  maxNumCsiReportsPerSlot=-1;
+static gint  maxNumRmDecodesPerSlot=-1;
+static gint  maxNumCsiReportsPerPuschPdu=-1;
+static gint  maxNumTotalPdcchPdschPdu=-1;
+static gint  scenarioSpecificPhyParamtersDlIds=-1;
+static gint  scenarioSpecificPhyParamtersUlIds=-1;
+//Scenario Specific DL and UL Phy Params
+static gint index=-1;
+static gint frameDuplexType=-1;
+static gint numTxPort=-1;
+static gint numRxPort=-1;
+static gint maxNumUlCc=-1;
+static gint maxNumDlCc=-1;
+static gint ulUsersPerSlot=-1;
+static gint dlUsersPerSlot=-1;
+static gint maxObw=-1;
+static gint maxNumTotalPdcchPdschSymbol=-1;
+static gint nScenarioSpecificPhyParametersDl=-1;
+static gint nScenarioSpecificPhyParametersUl=-1;
 //pnf_confgi_req
 static gint pnf_tag=-1;
 static gint pnf_length=-1;
 static gint tag=-1;
+static gint featureCombinationId=-1;
+static gint featureSetPerBandIndex=-1;
 static gint length=-1;
 static gint carrier_tag=-1;
 static gint carrier_length=-1;
 static gint numPhyConfig=-1;
+static gint duplexType=-1;
+static gint frequencyRange=-1;
+static gint subcarrierSpacing=-1;
 static gint phyId=-1;
 static gint nCarriers=-1;
-static gint nCells=-1;
 static gint cellConfig=-1;
 static gint downlinkBandwidth=-1;
 static gint downlinkFrequency=-1;
 static gint downlinkGridStart=-1;
 static gint downlinkGridSize=-1;
 static gint uplinkBandwidth=-1;
-static gint pnfPhyIndex=-1;
 static gint uplinkFrequency=-1;
 static gint uplinkGridStart=-1;
 static gint uplinkGridSize=-1;
@@ -1564,7 +2239,15 @@ static gint uplinkFrequencyShift7p5khz=-1;
 static gint referenceSsPbchPower=-1;
 static gint BFtag=-1;
 static gint BFlength=-1;
+static gint TddCfgtag=-1;
+static gint TddCfglength=-1;
 static gint BFnumEntries=-1;
+static gint transmissionPeriodicity=-1;
+static gint numDownlinkSlots=-1;
+static gint numDownlinkSymbols=-1;
+static gint numUplinkSlots=-1;
+static gint numUplinkSymbols=-1;
+static gint nTddUlDlPatterns=-1;
 static gint numRows=-1;
 static gint numColumns=-1;
 static gint digBeamValReal=-1;
@@ -1606,8 +2289,9 @@ static gint  Num_PDU_TLVs=-1;
 static gint  pduType=-1;
 static gint  pduLength=-1;
 static gint  bandwidthPart=-1;
+static gint  dlSymbolBitmask=-1;
+static gint  ulSymbolBitmask=-1;
 static gint  frequencyDomainResources=-1;
-//static gint  startSymbol=-1;
 static gint  duration =-1;
 static gint  regBundleSize=-1;
 static gint  cceRegMappingType=-1;
@@ -1617,19 +2301,22 @@ static gint  precoderGranularity=-1;
 static gint  nId=-1;
 static gint  txnId=-1;
 static gint  nId1=-1;
+static gint  nIdPdcch=-1;
+static gint  coresetPduIndex=-1;
 static gint  dmrsSubcarrier0Reference=-1;
 static gint  nPdcch=-1;
 static gint  pdcch=-1;
 static gint  rnti=-1;
 static gint  nRnti=-1;
 static gint  cceIndex=-1;
+static gint  pdcchPduIndex=-1;
 static gint  aggegrationLevel=-1;
 static gint  payloadSizeInBits=-1;
 static gint  payload=-1;
 static gint  betaPdcch=-1;
 static gint  cycleLength=-1;
 static gint  nCsiRsPorts=-1;
-//static gint  precoderIndices=-1;
+static gint  ssbPduIndex=-1;
 static gint  physCellId=-1;
 static gint  digBfIndices=-1;
 static gint  betaPss=-1;
@@ -1638,6 +2325,7 @@ static gint  bchPayload=-1;
 static gint  msbOfKssbInSspbchTypeA=-1;
 static gint  ssbCrbOffset=-1;
 static gint  ssbSubCarrierOffset=-1;
+static gint  ssResourceMappingCase=-1;
 static gint  digBfMethod=-1;
 static gint  digBfCyclicDelay=-1;
 static gint  digBfBeamIndex=-1;
@@ -1650,11 +2338,13 @@ static gint  ucyclicPrefix=-1;
 static gint  ubandwidthPart=-1;
 static gint  uqamModOrder=-1;
 static gint  uinitialCodeRate=-1;
+static gint  ulDataPduIdx=-1;
 static gint  unRnti=-1;
 static gint  ulDataScramblingId=-1;
 static gint  ulDmrsSymPositions=-1;
 static gint  ulDmrsConfigType=-1;
 static gint  ulDmrsScramblingId =-1;
+static gint  csiRsPduIndex =-1;
 static gint  unScid =-1;
 static gint  ulDmrsCdmGroupsNoData=-1;
 static gint  ulDmrsPorts=-1;
@@ -1667,6 +2357,7 @@ static gint  uuplinkFrequencyShift7p5khz=-1;
 static gint  pduIndex=-1;
 static gint  bwp=-1;
 static gint  tbSizeBytes=-1;
+static gint  tbSizeLbrm=-1;
 static gint  tbSizeLbrmBytes=-1;
 static gint  rvIndex=-1;
 static gint  targetCodeRate=-1;
@@ -1681,14 +2372,25 @@ static gint  dlDmrsSymbPos=-1;
 static gint  dlDmrsConfigType=-1;
 static gint  dlDmrsScramblingId=-1;
 static gint  yonScid=-1;
+static gint  cdmGrpSpecificCinit=-1;
 static gint  numDmrsCdmGrpsNoData=-1;
 static gint  dmrsPorts=-1;
 static gint  erSFN=-1;
 static gint  erSlot=-1;
 static gint  ermsgId=-1;
 static gint  ererrorCode=-1;
-static gint  sub_error_code=-1;
-
+static gint  sub_error_code_PDSCH=-1;
+static gint  sub_error_code_PDCCH=-1;
+static gint  sub_error_code_SSB=-1;
+static gint  sub_error_code_CSIRS=-1;
+static gint  sub_error_code_CORESET=-1;
+static gint  sub_error_code_PUSCH=-1;
+static gint  sub_error_code_PUSCH_DEC=-1;
+static gint  sub_error_code_PUSCH_UCI=-1;
+static gint  sub_error_code_PUSCH_PTRS=-1;
+static gint  sub_error_code_SRS=-1;
+static gint  sub_error_code_PUCCH=-1;
+static gint  sub_error_code_PRACH=-1;
 static gint  duplicate_error=-1;
 static gint  pdu_index_error=-1;
 static gint  pdu_type_error=-1;
@@ -1696,12 +2398,14 @@ static gint  pdu_type_error1=-1;
 static gint  error_code=-1;
 static gint  error_value=-1;
 static gint  expected_value=-1;
-
 static gint  direction=-1;
 static gint  errnti=-1;
 static gint  pdu_type=-1;
+static gint  pdu_typeRX=-1;
+static gint  pdu_type_error_in=-1;
 static gint  pdu_type1=-1;
 static gint  pdu_sub_type=-1;
+static gint  pdu_sub_type_ul=-1;
 static gint  target_sfn=-1;
 static gint  current_sfn=-1;
 static gint  target_slot=-1;
@@ -1734,8 +2438,9 @@ static gint  betaOffsetCsi2=-1;
 static gint  csiPart2Indicator=-1;
 static gint  numCsiReports=-1;
 static gint  csiPart1BitLength=-1;
-static gint  riOffset=-1;
-static gint  riBitwidth=-1;
+static gint  numCsiPart1Params=-1;
+static gint  bitBitwidth=-1;
+static gint  bitOffset=-1;
 static gint  ulPtrs0ReOffset=-1;
 static gint  ulPtrs1ReOffset=-1;
 static gint  ulPtrs0DmrsPort=-1;
@@ -1751,6 +2456,7 @@ static gint  ulPtrsPreDftDensity=-1;
 static gint  ulPtrsTimeDensityTransformPrecoding=-1;
 static gint  csiPart2BitLength=-1;
 static gint  rbBitmap=-1;
+static gint  raType=-1;
 static gint  startSymbol=-1;
 static gint  symbolLength=-1;
 static gint  vrbToPrbMapping=-1;
@@ -1769,10 +2475,22 @@ static gint  getDlTbCrc=-1;
 static gint  IsLastCbPresent=-1;
 static gint  isInlineTbCrc=-1;
 static gint  dlTbCrc=-1;
+static gint  numDlDataPduIndexMuMimo=-1;
+static gint  dlDataPduIndexMuMimo=-1;
+static gint  numSsbPbchRateMatched=-1;
+static gint  ssbPbchPduIndex=-1;
+static gint  numCoresetPdcchRateMatched=-1;
+static gint  coresetPdcchPduIndex=-1;
+static gint  numCsiRsRateMatched=-1;
+static gint  csiRsPduIndex_rate_matching=-1;
+static gint  numCsiRsPunctured=-1;
+static gint  csiRsPduPuncturedIndex=-1;
+static gint  csiRsPduRateMatchedIndex=-1;
 static gint  nScid=-1;
 static gint  type=-1;
 static gint  startRb=-1;
 static gint  numRbs=-1;
+static gint  numRbs8=-1;
 static gint  Density=-1;
 static gint  cdmType=-1;
 static gint  betaCsirsSs=-1;
@@ -1866,6 +2584,10 @@ static gint  denumCb=-1;
 static gint  decbCrcStatus=-1;
 static gint  deulSnr=-1;
 static gint  detimingAdvance=-1;
+static gint  rssi=-1;
+static gint  nRxAntenna=-1;
+static gint  RxAntennaIndex=-1;
+static gint  perAntennaRSSI=-1;
 //
 //ULSCH_DATA
 static gint rxdhandle=-1;
@@ -1925,6 +2647,7 @@ static gint infra_numPdu=-1;
 static gint infra_tag=-1;
 static gint infra_length=-1;
 static gint infra_gpio=-1;
+static gint infra_num_gpio=-1;
 static gint infra_enable=-1;
 static gint infra_targetSfn=-1;
 static gint infra_targetSlot=-1;
@@ -1941,7 +2664,12 @@ static gint infra_slot2=-1;
 static gint infra_numerology2=-1;
 static gint infra_numDataBits=-1;
 static gint infra_data=-1;
-//
+static gint start_sfn=-1;
+static gint start_slot=-1;
+static gint num_slots=-1;
+static gint reply_before_numSlots=-1;
+static gint informBeforeNumSlots=-1;
+
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sf = -1;
