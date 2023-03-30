@@ -84,10 +84,16 @@ typedef enum
   RF_SET_THRESHOLDS_RSP    = 0x001E,
   RF_SET_DPD_PARAMS_REQ    = 0x001F,
   RF_SET_DPD_PARAMS_RSP    = 0x0020,
-  RF_READ_REG_REQ          = 0x0021,
-  RF_READ_REG_RSP          = 0x0022,
-  RF_WRITE_REG_REQ         = 0x0023,
-  RF_WRITE_REG_RSP         = 0x0024,
+  RF_TX_POWER_ACCURACY_THRESH_REQ    = 0x0021,
+  RF_TX_POWER_ACCURACY_THRESH_RSP    = 0x0022,
+  RF_CAL_TRGR_REQ          = 0x0023,
+  RF_CAL_TRGR_RSP          = 0x0024,
+  RF_CONFIG_REQ_V2         = 0x0025,
+  RF_CONFIG_RSP_V2         = 0x0026,
+  RF_READ_REG_REQ          = 0x0027,
+  RF_READ_REG_RSP          = 0x0028,
+  RF_WRITE_REG_REQ         = 0x0029,
+  RF_WRITE_REG_RSP         = 0x0030,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -143,7 +149,8 @@ static const value_string rfapi_status_string[] = {
   {0x00013 , "RF_ERR_TXMEAS_BUSY"},
   {0x00014 , "RF_ERR_SEND_MSG"},
   {0x00015 , "RF_ERR_REQ_IN_PROGRESS"},
-  {0x00016 , "RF_ERR_LAST"},
+  {0x00016 , "RF_ERR_FREQ_CLASHING"},
+  {0x00017 , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -176,6 +183,12 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_SET_THRESHOLDS_RSP, "RF_RF_SET_THRESHOLDS_RSP"},
   { RF_SET_DPD_PARAMS_REQ, "RF_RF_SET_DPD_PARAMS_REQ"},
   { RF_SET_DPD_PARAMS_RSP, "RF_RF_SET_DPD_PARAMS_RSP"},
+  { RF_TX_POWER_ACCURACY_THRESH_REQ, "RF_RF_TX_POWER_ACCURACY_THRESH_REQ"},
+  { RF_TX_POWER_ACCURACY_THRESH_RSP, "RF_RF_TX_POWER_ACCURACY_THRESH_RSP"},
+  { RF_CAL_TRGR_REQ, "RF_RF_CAL_TRGR_REQ"},
+  { RF_CAL_TRGR_RSP, "RF_RF_CAL_TRGR_RSP"},
+  { RF_CONFIG_REQ_V2, "RF_RF_CONFIG_REQ_V2"},
+  { RF_CONFIG_RSP_V2, "RF_RF_CONFIG_RSP_V2"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -235,6 +248,10 @@ static gint  band = -1;
 static gint  pathId1 = -1;
 static gint  bandwidth1 = -1;
 static gint  frequency1 = -1;
+static gint  frequencyRx = -1;
+static gint  frequencyTx = -1;
+static gint  rxPathBitmask = -1;
+static gint  txPathBitmask = -1;
 static gint  carrierId = -1;
 static gint  pathId2 = -1;
 static gint  pathId3 = -1;
@@ -320,7 +337,9 @@ static gint  maxPerformanceTemp = -1;
 static gint  minPerformanceTemp = -1;
 static gint  maxOperatingTemp = -1;
 static gint  minOperatingTemp = -1;
-
+static gint  calIdTrgr = -1;
+static gint  maxTxPowerTolerance = -1;
+static gint  minTxPowerTolerance = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
