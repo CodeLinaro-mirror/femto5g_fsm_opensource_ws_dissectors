@@ -1327,10 +1327,6 @@ void proto_register_fapi_sdk(void)
         { "pucchNrofSlots", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pucchNrofSlots",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
-        { &pucchMultiplexingUe,
-        { "pucchMultiplexingUe", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pucchMultiplexingUe",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
         { &pucchmaxnummultiplexingues,
         { "pucchmaxnummultiplexingues",
         "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pucchmaxnummultiplexingues",
@@ -1775,10 +1771,6 @@ void proto_register_fapi_sdk(void)
         { "N5", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.N5",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
-        { &maxPdcchsPerSymbol,
-        { "maxPdcchsPerSymbol", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxPdcchsPerSymbol",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
         { &maxPdcchsPerSlot,
         { "maxPdcchsPerSlot", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxPdcchsPerSlot",
         FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -1906,14 +1898,6 @@ void proto_register_fapi_sdk(void)
         { &maxPuschTransportBlocks,
         { "maxPuschTransportBlocks",
         "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxPuschTransportBlocks",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
-        { &maxUciOnlyPuschs ,
-        { "maxUciOnlyPuschs ", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxUciOnlyPuschs",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
-        { &maxPuschs ,
-        { "maxPuschs ", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxPuschs",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &maxAllocatedPuschBwPerSlot ,
@@ -2068,11 +2052,6 @@ void proto_register_fapi_sdk(void)
         { "maxObw ",
         "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxObw",
         FT_UINT16, BASE_DEC, NULL, 0x0,
-        NULL, HFILL } },
-        { &maxNumTotalPdcchPdschSymbol,
-        { "maxNumTotalPdcchPdschSymbol",
-        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxNumTotalPdcchPdschSymbol",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &maxNumPortsPerUe,
         { "maxNumPortsPerUe",
@@ -10363,10 +10342,6 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         proto_tree_add_uint(fapi_sdk_msg_dsc15, pucchNrofSlots, tvb, *plen, 1, val8);
         *plen += 1;
         received += 1;
-        val8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc15, pucchMultiplexingUe, tvb, *plen, 1, val8);
-        *plen += 1;
-        received += 1;
 
         for (i = 0; i < 5; i++)
         {
@@ -10921,20 +10896,11 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
             *plen += 1;
             received += 1;
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc19, maxPdcchsPerSymbol, tvb, *plen, 1, val8);
-            *plen += 1;
-            received += 1;
-            val8 = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc19, maxPdcchsPerSlot, tvb, *plen, 1, val8);
             *plen += 1;
             received += 1;
             val8 = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc19, maxPdschTransportBlocks, tvb, *plen, 1, val8);
-            *plen += 1;
-            received += 1;
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc19, maxNumTotalPdcchPdschSymbol,
-                   tvb, *plen, 1, val8);
             *plen += 1;
             received += 1;
             val8 = tvb_get_guint8(tvb, *plen);
@@ -11041,16 +11007,6 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
 
             val8 = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc20, maxPuschTransportBlocks ,
-                    tvb, *plen, 1, val8);
-            *plen += 1;
-
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc20, maxUciOnlyPuschs ,
-                    tvb, *plen, 1, val8);
-            *plen += 1;
-
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc20, maxPuschs ,
                     tvb, *plen, 1, val8);
             *plen += 1;
 

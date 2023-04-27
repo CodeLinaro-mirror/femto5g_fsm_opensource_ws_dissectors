@@ -2013,7 +2013,6 @@ static gint pucchInterslotFreqHopping=-1;
 static gint twoSybmolShortFormat=-1;
 static gint pucchGroupHopping=-1;
 static gint pucchNrofSlots=-1;
-static gint pucchMultiplexingUe=-1;
 static gint pucchmaxnummultiplexingues=-1;
 static gint additionalDmrs=-1;
 static gint pi2Bpsk=-1;
@@ -2133,7 +2132,6 @@ static gint  prachConfigIdx=-1;
 static gint  cp1=-1;
 //pdcch
 static gint  maxPdcchsPerSlot=-1;
-static gint  maxPdcchsPerSymbol=-1;
 //pucch
 static gint  pucchUciMaxK=-1;
 static gint  pucchUciMaxN=-1;
@@ -2154,14 +2152,12 @@ static gint  K3=-1;
 //pusch
 static gint  maxPuschHarqProcesses=-1;
 static gint  maxPuschTransportBlocks=-1;
-static gint  maxUciOnlyPuschs=-1;
 static gint  puschUciMaxK=-1;
 static gint  puschUciMaxN=-1;
 static gint  puschUciMaxE=-1;
 static gint  puschUciSimplexMaxE=-1;
 static gint  maxNumCsiPart1ParamsForPart2Length=-1;
 static gint  maxAllocatedPuschBwPerSlot=-1;
-static gint  maxPuschs=-1;
 
 static gint  maxNumCsiimPdusPerCarrier=-1;
 static gint  csirsBwRestriction=-1;
@@ -2208,7 +2204,6 @@ static gint maxNumDlCc=-1;
 static gint ulUsersPerSlot=-1;
 static gint dlUsersPerSlot=-1;
 static gint maxObw=-1;
-static gint maxNumTotalPdcchPdschSymbol=-1;
 static gint nScenarioSpecificPhyParametersDl=-1;
 static gint nScenarioSpecificPhyParametersUl=-1;
 //pnf_confgi_req
