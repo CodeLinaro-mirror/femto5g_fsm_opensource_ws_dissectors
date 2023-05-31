@@ -90,10 +90,13 @@ typedef enum
   RF_CAL_TRGR_RSP          = 0x0024,
   RF_CONFIG_REQ_V2         = 0x0025,
   RF_CONFIG_RSP_V2         = 0x0026,
-  RF_READ_REG_REQ          = 0x0027,
-  RF_READ_REG_RSP          = 0x0028,
-  RF_WRITE_REG_REQ         = 0x0029,
-  RF_WRITE_REG_RSP         = 0x0030,
+  RF_GET_RL_REQ            = 0x0027,
+  RF_GET_RL_RSP            = 0x0028,
+  RF_GET_RL_IND            = 0x0029,
+  RF_READ_REG_REQ          = 0x002A,
+  RF_READ_REG_RSP          = 0x002B,
+  RF_WRITE_REG_REQ         = 0x002C,
+  RF_WRITE_REG_RSP         = 0x002D,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -150,7 +153,11 @@ static const value_string rfapi_status_string[] = {
   {0x00014 , "RF_ERR_SEND_MSG"},
   {0x00015 , "RF_ERR_REQ_IN_PROGRESS"},
   {0x00016 , "RF_ERR_FREQ_CLASHING"},
-  {0x00017 , "RF_ERR_LAST"},
+  {0x00017 , "RF_ERR_HW_FAULT"},
+  {0x00018 , "RF_ERR_CAL_BUSY"},
+  {0x00019 , "RF_ERR_MEAS_FAILED"},
+  {0x0001A , "RF_ERR_RB_FILL_FAILED"},
+  {0x0001B , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -189,6 +196,9 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_CAL_TRGR_RSP, "RF_RF_CAL_TRGR_RSP"},
   { RF_CONFIG_REQ_V2, "RF_RF_CONFIG_REQ_V2"},
   { RF_CONFIG_RSP_V2, "RF_RF_CONFIG_RSP_V2"},
+  { RF_GET_RL_REQ, "RF_GET_RL_REQ"},
+  { RF_GET_RL_RSP, "RF_GET_RL_RSP"},
+  { RF_GET_RL_IND, "RF_GET_RL_IND"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -340,6 +350,12 @@ static gint  minOperatingTemp = -1;
 static gint  calIdTrgr = -1;
 static gint  maxTxPowerTolerance = -1;
 static gint  minTxPowerTolerance = -1;
+static gint  rlReqIdx = -1;
+static gint  txPathIdGetRl = -1;
+static gint  vswrFwdRSSIRl = -1;
+static gint  vswrRevRSSIRl = -1;
+static gint  sfnGetRl = -1;
+static gint  slotGetRl = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
