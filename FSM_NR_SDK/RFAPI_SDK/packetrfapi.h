@@ -1,5 +1,6 @@
 /* packetrfapi.h
 * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
+* Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -36,8 +37,9 @@
 #define htonll(x) ntohll(x)
 #define NUM_SYMBOLS_PER_SLOT          14
 #define MAX_ANTS_PER_LAYER             8
-#define MAX_TRX_DEVICES                8
+#define MAX_TRX_DEVICES               16
 #define MAX_NUM_LAYERS                 2
+#define MAX_NUM_BEAMS                512
 #define NUM_PARAMS_SET_BEAM            9
 #define NUM_PARAMS_GET_BEAM            9
 #define NUM_PARAMS_GET_WBRSSI          8
@@ -57,50 +59,56 @@
 
 typedef enum
 {
-  RF_SET_HW_CONFIG_REQ     = 0x0001,
-  RF_SET_HW_CONFIG_RSP     = 0x0002,
-  RF_GET_CAPABILITIES_REQ  = 0x0003,
-  RF_GET_CAPABILITIES_RSP  = 0x0004,
-  RF_START_REQ             = 0x0005,
-  RF_START_RSP             = 0x0006,
-  RF_STOP_REQ              = 0x0007,
-  RF_STOP_RSP              = 0x0008,
-  RF_CONFIG_REQ            = 0x0009,
-  RF_CONFIG_RSP            = 0x000a,
-  RF_ENABLE_REQ            = 0x000b,
-  RF_ENABLE_RSP            = 0x000c,
-  RF_DISABLE_REQ           = 0x000d,
-  RF_DISABLE_RSP           = 0x000e,
-  RF_SET_TX_POWER_REQ      = 0x000f,
-  RF_SET_TX_POWER_RSP      = 0x0010,
-  RF_SET_BEAM_TABLE_REQ    = 0x0011,
-  RF_SET_BEAM_TABLE_RSP    = 0x0012,
-  RF_GET_BEAM_TABLE_REQ    = 0x0013,
-  RF_GET_BEAM_TABLE_RSP    = 0x0014,
-  RF_LOAD_BEAM_REQ         = 0x0015,
-  RF_LOAD_BEAM_RSP         = 0x0016,
-  RF_TRX_DEVICE_CTRL_REQ   = 0x0017,
-  RF_TRX_DEVICE_CTRL_RSP   = 0x0018,
-  RF_SET_SLOT_CONFIG_REQ   = 0x0019,
-  RF_SET_SLOT_CONFIG_RSP   = 0x001a,
-  RF_ALARMS_IND            = 0x001d,
-  RF_SET_THRESHOLDS_REQ    = 0x0022,
-  RF_SET_THRESHOLDS_RSP    = 0x0023,
-  RF_RXAGC_CTRL_REQ        = 0x0026,
-  RF_RXAGC_CTRL_RSP        = 0x0027,
-  RF_GET_TEMPERATURE_REQ   = 0x0028,
-  RF_GET_TEMPERATURE_RSP   = 0x0029,
-  RF_GET_WBRSSI_REQ        = 0x002d,
-  RF_GET_WBRSSI_RSP        = 0x002e,
-  RF_GET_WBRSSI_IND        = 0x002f,
-  RF_GET_TSSI_REQ          = 0x0030,
-  RF_GET_TSSI_RSP          = 0x0031,
-  RF_GET_TSSI_IND          = 0x0032,
-  RF_TRX_DEV_REG_DATA_REQ  = 0x0033,
-  RF_TRX_DEV_REG_DATA_RSP  = 0x0034,
-  RF_GET_TX_POWER_REQ      = 0x0035,
-  RF_GET_TX_POWER_RSP      = 0x0036,
-  RF_GET_TX_POWER_IND      = 0x0037,
+  RF_SET_HW_CONFIG_REQ_V1    =  0x1001,
+  RF_SET_HW_CONFIG_RSP_V1    =  0x1002,
+  RF_GET_CAPABILITIES_REQ_V1 =  0x1003,
+  RF_GET_CAPABILITIES_RSP_V1 =  0x1004,
+  RF_START_REQ_V1            =  0x1005,
+  RF_START_RSP_V1            =  0x1006,
+  RF_STOP_REQ_V1             =  0x1007,
+  RF_STOP_RSP_V1             =  0x1008,
+  RF_CONFIG_REQ_V1           =  0x1009,
+  RF_CONFIG_RSP_V1           =  0x100a,
+  RF_ENABLE_REQ_V1           =  0x100b,
+  RF_ENABLE_RSP_V1           =  0x100c,
+  RF_DISABLE_REQ_V1          =  0x100d,
+  RF_DISABLE_RSP_V1          =  0x100e,
+  RF_SET_TX_POWER_REQ_V1     =  0x100f,
+  RF_SET_TX_POWER_RSP_V1     =  0x1010,
+  RF_SET_BEAM_TABLE_REQ_V1   =  0x1011,
+  RF_SET_BEAM_TABLE_RSP_V1   =  0x1012,
+  RF_GET_BEAM_TABLE_REQ_V1   =  0x1013,
+  RF_GET_BEAM_TABLE_RSP_V1   =  0x1014,
+  RF_LOAD_BEAM_REQ_V1        =  0x1015,
+  RF_LOAD_BEAM_RSP_V1        =  0x1016,
+  RF_ACTIVATE_REQ_V0         =  0x0017,
+  RF_ACTIVATE_RSP_V0         =  0x0018,
+  RF_SET_SLOT_CONFIG_REQ_V1  =  0x1019,
+  RF_SET_SLOT_CONFIG_RSP_V1  =  0x101a,
+  RF_ALARMS_IND_V1           =  0x101d,
+  RF_SET_THRESHOLDS_REQ_V1   =  0x1022,
+  RF_SET_THRESHOLDS_RSP_V1   =  0x1023,
+  RF_RXAGC_CONTROL_REQ_V1    =  0x1026,
+  RF_RXAGC_CONTROL_RSP_V1    =  0x1027,
+  RF_GET_TEMPERATURE_REQ_V1  =  0x1028,
+  RF_GET_TEMPERATURE_RSP_V1  =  0x1029,
+  RF_GET_NBRSSI_REQ_V0       =  0x002a,
+  RF_GET_NBRSSI_RSP_V0       =  0x002b,
+  RF_GET_NBRSSI_IND_V0       =  0x002c,
+  RF_GET_WBRSSI_REQ_V1       =  0x102d,
+  RF_GET_WBRSSI_RSP_V1       =  0x102e,
+  RF_GET_WBRSSI_IND_V1       =  0x102f,
+  RF_GET_TSSI_REQ_V1         =  0x1030,
+  RF_GET_TSSI_RSP_V1         =  0x1031,
+  RF_GET_TSSI_IND_V1         =  0x1032,
+  RF_GET_TX_POWER_REQ_V1     =  0x1035,
+  RF_GET_TX_POWER_RSP_V1     =  0x1036,
+  RF_GET_TX_POWER_IND_V1     =  0x1037,
+  RF_TEST_REQ_V1             =  0x1038,
+  RF_TEST_RSP_V1             =  0x1039,
+  RF_TEST_IND_V1             =  0x103a,
+  RF_GET_SW_STATE_REQ_V0     =  0x003b,
+  RF_GET_SW_STATE_RSP_V0     =  0x003c
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -195,52 +203,92 @@ static const value_string rfapi_status_string[] = {
 };
 
 static const value_string rfapi_msg_header_string[] = {
-  { RF_START_REQ, "RF_START_REQ"},
-  { RF_STOP_RSP, "RF_STOP_RSP"},
-  { RF_GET_CAPABILITIES_REQ, "RF_GET_CAPABILITIES_REQ"},
-  { RF_GET_CAPABILITIES_RSP, "RF_GET_CAPABILITIES_RSP"},
-  { RF_START_RSP, "RF_START_RSP"},
-  { RF_ENABLE_REQ, "RF_ENABLE_REQ"},
-  { RF_DISABLE_REQ, "RF_DISABLE_REQ"},
-  { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
-  { RF_SET_TX_POWER_REQ, "RF_SET_TX_POWER_REQ"},
-  { RF_CONFIG_REQ, "RF_CONFIG_REQ"},
-  { RF_SET_HW_CONFIG_REQ,"RF_SET_HW_CONFIG_REQ"},
-  { RF_STOP_REQ, "RF_STOP_REQ"},
-  { RF_SET_HW_CONFIG_RSP , "RF_SET_HW_CONFIG_RSP"},
-  { RF_CONFIG_RSP, "RF_CONFIG_RSP"},
-  { RF_SET_TX_POWER_RSP, "RF_SET_TX_POWER_RSP"},
-  { RF_DISABLE_RSP, "RF_DISABLE_RSP"},
-  { RF_ENABLE_RSP, "RF_ENABLE_RSP"},
-  { RF_LOAD_BEAM_REQ, "RF_LOAD_BEAM_REQ"},
-  { RF_LOAD_BEAM_RSP, "RF_LOAD_BEAM_RSP"},
-  { RF_TRX_DEVICE_CTRL_REQ, "RF_TRX_DEVICE_CTRL_REQ"},
-  { RF_TRX_DEVICE_CTRL_RSP, "RF_TRX_DEVICE_CTRL_RSP"},
-  { RF_SET_SLOT_CONFIG_REQ, "RF_SET_SLOT_CONFIG_REQ"},
-  { RF_SET_SLOT_CONFIG_RSP, "RF_SET_SLOT_CONFIG_RSP"},
-  { RF_SET_THRESHOLDS_REQ, "RF_SET_THRESHOLDS_REQ"},
-  { RF_SET_THRESHOLDS_RSP, "RF_SET_THRESHOLDS_RSP"},
-  { RF_SET_BEAM_TABLE_REQ, "RF_SET_BEAM_TABLE_REQ"},
-  { RF_SET_BEAM_TABLE_RSP, "RF_SET_BEAM_TABLE_RSP"},
-  { RF_GET_BEAM_TABLE_REQ, "RF_GET_BEAM_TABLE_REQ"},
-  { RF_GET_BEAM_TABLE_RSP, "RF_GET_BEAM_TABLE_RSP"},
-  { RF_RXAGC_CTRL_REQ, "RF_RXAGC_CTRL_REQ"},
-  { RF_RXAGC_CTRL_RSP, "RF_RXAGC_CTRL_RSP"},
-  { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
-  { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
-  { RF_GET_WBRSSI_REQ, "RF_GET_WBRSSI_REQ" },
-  { RF_GET_WBRSSI_RSP, "RF_GET_WBRSSI_RSP" },
-  { RF_GET_WBRSSI_IND, "RF_GET_WBRSSI_IND" },
-  { RF_GET_TSSI_REQ, "RF_GET_TSSI_REQ" },
-  { RF_GET_TSSI_RSP, "RF_GET_TSSI_RSP" },
-  { RF_GET_TSSI_IND, "RF_GET_TSSI_IND" },
-  { RF_TRX_DEV_REG_DATA_REQ, "RF_TRX_DEV_REG_DATA_REQ" },
-  { RF_TRX_DEV_REG_DATA_RSP, "RF_TRX_DEV_REG_DATA_RSP" },
-  { RF_ALARMS_IND, "RF_ALARM_IND" },
-  { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
-  { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
-  { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
+  { RF_START_REQ_V1, "RF_START_REQ"},
+  { RF_STOP_RSP_V1, "RF_STOP_RSP"},
+  { RF_GET_CAPABILITIES_REQ_V1, "RF_GET_CAPABILITIES_REQ"},
+  { RF_GET_CAPABILITIES_RSP_V1, "RF_GET_CAPABILITIES_RSP"},
+  { RF_START_RSP_V1, "RF_START_RSP"},
+  { RF_ENABLE_REQ_V1, "RF_ENABLE_REQ"},
+  { RF_DISABLE_REQ_V1, "RF_DISABLE_REQ"},
+  { RF_SET_TX_POWER_REQ_V1, "RF_SET_TX_POWER_REQ"},
+  { RF_CONFIG_REQ_V1, "RF_CONFIG_REQ"},
+  { RF_SET_HW_CONFIG_REQ_V1,"RF_SET_HW_CONFIG_REQ"},
+  { RF_STOP_REQ_V1, "RF_STOP_REQ"},
+  { RF_SET_HW_CONFIG_RSP_V1 , "RF_SET_HW_CONFIG_RSP"},
+  { RF_CONFIG_RSP_V1, "RF_CONFIG_RSP"},
+  { RF_SET_TX_POWER_RSP_V1, "RF_SET_TX_POWER_RSP"},
+  { RF_DISABLE_RSP_V1, "RF_DISABLE_RSP"},
+  { RF_ENABLE_RSP_V1, "RF_ENABLE_RSP"},
+  { RF_LOAD_BEAM_REQ_V1, "RF_LOAD_BEAM_REQ"},
+  { RF_LOAD_BEAM_RSP_V1, "RF_LOAD_BEAM_RSP"},
+  { RF_SET_SLOT_CONFIG_REQ_V1, "RF_SET_SLOT_CONFIG_REQ"},
+  { RF_SET_SLOT_CONFIG_RSP_V1, "RF_SET_SLOT_CONFIG_RSP"},
+  { RF_SET_THRESHOLDS_REQ_V1, "RF_SET_THRESHOLDS_REQ"},
+  { RF_SET_THRESHOLDS_RSP_V1, "RF_SET_THRESHOLDS_RSP"},
+  { RF_SET_BEAM_TABLE_REQ_V1, "RF_SET_BEAM_TABLE_REQ"},
+  { RF_SET_BEAM_TABLE_RSP_V1, "RF_SET_BEAM_TABLE_RSP"},
+  { RF_GET_BEAM_TABLE_REQ_V1, "RF_GET_BEAM_TABLE_REQ"},
+  { RF_GET_BEAM_TABLE_RSP_V1, "RF_GET_BEAM_TABLE_RSP"},
+  { RF_RXAGC_CONTROL_REQ_V1, "RF_RXAGC_CTRL_REQ"},
+  { RF_RXAGC_CONTROL_RSP_V1, "RF_RXAGC_CTRL_RSP"},
+  { RF_GET_TEMPERATURE_REQ_V1, "RF_RF_GET_TEMPERATURE_REQ"},
+  { RF_GET_TEMPERATURE_RSP_V1, "RF_RF_GET_TEMPERATURE_RSP"},
+  { RF_GET_WBRSSI_REQ_V1, "RF_GET_WBRSSI_REQ" },
+  { RF_GET_WBRSSI_RSP_V1, "RF_GET_WBRSSI_RSP" },
+  { RF_GET_WBRSSI_IND_V1, "RF_GET_WBRSSI_IND" },
+  { RF_GET_TSSI_REQ_V1, "RF_GET_TSSI_REQ" },
+  { RF_GET_TSSI_RSP_V1, "RF_GET_TSSI_RSP" },
+  { RF_GET_TSSI_IND_V1, "RF_GET_TSSI_IND" },
+  { RF_ALARMS_IND_V1, "RF_ALARM_IND" },
+  { RF_GET_TX_POWER_REQ_V1, "RF_GET_TX_POWER_REQ" },
+  { RF_GET_TX_POWER_RSP_V1, "RF_GET_TX_POWER_RSP" },
+  { RF_GET_TX_POWER_IND_V1, "RF_GET_TX_POWER_IND" },
+  { RF_ACTIVATE_REQ_V0, "RF_ACTIVATE_REQ" },
+  { RF_ACTIVATE_RSP_V0, "RF_ACTIVATE_RSP" },
+  { RF_GET_NBRSSI_REQ_V0, "RF_GET_NBRSSI_REQ" },
+  { RF_GET_NBRSSI_RSP_V0, "RF_GET_NBRSSI_RSP" },
+  { RF_GET_NBRSSI_IND_V0, "RF_GET_NBRSSI_IND" },
+  { RF_GET_SW_STATE_REQ_V0, "RF_GET_SW_STATE_REQ" },
+  { RF_GET_SW_STATE_RSP_V0, "RF_GET_SW_STATE_RSP" },
+  { RF_TEST_REQ_V1, "RF_TEST_REQ" },
+  { RF_TEST_RSP_V1, "RF_TEST_RSP" },
+  { RF_TEST_IND_V1, "RF_TEST_IND" },
   { 0, NULL },
+};
+
+static const value_string rfapi_module_alarms_string[] = {
+  { 0x1, "RF_PLL_LOCK_LOSS"},
+  { 0x2, "HW_FAILURE"},
+  { 0x4, "HW_MISMATCH"},
+  { 0, "RESERVED" },
+};
+
+static const value_string rfapi_layer_alarms_string[] = {
+  { 0x1, "TX_POWER_OVERLOAD"},
+  { 0x2, "TX_POWER_OUT_OF_BOUNDS"},
+  { 0x4, "RX_POWER_OVERLOAD"},
+  { 0, "RESERVED" },
+};
+
+static const value_string rfapi_trxdevice_alarms_string[] = {
+  { 0x1, "TEMP_EXCEED_MAX"},
+  { 0x2, "TEMP_OUT_OF_BOUNDS"},
+  { 0x4, "TEMP_EXCEED_MIN"},
+  { 0, "RESERVED" },
+};
+
+static const value_string rfapi_sw_state_string[] = {
+  { 0x0, "IDLE"},
+  { 0x1, "RF_HW_PEND"},
+  { 0x2, "RF_HW_READY"},
+  { 0x3, "RF_START_PEND"},
+  { 0x4, "RF_START"},
+  { 0x5, "RF_TUNE_PEND"},
+  { 0x6, "RF_TUNE"},
+  { 0x7, "RF_ACTIVE_PEND"},
+  { 0x8, "RF_ACTIVE"},
+  { 0x9, "RF_INACTIVE"},
+  { 0xA, "RF_STOP_PEND"},
 };
 
 static gboolean global_rfapi_sdk_BIG_ENDIAN = FALSE;
@@ -277,6 +325,10 @@ static gint  frequency1 = -1;
 static gint  txCCGainAdj1 = -1;
 static gint  carrierId = -1;
 static gint  numTrxDevicesh = -1;
+static gint  antModId = -1;
+static gint  flags = -1;
+static gint  numAntModules = -1;
+static gint  numInstalledAntModules = -1;
 static gint  numAntsPerTrxLayerh = -1;
 static gint  maxNumBeamsPerLayer = -1;
 static gint  maxBeamsPerTrxDeviceLayer = -1;
@@ -287,6 +339,9 @@ static gint  maxTxPower = -1;
 static gint  minFreq = -1;
 static gint  maxFreq = -1;
 static gint  maxIbw = -1;
+static gint  maxObw = -1;
+static gint  rfSwState = -1;
+static gint  subband = -1;
 static gint  numBeams = -1;
 static gint  newBeamId = -1;
 static gint  oldBeamId = -1;
@@ -333,6 +388,10 @@ static gint  getCapLimTxPower = -1;
 static gint  getCapMinFreq = -1;
 static gint  getCapMaxFreq = -1;
 static gint  getCapMaxIbw = -1;
+static gint  getCapMaxObw = -1;
+static gint  getnumRfPaths = -1;
+static gint  getnumAntsPerTrxLayer = -1;
+static gint  getnumTrxDevices = -1;
 static gint  pathIdRxagc = -1;
 static gint  enableRxagc = -1;
 static gint  forceGainRxagc = -1;
@@ -416,6 +475,9 @@ static gint  slotTxPower = -1;
 static gint  numTxPathsTxPower = -1;
 static gint  txPathIdTxPower = -1;
 static gint  txPowerDbmTxPower = -1;
+static gint  numAntModulesAlarm = -1;
+static gint  antModuleIdAlarm = -1;
+static gint  rfSwStateAlarm = -1;
 static gint  numLayersAlarm = -1;
 static gint  numTrxDevicesAlarm = -1;
 static gint  moduleMaskAlarm = -1;
@@ -432,6 +494,16 @@ static gint  thresMaxPerformanceTemp = -1;
 static gint  thresMinPerformanceTemp = -1;
 static gint  thresMaxOperatingTemp = -1;
 static gint  thresMinOperatingTemp = -1;
+static gint  nbrssiReqIdxNbrssi = -1;
+static gint  sfnNbrssi = -1;
+static gint  slotNbrssi = -1;
+static gint  scsNbrssi = -1;
+static gint  numSlotsNbrssi = -1;
+static gint  numCarriersNbrssi = -1;
+static gint  carrierIdNbrssi = -1;
+static gint  testIdx = -1;
+static gint  testType = -1;
+static gint  testStatus = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
