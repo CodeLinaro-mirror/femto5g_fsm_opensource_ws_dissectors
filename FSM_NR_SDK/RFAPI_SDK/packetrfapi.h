@@ -157,7 +157,8 @@ static const value_string rfapi_status_string[] = {
   {0x00018 , "RF_ERR_CAL_BUSY"},
   {0x00019 , "RF_ERR_MEAS_FAILED"},
   {0x0001A , "RF_ERR_RB_FILL_FAILED"},
-  {0x0001B , "RF_ERR_LAST"},
+  {0x0001B , "RF_ERR_READ_NV_FAILURE"},
+  {0x0001C , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
