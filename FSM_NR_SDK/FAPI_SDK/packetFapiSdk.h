@@ -56,7 +56,10 @@ guint32         dl_pdu_lengths_idx = 0;
 pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 
 #define LEFT_SHIFT_1_BY(x)        (1 << (x))
-#define RSSI_RANGE  128
+
+#define RSSI_RANGE                128
+#define TDD_UL_DL_CONFIG          0x0060
+#define NTA_OFFSET_CONFIG         0x0070
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -310,6 +313,7 @@ typedef enum
     FAPI_E_PHY_PDSCH_CSIRS_OVERLAP             = 59,
     FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP        = 60,
     FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP     = 61,
+    FAPI_E_PHY_PDSCH_MU_MIMO_PUNCTURING_USER   = 62,
     FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED         = 70,
     FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED           = 71,
     FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R      = 72,
@@ -891,13 +895,13 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_PHY_PDSCH_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_CSIRS_OVERLAP" },
     { FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP , "FAPI_E_PHY_PDSCH_DMRS_CSIRS_OVERLAP" },
     { FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP , "FAPI_E_PHY_PDSCH_CORESET_PDCCH_OVERLAP" },
-    { FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX , "FAPI_E_PHY_PDSCH_MU_MIMO_DIG_BF_INDEX" },
-    { FAPI_E_PHY_SSB_CSIRS_OVERLAP , "FAPI_E_PHY_SSB_CSIRS_OVERLAP" },
+    { FAPI_E_PHY_PDSCH_MU_MIMO_PUNCTURING_USER , "FAPI_E_PHY_PDSCH_MU_MIMO_PUNCTURING_USER"},
     { FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED , "FAPI_E_PHY_PDCCH_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED , "FAPI_E_PHY_PDCCH_PER_SLOT_EXCEED" },
     { FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R , "FAPI_E_PHY_PDCCH_nCORESET_NOT_DIV_L_R" },
     { FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED , "FAPI_E_PHY_SSB_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED , "FAPI_E_PHY_SSB_BLOCK_PER_SLOT_EXCEED" },
+    { FAPI_E_PHY_SSB_CSIRS_OVERLAP , "FAPI_E_PHY_SSB_CSIRS_OVERLAP" },
     { FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED , "FAPI_E_PHY_CSI_RS_PER_CC_MAX_EXCEED" },
     { FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED , "FAPI_E_PHY_CSI_RS_PER_SLOT_EXCEED" },
     { FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP , "FAPI_E_PHY_DL_UL_SYMBOL_OVERLAP" },
@@ -2234,6 +2238,9 @@ static gint uplinkFrequencyShift7p5khz=-1;
 static gint referenceSsPbchPower=-1;
 static gint BFtag=-1;
 static gint BFlength=-1;
+static gint NtaOffsetCfgtag=-1;
+static gint NtaOffsetCfglength=-1;
+static gint nTimingAdvanceOffset=-1;
 static gint TddCfgtag=-1;
 static gint TddCfglength=-1;
 static gint BFnumEntries=-1;
