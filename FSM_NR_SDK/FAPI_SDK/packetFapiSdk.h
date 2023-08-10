@@ -1,15 +1,16 @@
 /* packetFapiSdk.h
-*Copyright (c) 2019 The Linux Foundation. All rights reserved.
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; version 2
-* of the License only
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*/
+ * Copyright (c) 2019 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; version 2
+ * of the License only
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
 #ifndef SCI_FAPI_SDK_H
 #define SCI_FAPI_SDK_H
 #define ENDIANESS  LITTLE_ENDIAN
@@ -581,6 +582,13 @@ typedef enum
     CSI_RS_PORT                     =   0xA,
     CSI_RS_DIG_BF_INDES             =   0xB,
 }TX_SUB_ERROR_CODE_CSIRS;
+/* PDU type of UCI Indication */
+typedef enum
+{
+    UCI_PUSCH_PDU    = 0,
+    UCI_PUCCH_PDU    = 1,
+}UCI_PDU_TYPE;
+
 static const value_string sub_error_RX_PRACH[] = {
     { PRACH_CONFIG_INDEX , "PRACH_CONFIG_INDEX" },
     { PRACH_PHY_CELL_ID, "PRACH_PHY_CELL_ID"},
