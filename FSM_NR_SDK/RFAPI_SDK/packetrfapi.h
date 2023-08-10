@@ -1,5 +1,6 @@
 /* packetrfapi.h
 * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
++ ​​​​Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.​
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -43,8 +44,7 @@
 #define SET_ITERATORS_GET_WBRSSI_IND   3
 #define NUM_SYMBOLS_PER_SLOT          14
 #define NUM_PARAMS_GET_WBRSSI          8
-#define NUM_BANDWIDTHS_41              1
-#define NUM_BANDWIDTHS_78              9
+
 typedef enum
 {
   RF_START_REQ             = 0x0001,
@@ -73,12 +73,20 @@ typedef enum
   RF_GET_TX_POWER_REQ      = 0x0018,
   RF_GET_TX_POWER_RSP      = 0x0019,
   RF_GET_TX_POWER_IND      = 0x001A,
-  RF_GET_TEMPERATURE_REQ   = 0x001B,
-  RF_GET_TEMPERATURE_RSP   = 0x001C,
-  RF_READ_REG_REQ          = 0x001D,
-  RF_READ_REG_RSP          = 0x001E,
-  RF_WRITE_REG_REQ         = 0x001F,
-  RF_WRITE_REG_RSP         = 0x0020,
+  RF_GET_TSSI_REQ          = 0x001B,
+  RF_GET_TSSI_RSP          = 0x001C,
+  RF_GET_TSSI_IND          = 0x001D,
+  RF_GET_TEMPERATURE_REQ   = 0x001E,
+  RF_GET_TEMPERATURE_RSP   = 0x001F,
+  RF_ALARMS_IND            = 0x0020,
+  RF_SET_THRESHOLDS_REQ    = 0x0021,
+  RF_SET_THRESHOLDS_RSP    = 0x0022,
+  RF_SET_DPD_PARAMS_REQ    = 0x0023,
+  RF_SET_DPD_PARAMS_RSP    = 0x0024,
+  RF_READ_REG_REQ          = 0x0025,
+  RF_READ_REG_RSP          = 0x0026,
+  RF_WRITE_REG_REQ         = 0x0027,
+  RF_WRITE_REG_RSP         = 0x0028,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -130,7 +138,9 @@ static const value_string rfapi_status_string[] = {
   {0x000F , "RF_ERR_EXECTIME_LATE"},
   {0x00010 , "RF_ERR_TIMEOUT"},
   {0x00011 , "RF_ERR_INVALID_REQ"},
-  {0x00012 , "RF_ERR_LAST"},
+  {0x00012 , "RF_ERR_INVALID_CONFIG"},
+  {0x00013 , "RF_ERR_TXMEAS_BUSY"},
+  {0x00014 , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -160,8 +170,16 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TX_POWER_REQ, "RF_GET_TX_POWER_REQ" },
   { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
   { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
+  { RF_GET_TSSI_REQ, "RF_GET_TSSI_REQ" },
+  { RF_GET_TSSI_RSP, "RF_GET_TSSI_RSP" },
+  { RF_GET_TSSI_IND, "RF_GET_TSSI_IND" },
   { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
   { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
+  { RF_ALARMS_IND, "RF_ALARMS_IND" },
+  { RF_SET_THRESHOLDS_REQ, "RF_SET_THRESHOLDS_REQ"},
+  { RF_SET_THRESHOLDS_RSP, "RF_SET_THRESHOLDS_RSP"},
+  { RF_SET_DPD_PARAMS_REQ, "RF_SET_DPD_PARAMS_REQ"},
+  { RF_SET_DPD_PARAMS_RSP, "RF_SET_DPD_PARAMS_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -255,9 +273,9 @@ static gint  transitionBandNum = -1;
 static gint  numTxPathsDPDRun = -1;
 static gint  pathIdDPDRun = -1;
 static gint  dpdRunDPDRun = -1;
-static gint  numTrxDevicesTemperature = -1;
-static gint  trxDeviceNumTemperature = -1;
-static gint  temperatureValue = -1;
+static gint  numPathsTemperature = -1;
+static gint  pathTemperature = -1;
+static gint  tempTemperature = -1;
 static gint  txReqIdxTxPower = -1;
 static gint  carrierIdTxPower = -1;
 static gint  scsTxPower = -1;
@@ -266,8 +284,26 @@ static gint  sfnTxPower = -1;
 static gint  slotTxPower = -1;
 static gint  startSymbolTxPower = -1;
 static gint  numSymbolsTxPower = -1;
-static gint  txdBFS10TxPower = -1;
+static gint  reservedTxPower = -1;
+static gint  tSSIdBFS10TxPower = -1;
 static gint  txPowerdBm10TxPower = -1;
+static gint  maxPerformanceTempThresh = -1;
+static gint  minPerformanceTempThresh = -1;
+static gint  maxOperatingTempThresh = -1;
+static gint  minOperatingTempThresh = -1;
+static gint  moduleAlarmMaskAlarm = -1;
+static gint  numPathAlarm = -1;
+static gint  pathIdAlarm = -1;
+static gint  alarmMaskAlarm = -1;
+static gint  rxGainStateAlarm = -1;
+static gint  temperatureAlarm = -1;
+static gint  aclrlAlarm = -1;
+static gint  aclruAlarm = -1;
+static gint  measTxPowerAlarm = -1;
+static gint  setTxPowerAlarm = -1;
+static gint  preDpdAclrThreshold = -1;
+static gint  dpdTrainingAclrThreshold = -1;
+static gint  ilpcTimer = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
