@@ -40,9 +40,13 @@
 #define MAX_TRX_DEVICES               16
 #define MAX_NUM_LAYERS                 2
 #define MAX_NUM_BEAMS                512
+#define MAX_NUM_CARRIERS              10
+#define MAX_NUM_CARRIERS_PER_MODULE    5
+#define MAX_NUM_SLOTS_RSSI_REQ         8
 #define NUM_PARAMS_SET_BEAM            9
 #define NUM_PARAMS_GET_BEAM            9
 #define NUM_PARAMS_GET_WBRSSI          8
+#define NUM_PARAMS_GET_NBRSSI          7
 #define NUM_PARAMS_GET_TX_POWER        2
 #define SET_ITERATORS_SET_BEAM_RSP     1
 #define SET_ITERATORS_GET_BEAM_RSP     2
@@ -199,7 +203,9 @@ static const value_string rfapi_status_string[] = {
   {0x0018 , "RF_ERR_UNRECOVERABLE_FAULT"},
   {0x0019 , "RF_ERR_INVALID_IBW_FAULT"},
   {0x0020 , "RF_ERR_EXCEED_MAX_BS_FAULT"},
-  {0x0021 , "RF_ERR_LAST"}
+  {0x0021 , "RF_ERR_MODULE"},
+  {0x0022 , "RF_ERR_RXAGC_CTRL_FAILURE"},
+  {0x0023 , "RF_ERR_LAST"}
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -473,7 +479,9 @@ static gint  scsTxPower = -1;
 static gint  sfnTxPower = -1;
 static gint  slotTxPower = -1;
 static gint  numTxPathsTxPower = -1;
+static gint  numTrxDevicesTxPower = -1;
 static gint  txPathIdTxPower = -1;
+static gint  trxDeviceNumTxPower = -1;
 static gint  txPowerDbmTxPower = -1;
 static gint  numAntModulesAlarm = -1;
 static gint  antModuleIdAlarm = -1;
@@ -500,10 +508,19 @@ static gint  slotNbrssi = -1;
 static gint  scsNbrssi = -1;
 static gint  numSlotsNbrssi = -1;
 static gint  numCarriersNbrssi = -1;
+static gint  numRxPathsNbrssi = -1;
 static gint  carrierIdNbrssi = -1;
+static gint  dataValidNbrssi = -1;
+static gint  rxPathIdNbrssi = -1;
+static gint  symbIdxNbrssi = -1;
+static gint  symbSfnNbrssi = -1;
+static gint  symbSlotNbrssi = -1;
+static gint  symbRssidBFSNbrssi = -1;
 static gint  testIdx = -1;
 static gint  testType = -1;
 static gint  testStatus = -1;
+static gint  reqIdx = -1;
+static gint  dummy = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
