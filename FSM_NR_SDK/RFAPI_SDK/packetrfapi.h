@@ -93,10 +93,12 @@ typedef enum
   RF_GET_RL_REQ            = 0x0027,
   RF_GET_RL_RSP            = 0x0028,
   RF_GET_RL_IND            = 0x0029,
-  RF_READ_REG_REQ          = 0x002A,
-  RF_READ_REG_RSP          = 0x002B,
-  RF_WRITE_REG_REQ         = 0x002C,
-  RF_WRITE_REG_RSP         = 0x002D,
+  RF_GET_ACLR_REQ          = 0x002A,
+  RF_GET_ACLR_RSP          = 0x002B,
+  RF_READ_REG_REQ          = 0x002C,
+  RF_READ_REG_RSP          = 0x002D,
+  RF_WRITE_REG_REQ         = 0x002E,
+  RF_WRITE_REG_RSP         = 0x002F,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -200,6 +202,8 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_RL_REQ, "RF_GET_RL_REQ"},
   { RF_GET_RL_RSP, "RF_GET_RL_RSP"},
   { RF_GET_RL_IND, "RF_GET_RL_IND"},
+  { RF_GET_ACLR_REQ, "RF_GET_ACLR_REQ"},
+  { RF_GET_ACLR_RSP, "RF_GET_ACLR_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -357,6 +361,12 @@ static gint  vswrFwdRSSIRl = -1;
 static gint  vswrRevRSSIRl = -1;
 static gint  sfnGetRl = -1;
 static gint  slotGetRl = -1;
+static gint  aclrReqIdx = -1;
+static gint  pathIdGetAclr = -1;
+static gint  fetchTypeGetAclr = -1;
+static gint  nCCGetAclr = -1;
+static gint  aclrLGetAclr = -1;
+static gint  aclrUGetAclr = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
