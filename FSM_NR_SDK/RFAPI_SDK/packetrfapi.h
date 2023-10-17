@@ -167,14 +167,6 @@ static const value_string rfapi_scs_freq_string[] = {
   { 5 , "240kHz"},
 };
 
-static const value_string rfapi_scs_freq_string_rssi[] = {
-  { 0 , "15kHz"},
-  { 1 , "30kHz"},
-  { 2 , "60kHz"},
-  { 3 , "120kHz"},
-  { 4 , "240kHz"},
-};
-
 static const value_string rfapi_status_string[] = {
   {0x0000 , "RF_MSG_OK"},
   {0x0001 , "RF_ERR_NOT_SUPPORTED"},

@@ -535,7 +535,7 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &scsWbrssi,
     { "scs", "rfapi_sdk.msg_scsWbrssi.len_body",
-    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string_rssi), 0x0,
+    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string), 0x0,
     NULL, HFILL } },
     { &numRxPathsWbrssi,
     { "numRxPaths", "rfapi_sdk.msg_numRxPathsWbrssi.len_body",
@@ -591,7 +591,7 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &scsTxPower,
     { "scs", "rfapi_sdk.msg_scsTxPower.len_body",
-    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string_rssi), 0x0,
+    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string), 0x0,
     NULL, HFILL } },
     { &numTxPathsTxPower,
     { "numTxPaths", "rfapi_sdk.msg_numTxPathsTxPower.len_body",
@@ -627,7 +627,7 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &scsTssi,
     { "scs", "rfapi_sdk.msg_scsTssi.len_body",
-    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string_rssi), 0x0,
+    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string), 0x0,
     NULL, HFILL } },
     { &chainTypeTssi,
     { "chainType", "rfapi_sdk.msg_chainTypeTssi.len_body",
@@ -751,7 +751,7 @@ void proto_register_rfapi_sdk(void)
     NULL, HFILL } },
     { &scsNbrssi,
     { "scs", "rfapi_sdk.msg_scsNbrssi.len_body",
-    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string_rssi), 0x0,
+    FT_UINT8, BASE_HEX, VALS(rfapi_scs_freq_string), 0x0,
     NULL, HFILL } },
     { &numSlotsNbrssi,
     { "numSlots", "rfapi_sdk.msg_numSlotsNbrssi.len_body",
@@ -8067,7 +8067,6 @@ static void
 dissect_rf_test_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32     flagsTemp;
-  guint16     testIdxTemp;
   guint16     testTypeTemp;
   guint8      numAntModulesTemp;
   guint8      antModIdTemp;
@@ -8087,11 +8086,6 @@ dissect_rf_test_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32
   proto_tree_add_uint(rfapi_sdk_msg_dsc, flags, tvb, *plen,
                       sizeof(flagsTemp), flagsTemp);
   *plen += sizeof(flagsTemp);
-
-  testIdxTemp = sci_tvb_get_ntohs(tvb, *plen);
-  proto_tree_add_uint(rfapi_sdk_msg_dsc, testIdx, tvb, *plen,
-                      sizeof(testIdxTemp), testIdxTemp);
-  *plen += sizeof(testIdxTemp);
 
   testTypeTemp = sci_tvb_get_ntohs(tvb, *plen);
   proto_tree_add_uint(rfapi_sdk_msg_dsc, testType, tvb, *plen,
