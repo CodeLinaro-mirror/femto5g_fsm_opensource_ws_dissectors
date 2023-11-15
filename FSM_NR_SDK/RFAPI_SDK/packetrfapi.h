@@ -276,12 +276,17 @@ static const value_string rfapi_trxdevice_alarms_string[] = {
 };
 
 static const value_string rfapi_sw_state_string[] = {
-  { 0x0, "IDLE"},
-  { 0x1, "RF_HW_READY"},
-  { 0x2, "RF_START"},
-  { 0x3, "RF_TUNE"},
-  { 0x4, "RF_ACTIVE"},
-  { 0x5, "RF_INACTIVE"},
+  { 0x0, "RF_IDLE_STATE"},
+  { 0x1, "RF_HW_PEND_STATE"},
+  { 0x2, "RF_HW_READY_STATE"},
+  { 0x3, "RF_START_PEND_STATE"},
+  { 0x4, "RF_START_STATE"},
+  { 0x5, "RF_TUNE_PEND_STATE"},
+  { 0x6, "RF_TUNE_STATE"},
+  { 0x7, "RF_ACTIVE_PEND_STATE"},
+  { 0x8, "RF_ACTIVE_STATE"},
+  { 0x9, "RF_INACTIVE_STATE"},
+  { 0x10, "RF_STOP_PEND_STATE"},
 };
 
 static gboolean global_rfapi_sdk_BIG_ENDIAN = FALSE;
