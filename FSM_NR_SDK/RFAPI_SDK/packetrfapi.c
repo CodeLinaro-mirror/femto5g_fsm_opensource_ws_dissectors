@@ -440,6 +440,72 @@ void proto_register_rfapi_sdk(void)
     { "txPowerdBm10TxPower", "rfapi_sdk.msg_txPowerdBm10TxPower.len_body",
     FT_INT16, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &nvStaticVersionRfswInfo,
+    { "nvStaticVersionRfswInfo_static", "rfapi_sdk.msg_nvStaticVersionRfswInfo.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &nvAlgoCalStaticVersionRfswInfo,
+    { "nvAlgoCalStaticVersionRfswInfo_static",
+    "rfapi_sdk.msg_nvAlgoCalStaticVersionRfswInfo.len_body",
+    FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &dpdNvKernelVersionRfswInfo,
+    { "dpdNvKernelVersionRfswInfo_static", "rfapi_sdk.msg_dpdNvKernelVersionRfswInfo.len_body",
+    FT_UINT64, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &dpdNvNonKernelVersionRfswInfo,
+    { "dpdNvNonKernelVersionRfswInfo_static",
+    "rfapi_sdk.msg_dpdNvNonKernelVersionRfswInfo.len_body",
+    FT_UINT64, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &majorVersionRfswInfo,
+    { "majorVersionRfswInfo_cal", "rfapi_sdk.msg_majorVersionRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &minorVersionRfswInfo,
+    { "minorVersionRfswInfo_cal", "rfapi_sdk.msg_minorVersionRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &buildNumberRfswInfo,
+    { "buildNumberRfswInfo_cal", "rfapi_sdk.msg_buildNumberRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &revisionRfswInfo,
+    { "revisionRfswInfo_cal", "rfapi_sdk.msg_revisionRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &reservedRfswInfo,
+    { "reservedRfswInfo_cal", "rfapi_sdk.msg_reservedRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rfswMajorVerRfswInfo,
+    { "rfswMajorVerRfswInfo_cal", "rfapi_sdk.msg_rfswMajorVerRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rfswMinorVerRfswInfo,
+    { "rfswMinorVerRfswInfo_cal", "rfapi_sdk.msg_rfswMinorVerRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &rfswPatchVerRfswInfo,
+    { "rfswPatchVerRfswInfo_cal", "rfapi_sdk.msg_rfswPatchVerRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &jsonMajorVerRfswInfo,
+    { "jsonMajorVerRfswInfo_cal", "rfapi_sdk.msg_jsonMajorVerRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &jsonMinorVerRfswInfo,
+    { "jsonMinorVerRfswInfo_cal", "rfapi_sdk.msg_jsonMinorVerRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &chipVersionRfswInfo,
+    { "chipVersionRfswInfo_cal", "rfapi_sdk.msg_chipVersionRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
+    { &wmssVersionRfswInfo,
+    { "wmssVersionRfswInfo_cal", "rfapi_sdk.msg_wmssVersionRfswInfo.len_body",
+    FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
+    NULL, HFILL } },
     { &sdrSensorNumTemperature,
     { "sdrSensorNumTemperature", "rfapi_sdk.msg_sdrSensorNumTemperature.len_body",
     FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
@@ -655,6 +721,7 @@ has_message_data(guint16 header_type)
     case RF_START_REQ:
     case RF_GET_CAPABILITIES_REQ:
     case RF_GET_TEMPERATURE_REQ:
+    case RF_GET_RFSW_INFO_REQ:
     case RF_STOP_REQ:
       return 0;
     default:
@@ -1906,6 +1973,119 @@ dissect_rf_get_temperature_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
 }
 
 static void
+dissect_rf_get_rfsw_info_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statusTemp;
+  guint16 nvStaticVersionTemp;
+  guint16 nvAlgoCalStaticVersionTemp;
+  guint64 dpdNvKernelVersionTemp;
+  guint64 dpdNvNonKernelVersionTemp;
+  guint32 majorVersionTemp;
+  guint32 minorVersionTemp;
+  guint32 buildNumberTemp;
+  guint32 revisionTemp;
+  guint32 reservedTemp;
+  guint32 rfswMajorVerTemp;
+  guint32 rfswMinorVerTemp;
+  guint32 rfswPatchVerTemp;
+  guint32 jsonMajorVerTemp;
+  guint32 jsonMinorVerTemp;
+  guint32 chipVersionTemp;
+  guint32 wmssVersionTemp;
+
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen,
+                      sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+
+  if(statusTemp == 0)
+  {
+      nvStaticVersionTemp = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, nvStaticVersionRfswInfo, tvb, *plen,
+                          sizeof(nvStaticVersionTemp), nvStaticVersionTemp);
+      *plen += sizeof(nvStaticVersionTemp);
+
+      nvAlgoCalStaticVersionTemp = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, nvAlgoCalStaticVersionRfswInfo, tvb, *plen,
+                         sizeof(nvAlgoCalStaticVersionTemp), nvAlgoCalStaticVersionTemp);
+      *plen += sizeof(nvAlgoCalStaticVersionTemp);
+
+      dpdNvKernelVersionTemp = sci_tvb_get_ntoh64(tvb, *plen);
+      proto_tree_add_uint64(rfapiSdkMsgDsc, dpdNvKernelVersionRfswInfo, tvb, *plen,
+                         sizeof(dpdNvKernelVersionTemp), dpdNvKernelVersionTemp);
+      *plen += sizeof(dpdNvKernelVersionTemp);
+
+      dpdNvNonKernelVersionTemp = sci_tvb_get_ntoh64(tvb, *plen);
+      proto_tree_add_uint64(rfapiSdkMsgDsc, dpdNvNonKernelVersionRfswInfo, tvb, *plen,
+                         sizeof(dpdNvNonKernelVersionTemp), dpdNvNonKernelVersionTemp);
+      *plen += sizeof(dpdNvNonKernelVersionTemp);
+
+      majorVersionTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, majorVersionRfswInfo, tvb, *plen,
+                         sizeof(majorVersionTemp), majorVersionTemp);
+      *plen += sizeof(majorVersionTemp);
+
+      minorVersionTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, minorVersionRfswInfo, tvb, *plen,
+                         sizeof(minorVersionTemp), minorVersionTemp);
+      *plen += sizeof(minorVersionTemp);
+
+      buildNumberTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, buildNumberRfswInfo, tvb, *plen,
+                         sizeof(buildNumberTemp), buildNumberTemp);
+      *plen += sizeof(buildNumberTemp);
+
+      revisionTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, revisionRfswInfo, tvb, *plen,
+                         sizeof(revisionTemp), revisionTemp);
+      *plen += sizeof(revisionTemp);
+
+      reservedTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, reservedRfswInfo, tvb, *plen,
+                         sizeof(reservedTemp), reservedTemp);
+      *plen += sizeof(reservedTemp);
+
+      rfswMajorVerTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, rfswMajorVerRfswInfo, tvb, *plen,
+                         sizeof(rfswMajorVerTemp), rfswMajorVerTemp);
+      *plen += sizeof(rfswMajorVerTemp);
+
+      rfswMinorVerTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, rfswMinorVerRfswInfo, tvb, *plen,
+                         sizeof(rfswMinorVerTemp), rfswMinorVerTemp);
+      *plen += sizeof(rfswMinorVerTemp);
+
+      rfswPatchVerTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, rfswPatchVerRfswInfo, tvb, *plen,
+                         sizeof(rfswPatchVerTemp), rfswPatchVerTemp);
+      *plen += sizeof(rfswPatchVerTemp);
+
+      jsonMajorVerTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, jsonMajorVerRfswInfo, tvb, *plen,
+                         sizeof(jsonMajorVerTemp), jsonMajorVerTemp);
+      *plen += sizeof(jsonMajorVerTemp);
+
+      jsonMinorVerTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, jsonMinorVerRfswInfo, tvb, *plen,
+                         sizeof(jsonMinorVerTemp), jsonMinorVerTemp);
+      *plen += sizeof(jsonMinorVerTemp);
+
+      chipVersionTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, chipVersionRfswInfo, tvb, *plen,
+                         sizeof(chipVersionTemp), chipVersionTemp);
+      *plen += sizeof(chipVersionTemp);
+
+      wmssVersionTemp = sci_tvb_get_ntohl(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, wmssVersionRfswInfo, tvb, *plen,
+                         sizeof(wmssVersionTemp), wmssVersionTemp);
+      *plen += sizeof(wmssVersionTemp);
+  }
+}
+
+static void
 dissect_rf_read_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32  status_temp;
@@ -2366,6 +2546,9 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_GET_TEMPERATURE_RSP:
       dissect_rf_get_temperature_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_RFSW_INFO_RSP:
+      dissect_rf_get_rfsw_info_rsp(tvb, pinfo, ti, plen);
       break;
     case RF_ALARMS_IND:
       dissect_rf_alarm_ind(tvb, pinfo, ti, plen);

@@ -93,12 +93,14 @@ typedef enum
   RF_GET_RL_REQ            = 0x0027,
   RF_GET_RL_RSP            = 0x0028,
   RF_GET_RL_IND            = 0x0029,
-  RF_GET_ACLR_REQ          = 0x002A,
-  RF_GET_ACLR_RSP          = 0x002B,
-  RF_READ_REG_REQ          = 0x002C,
-  RF_READ_REG_RSP          = 0x002D,
-  RF_WRITE_REG_REQ         = 0x002E,
-  RF_WRITE_REG_RSP         = 0x002F,
+  RF_GET_RFSW_INFO_REQ     = 0x002A,
+  RF_GET_RFSW_INFO_RSP     = 0x002B,
+  RF_GET_ACLR_REQ          = 0x002C,
+  RF_GET_ACLR_RSP          = 0x002D,
+  RF_READ_REG_REQ          = 0x002E,
+  RF_READ_REG_RSP          = 0x002F,
+  RF_WRITE_REG_REQ         = 0x0030,
+  RF_WRITE_REG_RSP         = 0x0031,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -187,21 +189,23 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_TX_POWER_RSP, "RF_GET_TX_POWER_RSP" },
   { RF_GET_TX_POWER_IND, "RF_GET_TX_POWER_IND" },
   { RF_ALARMS_IND, "RF_ALARMS_IND"},
-  { RF_GET_TEMPERATURE_REQ, "RF_RF_GET_TEMPERATURE_REQ"},
-  { RF_GET_TEMPERATURE_RSP, "RF_RF_GET_TEMPERATURE_RSP"},
-  { RF_SET_THRESHOLDS_REQ, "RF_RF_SET_THRESHOLDS_REQ"},
-  { RF_SET_THRESHOLDS_RSP, "RF_RF_SET_THRESHOLDS_RSP"},
-  { RF_SET_DPD_PARAMS_REQ, "RF_RF_SET_DPD_PARAMS_REQ"},
-  { RF_SET_DPD_PARAMS_RSP, "RF_RF_SET_DPD_PARAMS_RSP"},
-  { RF_TX_POWER_ACCURACY_THRESH_REQ, "RF_RF_TX_POWER_ACCURACY_THRESH_REQ"},
-  { RF_TX_POWER_ACCURACY_THRESH_RSP, "RF_RF_TX_POWER_ACCURACY_THRESH_RSP"},
-  { RF_CAL_TRGR_REQ, "RF_RF_CAL_TRGR_REQ"},
-  { RF_CAL_TRGR_RSP, "RF_RF_CAL_TRGR_RSP"},
-  { RF_CONFIG_REQ_V2, "RF_RF_CONFIG_REQ_V2"},
-  { RF_CONFIG_RSP_V2, "RF_RF_CONFIG_RSP_V2"},
+  { RF_GET_TEMPERATURE_REQ, "RF_GET_TEMPERATURE_REQ"},
+  { RF_GET_TEMPERATURE_RSP, "RF_GET_TEMPERATURE_RSP"},
+  { RF_SET_THRESHOLDS_REQ, "RF_SET_THRESHOLDS_REQ"},
+  { RF_SET_THRESHOLDS_RSP, "RF_SET_THRESHOLDS_RSP"},
+  { RF_SET_DPD_PARAMS_REQ, "RF_SET_DPD_PARAMS_REQ"},
+  { RF_SET_DPD_PARAMS_RSP, "RF_SET_DPD_PARAMS_RSP"},
+  { RF_TX_POWER_ACCURACY_THRESH_REQ, "RF_TX_POWER_ACCURACY_THRESH_REQ"},
+  { RF_TX_POWER_ACCURACY_THRESH_RSP, "RF_TX_POWER_ACCURACY_THRESH_RSP"},
+  { RF_CAL_TRGR_REQ, "RF_CAL_TRGR_REQ"},
+  { RF_CAL_TRGR_RSP, "RF_CAL_TRGR_RSP"},
+  { RF_CONFIG_REQ_V2, "RF_CONFIG_REQ_V2"},
+  { RF_CONFIG_RSP_V2, "RF_CONFIG_RSP_V2"},
   { RF_GET_RL_REQ, "RF_GET_RL_REQ"},
   { RF_GET_RL_RSP, "RF_GET_RL_RSP"},
   { RF_GET_RL_IND, "RF_GET_RL_IND"},
+  { RF_GET_RFSW_INFO_REQ, "RF_GET_RFSW_INFO_REQ"},
+  { RF_GET_RFSW_INFO_RSP, "RF_GET_RFSW_INFO_RSP"},
   { RF_GET_ACLR_REQ, "RF_GET_ACLR_REQ"},
   { RF_GET_ACLR_RSP, "RF_GET_ACLR_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
@@ -326,6 +330,22 @@ static gint  txPathTemperature = -1;
 static gint  sdrSensorNumTemperature = -1;
 static gint  sdrTempTemperature = -1;
 static gint  txTempTemperature = -1;
+static gint  nvStaticVersionRfswInfo = -1;
+static gint  nvAlgoCalStaticVersionRfswInfo = -1;
+static gint  dpdNvKernelVersionRfswInfo = -1;
+static gint  dpdNvNonKernelVersionRfswInfo = -1;
+static gint  majorVersionRfswInfo = -1;
+static gint  minorVersionRfswInfo = -1;
+static gint  buildNumberRfswInfo = -1;
+static gint  revisionRfswInfo = -1;
+static gint  reservedRfswInfo = -1;
+static gint  rfswMajorVerRfswInfo = -1;
+static gint  rfswMinorVerRfswInfo = -1;
+static gint  rfswPatchVerRfswInfo = -1;
+static gint  jsonMajorVerRfswInfo = -1;
+static gint  jsonMinorVerRfswInfo = -1;
+static gint  chipVersionRfswInfo = -1;
+static gint  wmssVersionRfswInfo = -1;
 static gint  txReqIdxTxPower = -1;
 static gint  scsTxPower = -1;
 static gint  txPathIdTxPower = -1;
