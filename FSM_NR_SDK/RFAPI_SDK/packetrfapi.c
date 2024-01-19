@@ -1,6 +1,6 @@
 /* packetrfapi.c
 * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
-+ ​​​​Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.​
++ ​​​​Copyright (c) 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.​
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -506,6 +506,14 @@ void proto_register_rfapi_sdk(void)
     { "wmssVersionRfswInfo_cal", "rfapi_sdk.msg_wmssVersionRfswInfo.len_body",
     FT_UINT32, BASE_HEX_DEC, NULL, 0x0,
     NULL, HFILL } },
+    { &nr5gTechTypeNvGetTechType,
+    { "nr5gTechTypeNvGetTechType", "rfapi_sdk.msg_nr5gTechTypeNvGetTechType.type",
+    FT_UINT8, BASE_HEX, VALS(rfapi_duplex_mode_string), 0x0,
+    NULL, HFILL } },
+    { &nr5gTechTypeHwGetTechType,
+    { "nr5gTechTypeHwGetTechType", "rfapi_sdk.msg_nr5gTechTypeHwGetTechType.len_body",
+    FT_UINT8, BASE_HEX, VALS(rfapi_duplex_mode_string), 0x0,
+    NULL, HFILL } },
     { &sdrSensorNumTemperature,
     { "sdrSensorNumTemperature", "rfapi_sdk.msg_sdrSensorNumTemperature.len_body",
     FT_UINT8, BASE_HEX_DEC, NULL, 0x0,
@@ -722,6 +730,7 @@ has_message_data(guint16 header_type)
     case RF_GET_CAPABILITIES_REQ:
     case RF_GET_TEMPERATURE_REQ:
     case RF_GET_RFSW_INFO_REQ:
+    case RF_GET_TECH_TYPE_REQ:
     case RF_STOP_REQ:
       return 0;
     default:
@@ -2086,6 +2095,35 @@ dissect_rf_get_rfsw_info_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree
 }
 
 static void
+dissect_rf_get_tech_type_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 statusTemp;
+  guint8 nr5gTechTypeNvTemp;
+  guint8 nr5gTechTypeHwTemp;
+
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen,
+                      sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+
+  if(statusTemp == 0)
+  {
+      nr5gTechTypeNvTemp = tvb_get_guint8(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, nr5gTechTypeNvGetTechType, tvb, *plen,
+                          sizeof(nr5gTechTypeNvTemp), nr5gTechTypeNvTemp);
+      *plen += sizeof(nr5gTechTypeNvTemp);
+
+      nr5gTechTypeHwTemp = tvb_get_guint8(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc, nr5gTechTypeHwGetTechType, tvb, *plen,
+                          sizeof(nr5gTechTypeHwTemp), nr5gTechTypeHwTemp);
+      *plen += sizeof(nr5gTechTypeHwTemp);
+  }
+}
+
+static void
 dissect_rf_read_reg_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32  status_temp;
@@ -2549,6 +2587,9 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_GET_RFSW_INFO_RSP:
       dissect_rf_get_rfsw_info_rsp(tvb, pinfo, ti, plen);
+      break;
+    case RF_GET_TECH_TYPE_RSP:
+      dissect_rf_get_tech_type_rsp(tvb, pinfo, ti, plen);
       break;
     case RF_ALARMS_IND:
       dissect_rf_alarm_ind(tvb, pinfo, ti, plen);

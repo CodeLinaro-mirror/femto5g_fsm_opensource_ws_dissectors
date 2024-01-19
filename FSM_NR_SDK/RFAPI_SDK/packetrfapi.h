@@ -1,6 +1,6 @@
 /* packetrfapi.h
 * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
-+ ​​​​Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.​
++ ​​​​Copyright (c) 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.​
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
 * as published by the Free Software Foundation; version 2
@@ -97,10 +97,12 @@ typedef enum
   RF_GET_RFSW_INFO_RSP     = 0x002B,
   RF_GET_ACLR_REQ          = 0x002C,
   RF_GET_ACLR_RSP          = 0x002D,
-  RF_READ_REG_REQ          = 0x002E,
-  RF_READ_REG_RSP          = 0x002F,
-  RF_WRITE_REG_REQ         = 0x0030,
-  RF_WRITE_REG_RSP         = 0x0031,
+  RF_GET_TECH_TYPE_REQ     = 0x002E,
+  RF_GET_TECH_TYPE_RSP     = 0x002F,
+  RF_READ_REG_REQ          = 0x0030,
+  RF_READ_REG_RSP          = 0x0031,
+  RF_WRITE_REG_REQ         = 0x0032,
+  RF_WRITE_REG_RSP         = 0x0033,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -208,6 +210,8 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_RFSW_INFO_RSP, "RF_GET_RFSW_INFO_RSP"},
   { RF_GET_ACLR_REQ, "RF_GET_ACLR_REQ"},
   { RF_GET_ACLR_RSP, "RF_GET_ACLR_RSP"},
+  { RF_GET_TECH_TYPE_REQ, "RF_GET_TECH_TYPE_REQ"},
+  { RF_GET_TECH_TYPE_RSP, "RF_GET_TECH_TYPE_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -235,6 +239,12 @@ static const value_string rfapi_bandwidth_string[] = {
   { 0x00010000 , "400 Mhz"},
   { 0x00020000 , "800 Mhz"},
   { 0x00040000 , "1000 Mhz"},
+};
+
+static const value_string rfapi_duplex_mode_string[] = {
+  { 0 , "RF_TECH_MODE_FDD"},
+  { 1 , "RF_TECH_MODE_TDD"},
+  { 2 , "RF_TECH_MODE_UNKNOWN"},
 };
 
 static gboolean global_rfapi_sdk_BIG_ENDIAN = FALSE;
@@ -387,6 +397,8 @@ static gint  fetchTypeGetAclr = -1;
 static gint  nCCGetAclr = -1;
 static gint  aclrLGetAclr = -1;
 static gint  aclrUGetAclr = -1;
+static gint  nr5gTechTypeNvGetTechType = -1;
+static gint  nr5gTechTypeHwGetTechType = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
