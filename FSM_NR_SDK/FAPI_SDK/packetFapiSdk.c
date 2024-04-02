@@ -1,6 +1,6 @@
 /* packetFapiSdk.c
  * Copyright (c) 2019-2022 The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
  * as published by the Free Software Foundation; version 2
@@ -1020,6 +1020,10 @@ void proto_register_fapi_sdk(void)
         { "nPrachConfigs", "fapi_sdk.msg_data.PHY_CONFIG.nPrachConfigs",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &pucchFormatSelect,
+        { "pucchFormatSelect", "fapi_sdk.msg_data.PHY_CONFIG.pucchFormatSelect",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
         { &downlinkBandwidth,
         { "Downlink Bandwidth", "fapi_sdk.msg_data.PNF_CONFIG.downlinkBandwidth",
         FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -1320,6 +1324,16 @@ void proto_register_fapi_sdk(void)
         { "pucchIntraslotFreqHopping",
         "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pucchIntraslotFreqHopping",
         FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &orthogonalSequenceIndexF1,
+        { "orthogonalSequenceIndexF1",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.orthogonalSequenceIndexF1",
+        FT_UINT16, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &pucchFormatConcurrency,
+        { "pucchFormatConcurrency",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pucchFormatConcurrency",
+        FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pucchInterslotFreqHopping,
         { "pucchInterslotFreqHopping",
@@ -9444,6 +9458,13 @@ dissect_PHY_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
         val = sci_tvb_get_ntohs(tvb, *plen);
         proto_tree_add_uint(fapi_sdk_msg_dsc9, phyCellId, tvb, *plen, 2, val);
         *plen += 2;
+        paramtree3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk,
+            tvb, *plen, 4, "pucchConfig");
+        fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree3,
+            ett_fapi_sdk_msg_data_subtree1);
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc5, pucchFormatSelect, tvb, *plen, 1, val8);
+        *plen += 1;
         valq8 = tvb_get_guint8(tvb, *plen);
         valq18 = (gint8) valq8;
         proto_tree_add_uint(fapi_sdk_msg_dsc9, nPrachConfigs, tvb, *plen, 1, valq18);
@@ -9833,6 +9854,13 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
             val = sci_tvb_get_ntohs(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc9, phyCellId, tvb, *plen, 2, val);
             *plen += 2;
+            paramtree3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk,
+                tvb, *plen, 4, "pucchConfig");
+            fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree3,
+                ett_fapi_sdk_msg_data_subtree1);
+            val8 = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc5, pucchFormatSelect, tvb, *plen, 1, val8);
+            *plen += 1;
             valq8 = tvb_get_guint8(tvb, *plen);
             valq18 = (gint8) valq8;
             proto_tree_add_uint(fapi_sdk_msg_dsc9, nPrachConfigs, tvb, *plen, 1, valq18);
@@ -10363,6 +10391,9 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         proto_tree_add_uint(fapi_sdk_msg_dsc15, pucchFormats, tvb, *plen, 1, val8);
         *plen += 1;
         received += 1;
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc15, pucchFormatConcurrency, tvb, *plen, 2, val);
+        *plen += 2;
         val8 = tvb_get_guint8(tvb, *plen);
         proto_tree_add_uint(fapi_sdk_msg_dsc15, pucchIntraslotFreqHopping, tvb, *plen, 1, val8);
         *plen += 1;
@@ -10399,6 +10430,9 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         proto_tree_add_uint(fapi_sdk_msg_dsc15, additionalDmrs, tvb, *plen, 1, val8);
         *plen += 1;
         received += 1;
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc15, orthogonalSequenceIndexF1, tvb, *plen, 2, val);
+        *plen += 2;
         val8 = tvb_get_guint8(tvb, *plen);
         proto_tree_add_uint(fapi_sdk_msg_dsc15, pi2Bpsk, tvb, *plen, 1, val8);
         *plen += 1;
