@@ -1,6 +1,6 @@
 /* packetFapiSdk.h
  * Copyright (c) 2019 The Linux Foundation. All rights reserved.
- * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
  * as published by the Free Software Foundation; version 2
@@ -2070,6 +2070,9 @@ static gint puschAggregationFactor=-1;
 static gint puschLbrm=-1;
 static gint numUlDataPduIndexMuMimo=-1;
 static gint ulDataPduIndexMuMimo=-1;
+static gint pucchFormatConcurrency=-1;
+static gint orthogonalSequenceIndexF1=-1;
+static gint pucchFormatSelect=-1;
 
 static gint puschMaxPtrsPorts=-1;
 static gint puschcdmDmrsPortsOfMuMimoUsers=-1;
