@@ -1200,6 +1200,21 @@ dissect_rf_cal_trgr_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gui
 }
 
 static void
+dissect_rf_tx_power_backoff_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32 backOffGaindBm100TxPowerBackofft;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+
+  backOffGaindBm100TxPowerBackofft = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, backOffGaindBm100TxPowerBackoff, tvb, *plen,
+                       sizeof(backOffGaindBm100TxPowerBackofft), backOffGaindBm100TxPowerBackofft);
+  *plen += sizeof(backOffGaindBm100TxPowerBackofft);
+}
+
+
+static void
 dissect_rf_alarm_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32 statust;
@@ -2386,6 +2401,17 @@ dissect_rf_get_aclr_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, gui
 }
 
 static void
+dissect_rf_tx_power_backoff_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
+{
+  guint32  statusTemp;
+  proto_tree* rfapiSdkMsgDsc = NULL;
+  rfapiSdkMsgDsc = proto_item_add_subtree(tree, ett_rfapi_sdk_msg_header);
+  statusTemp = sci_tvb_get_ntohl(tvb, *plen);
+  proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statusTemp), statusTemp);
+  *plen += sizeof(statusTemp);
+}
+
+static void
 dissect_rf_get_tx_power_ind(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
   guint32 txReqIdxTemp;
@@ -2623,6 +2649,12 @@ dissect_rfapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int 
       break;
     case RF_CONFIG_RSP_V2:
       dissect_rf_config_rsp_v2(tvb, pinfo, ti, plen);
+      break;
+    case RF_TX_POWER_BACKOFF_REQ:
+      dissect_rf_tx_power_backoff_req(tvb, pinfo, ti, plen);
+      break;
+    case RF_TX_POWER_BACKOFF_RSP:
+      dissect_rf_tx_power_backoff_rsp(tvb, pinfo, ti, plen);
       break;
     default:
       proto_item_append_text(ti, " Dissecting of this message type is not supported");

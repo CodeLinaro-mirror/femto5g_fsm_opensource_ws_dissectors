@@ -99,10 +99,12 @@ typedef enum
   RF_GET_ACLR_RSP          = 0x002D,
   RF_GET_TECH_TYPE_REQ     = 0x002E,
   RF_GET_TECH_TYPE_RSP     = 0x002F,
-  RF_READ_REG_REQ          = 0x0030,
-  RF_READ_REG_RSP          = 0x0031,
-  RF_WRITE_REG_REQ         = 0x0032,
-  RF_WRITE_REG_RSP         = 0x0033,
+  RF_TX_POWER_BACKOFF_REQ  = 0x0030,
+  RF_TX_POWER_BACKOFF_RSP  = 0x0031,
+  RF_READ_REG_REQ          = 0x0032,
+  RF_READ_REG_RSP          = 0x0033,
+  RF_WRITE_REG_REQ         = 0x0034,
+  RF_WRITE_REG_RSP         = 0x0035,
 } RFAPI_E_MSG_TYPE;
 
 typedef enum
@@ -164,7 +166,8 @@ static const value_string rfapi_status_string[] = {
   {0x00019 , "RF_ERR_MEAS_FAILED"},
   {0x0001A , "RF_ERR_RB_FILL_FAILED"},
   {0x0001B , "RF_ERR_READ_NV_FAILURE"},
-  {0x0001C , "RF_ERR_LAST"},
+  {0x0001C , "RF_ERR_CAL_DATA_NOT_PRESENT"},
+  {0x0001D , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -212,6 +215,8 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_GET_ACLR_RSP, "RF_GET_ACLR_RSP"},
   { RF_GET_TECH_TYPE_REQ, "RF_GET_TECH_TYPE_REQ"},
   { RF_GET_TECH_TYPE_RSP, "RF_GET_TECH_TYPE_RSP"},
+  { RF_TX_POWER_BACKOFF_REQ, "RF_TX_POWER_BACKOFF_REQ"},
+  { RF_TX_POWER_BACKOFF_RSP, "RF_TX_POWER_BACKOFF_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -399,6 +404,7 @@ static gint  aclrLGetAclr = -1;
 static gint  aclrUGetAclr = -1;
 static gint  nr5gTechTypeNvGetTechType = -1;
 static gint  nr5gTechTypeHwGetTechType = -1;
+static gint  backOffGaindBm100TxPowerBackoff = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
