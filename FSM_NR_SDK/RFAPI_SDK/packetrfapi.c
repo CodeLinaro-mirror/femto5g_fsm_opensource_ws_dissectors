@@ -209,10 +209,6 @@ void proto_register_rfapi_sdk(void)
     { "frequency", "rfapi_sdk.msg_frequency1.len_body",
     FT_UINT32, BASE_DEC, NULL, 0x0,
     NULL, HFILL } },
-    { &txCCGainAdj1,
-    { "TXCCGain", "rfapi_sdk.msg_txCCGainAdj1.len_body",
-    FT_INT16, BASE_DEC, NULL, 0x0,
-    NULL, HFILL } },
     { &numTrxDevicesh,
     { "numTrxDevices", "rfapi_sdk.msg_numTrxDevicesh.len_body",
     FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -3298,8 +3294,6 @@ dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint
   guint16  bandTemp;
   guint32  bandwidth1Temp;
   guint32  frequency1Temp;
-  gint16   txCCGainAdjTemp;
-  gint16   a;
   guint16  carrierIdTemp;
   guint16  num_carr;
   guint16  num_path;
@@ -3397,12 +3391,6 @@ dissect_rf_config_req(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint
         proto_tree_add_uint(rfapi_sdk_msg_dsc3, pathId, tvb, *plen,
                             sizeof(pathIdTemp), pathIdTemp);
         *plen += sizeof(pathIdTemp);
-
-        txCCGainAdjTemp = sci_tvb_get_ntohs(tvb, *plen);
-        a = (short)txCCGainAdjTemp;
-        proto_tree_add_int(rfapi_sdk_msg_dsc3, txCCGainAdj1, tvb, *plen,
-                           sizeof(txCCGainAdjTemp),a);
-        *plen += sizeof(txCCGainAdjTemp);
 
         proto_item_set_len(ti2, (*plen - ti2_len));
       }
