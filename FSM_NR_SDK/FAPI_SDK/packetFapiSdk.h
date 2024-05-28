@@ -53,6 +53,12 @@ typedef struct{
 pdu_lengths_t   dl_pdu_lengths[MAX_DL_TX_PDUS];
 guint32         dl_pdu_lengths_idx = 0;
 pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
+
+#define TIME_FREQ_MUX_SIZE              (16)
+#define FAPI_E_NL_ASYNC_CAPABILITY      (0x0003)
+#define FAPI_E_NL_SYNC_CAPABILITY       (0x0004)
+#define NL_CONFIG                       (0x0080)
+
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -115,6 +121,8 @@ typedef enum
     FAPI_PDCCH              = 0x150,
     FAPI_CSI_RS             = 0x151,
     FAPI_PDSCH              = 0x152,
+    NL_ASYNC_CELL_SEARCH_REQ= 0x170,
+    NL_ASYNC_CELL_SEARCH_RSP= 0x171,
     FAPI_E_INFRA_CONTROL_CMD= 0x200,
 } FAPI_E_MSG_TYPE;
 typedef enum
@@ -953,6 +961,8 @@ static const value_string fapi_msg_header_string[] = {
     {FAPI_CSI_RS,"FAPI_CSI_RS"},
     {ULSCH_Decode_indication,"ULSCH_Decode_indication"},
     {RACH_IND, "Rach_Ind"},
+    {NL_ASYNC_CELL_SEARCH_REQ, "NL_ASYNC_CELL_SEARCH_REQ"},
+    {NL_ASYNC_CELL_SEARCH_RSP, "NL_ASYNC_CELL_SEARCH_RSP"},
     {FAPI_E_INFRA_CONTROL_CMD, "FAPI_E_INFRA_CONTROL_CMD"},
     { 0, NULL }
 };
@@ -2992,6 +3002,81 @@ static gint hf_fapi_sdk_msg_INFRA_TRIGGER_PDU_bit_interval = -1;
 static gint hf_fapi_sdk_msg_INFRA_TRIGGER_PDU_start_time_off = -1;
 //VSM PHY Infra UNSOLICITED_ACK_NACK_THRESHOLD PDU
 static gint hf_fapi_sdk_msg_INFRA_UNSOLICITED_ACK_NACK_THRESHOLD_PDU_threshold = -1;
+
+/* For NL (Network Listen) */
+/* For NL ASYNC TLV in PNF Capability */
+static gint  nl_async_tag=-1;
+static gint  nl_async_length=-1;
+static gint  nlAsyncSupportedOperations=-1;
+static gint  nlAsyncNumSupportedNumerologies=-1;
+static gint  nlAsyncnumerology=-1;
+static gint  nlAsyncSupportedBandwidth=-1;
+static gint  nlAsyncMaxNumCarriersConfig=-1;
+static gint  nlAsyncConcurrentOperationWithTxRx=-1;
+static gint  nlAsyncSSBPeriodSupport=-1;
+static gint  nlAsyncSsPbchResourceMappingCase=-1;
+static gint  nlAsyncClkSyncSupport=-1;
+static gint  nlAsyncMaxNumSyncRastersPerCarrier=-1;
+static gint  nlAsyncMaxNumPcisRptPerRaster=-1;
+static gint  nlAsyncMaxCellSearchDuration=-1;
+static gint  nlAsyncDetectMIB=-1;
+static gint  nlAsyncDecodeSIB=-1;
+static gint  nlAsyncSIBPeriodSupport=-1;
+static gint  nlAsyncSIBMaxTimeout=-1;
+
+/* For NL SYNC TLV in PNF Capability */
+static gint  nl_sync_tag=-1;
+static gint  nl_sync_length=-1;
+static gint  nlSyncSupportedOperations=-1;
+static gint  nlSyncNumSupportedNumerologies=-1;
+static gint  nlSyncnumerology=-1;
+static gint  nlSyncSupportedBandwidth=-1;
+static gint  nlSyncMaxNumCarriersConfig=-1;
+static gint  nlSyncConcurrentOperationWithTxRx=-1;
+static gint  nlSyncSSBPeriodSupport=-1;
+static gint  nlSyncSsPbchResourceMappingCase=-1;
+static gint  nlSyncCellSrchCmdProcessLatency=-1;
+static gint  nlSyncCellSrchReportPrepareLatency=-1;
+static gint  nlSyncCellSrchMaxNumSyncRastersPerCarrier=-1;
+static gint  nlSyncCellSrchMaxNumSyncRastersPerSlot=-1;
+static gint  nlSyncCellSrchMaxNumPcisRptPerRaster=-1;
+static gint  nlSyncCellSrchDetectMIB=-1;
+static gint  nlSyncTrackCmdProcessLatency=-1;
+static gint  nlSyncTrackReportPrepareLatency=-1;
+static gint  nlSyncMinPrachToNlCmdGap=-1;
+static gint  nlSyncMinNlCmdToPrachGap=-1;
+
+/* For NL TLV in PNF CONFIG */
+static gint  pnf_nl_tag=-1;
+static gint  pnf_nl_length=-1;
+static gint  n_Carriers=-1;
+static gint  phy_Id=-1;
+static gint  nlConcurrentOperationWithPhyTxRx=-1;
+static gint  nlOperationMode=-1;
+
+/* For NL ASYNC CELL SEARCH REQ */
+static gint  ssPbchResourceMappingCase=-1;
+static gint  ssbTxPeriodicity=-1;
+static gint  searchDuration=-1;
+static gint  reportMIBCRCStatus=-1;
+static gint  numFrequencyRasters_req=-1;
+static gint  frequencyRaster_req=-1;
+static gint  numPcis_req=-1;
+static gint  pci_req=-1;
+
+/* For NL ASYNC CELL SEARCH RSP */
+static gint numFrequencyRasters=-1;
+static gint frequencyRaster=-1;
+static gint numPCIs=-1;
+static gint pci=-1;
+static gint rsrp=-1;
+static gint rsrq=-1;
+static gint timeoffset=-1;
+static gint freqOffset=-1;
+static gint timeUncertainity=-1;
+static gint freqUncertainity=-1;
+static gint isMIBdetected=-1;
+
 /* These are the ids of the subtrees that we may be creating */
 static gint ett_fapi_sdk_msg_header = -1;
 static gint ett_phy_header =-1;
