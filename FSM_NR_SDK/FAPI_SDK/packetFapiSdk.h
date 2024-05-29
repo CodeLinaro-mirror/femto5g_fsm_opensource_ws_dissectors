@@ -60,6 +60,7 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 #define RSSI_RANGE                128
 #define TDD_UL_DL_CONFIG          0x0060
 #define NTA_OFFSET_CONFIG         0x0070
+#define NUM_RB_BITMAP             36
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -122,6 +123,7 @@ typedef enum
     UCI_INDICATION          = 0x146,
     RACH_IND                = 0x147,
     FAPI_E_SLOT_IND         = 0x149,
+    FAPI_E_NI_IND           = 0x14A,
     FAPI_PDCCH              = 0x150,
     FAPI_CSI_RS             = 0x151,
     FAPI_PDSCH              = 0x152,
@@ -1871,8 +1873,9 @@ static const value_string FAPI_E_RX_PDU_TYPEs[] = {
     { 1, "FAPI_E_PUSCH_CMD" },
     { 2, "FAPI_E_PUCCH_CMD" },
     { 3, "FAPI_E_SRS_CMD" },
-    { 4, "FAPI_E_HARQ_CMD" },
-    { 5, "DUPLICATE" },
+    { 4, "FAPI_E_NI_CMD" },
+    { 5, "FAPI_E_HARQ_CMD" },
+    { 6, "FAPI_E_PUSCH_UCI_CMD" },
     { 0, NULL }
 };
 static const value_string FAPI_E_PUSCH_SUB_INDEX[] = {
@@ -2589,6 +2592,22 @@ static gint  occLengthFormat4=-1;
 static gint  occIndexFormat4=-1;
 static gint  pucchPayloadLengthBits=-1;
 static gint  pucchPayloadLenCSIPart2=-1;
+//NI
+static gint  ni_tag=-1;
+static gint  ni_length=-1;
+static gint  ni_handle=-1;
+static gint  ni_symbol=-1;
+static gint  ni_antenna=-1;
+static gint  ni_prbBitmap=-1;
+static gint  ni_sfn=-1;
+static gint  ni_slot=-1;
+static gint  ni_numerology=-1;
+static gint  ni_pducount=-1;
+static gint  ni_numrbs=-1;
+static gint  ni_pduType=-1;
+static gint  ni_pduLength=-1;
+static gint  ni_noisePlusInterference=-1;
+static gint  maxNIcmdsPerSlot=-1;
 //PRACH
 static gint prach_tag = -1;
 static gint prach_length = -1;
