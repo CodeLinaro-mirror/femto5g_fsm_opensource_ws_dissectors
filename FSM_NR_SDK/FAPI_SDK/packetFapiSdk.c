@@ -871,6 +871,10 @@ void proto_register_fapi_sdk(void)
         { "ni_numerology ", "fapi_sdk.msg_data.NI_IND.ni_numerology",
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &ni_numSupportedNumerologies ,
+        { "ni_numSupportedNumerologies ", "fapi_sdk.msg_data.NI_IND.ni_numSupportedNumerologies",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
         { &ni_pducount ,
         { "ni_pducount ", "fapi_sdk.msg_data.NI_IND.ni_pducount",
         FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -2203,6 +2207,46 @@ void proto_register_fapi_sdk(void)
         { &maxNumAggrPortsPerSlot,
         { "maxNumAggrPortsPerSlot",
         "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxNumAggrPortsPerSlot",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &minSrsBandwidth,
+        { "minSrsBandwidth",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.minSrsBandwidth",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &maxCodebookRank,
+        { "maxCodebookRank",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxCodebookRank",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &cyclicShiftMuxSupport,
+        { "cyclicShiftMuxSupport",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.cyclicShiftMuxSupport",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &minCyclicShiftGap,
+        { "minCyclicShiftGap",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.minCyclicShiftGap",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &combOffssetHoppingSupport,
+        { "combOffssetHoppingSupport",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.combOffssetHoppingSupport",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &maxNumSrsPdusPerSlot,
+        { "maxNumSrsPdusPerSlot",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.maxNumSrsPdusPerSlot",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &fullPowerTxMode,
+        { "fullPowerTxMode",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.fullPowerTxMode",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &cyclicShiftHoppingSupport,
+        { "cyclicShiftHoppingSupport",
+        "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.cyclicShiftHoppingSupport",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &dlusersPerSlot,
@@ -10368,7 +10412,7 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
 static void
 dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-    guint8 val8, ni_loop = 0;
+    guint8 val8, ni_loop = 0, num_numerology = 0;
     guint32 val32;
     guint8 val16;
     guint8 num_dlChannelPerPduWeight;
@@ -10397,6 +10441,8 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
     guint16 num_K4;
     guint16 numtlv;
     guint16 i=0;
+    guint16 tag_val = 0;
+    gint data_remaining;
     proto_item* TLV_tree;
     proto_item* TLV_subtree;
     proto_item* paramtree;
@@ -11097,6 +11143,38 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         proto_tree_add_uint(fapi_sdk_msg_dsc18, maxNumAggrPortsPerSlot, tvb, *plen, 1, val8);
         *plen += 1;
         received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, minSrsBandwidth, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, maxCodebookRank, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, cyclicShiftMuxSupport, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, minCyclicShiftGap, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, maxNumSrsPdusPerSlot, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, fullPowerTxMode, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, cyclicShiftHoppingSupport, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc18, combOffssetHoppingSupport, tvb, *plen, 1, val8);
+        *plen += 1;
+        received += 1;
 
         paramtree7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc11, proto_fapi_sdk,
             tvb, *plen, 1, "ScenarioDepPhyCapParams");
@@ -11378,27 +11456,40 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
             received += 1;
         }
 
-        /* NI TLV */
-        val = sci_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_tag, tvb, *plen, 2, val);
-        *plen += 2;
-        val = sci_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_length, tvb, *plen, 2, val);
-        *plen += 2;
+        data_remaining = tvb_length_remaining(tvb, *plen);
 
-        for(ni_loop = 0; ni_loop < 4; ni_loop++)
+        if(data_remaining > 0)
         {
-            paramtree = proto_tree_add_protocol_format(fapi_sdk_msg_dsc1, proto_fapi_sdk,
-                tvb, *plen, 2, "phyNIParameters[%d]", ni_loop);
-            fapi_sdk_msg_dsc2 = proto_item_add_subtree(paramtree, ett_fapi_sdk_msg_data_subtree1);
+            tag_val = sci_tvb_get_ntohs(tvb, *plen);
+            if(tag_val ==  NI_PHY_CAPABILITY)
+            {
+                /* NI TLV */
+                proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_tag, tvb, *plen, 2, tag_val);
+                *plen += 2;
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_length, tvb, *plen, 2, val);
+                *plen += 2;
+                num_numerology = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_numSupportedNumerologies,
+                    tvb, *plen, 1, num_numerology);
+                *plen += 1;
 
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc2, ni_numerology, tvb, *plen, 1, val8);
-            *plen += 1;
+                for(ni_loop = 0; ni_loop < num_numerology; ni_loop++)
+                {
+                    paramtree = proto_tree_add_protocol_format(fapi_sdk_msg_dsc1, proto_fapi_sdk,
+                        tvb, *plen, 2, "phyNIParameters[%d]", ni_loop);
+                    fapi_sdk_msg_dsc2 = proto_item_add_subtree(paramtree,
+                        ett_fapi_sdk_msg_data_subtree1);
 
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc2, maxNIcmdsPerSlot, tvb, *plen, 1, val8);
-            *plen += 1;
+                    val8 = tvb_get_guint8(tvb, *plen);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc2, ni_numerology, tvb, *plen, 1, val8);
+                    *plen += 1;
+
+                    val8 = tvb_get_guint8(tvb, *plen);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc2, maxNIcmdsPerSlot, tvb, *plen, 1, val8);
+                    *plen += 1;
+                }
+            }
         }
     }
 }

@@ -61,6 +61,7 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 #define TDD_UL_DL_CONFIG          0x0060
 #define NTA_OFFSET_CONFIG         0x0070
 #define NUM_RB_BITMAP             36
+#define NI_PHY_CAPABILITY         0x0002
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -2238,6 +2239,15 @@ static gint  maxNumSymbolsPerSlot=-1;
 static gint  maxNumRepetitionsPerUe=-1;
 static gint  maxNumAggrPortsPerUe=-1;
 static gint  maxNumAggrPortsPerSlot=-1;
+static gint  minSrsBandwidth=-1;
+static gint  maxCodebookRank=-1;
+static gint  cyclicShiftMuxSupport=-1;
+static gint  minCyclicShiftGap=-1;
+static gint  maxNumSrsPdusPerSlot=-1;
+static gint  fullPowerTxMode=-1;
+static gint  cyclicShiftHoppingSupport=-1;
+static gint  combOffssetHoppingSupport=-1;
+
 //Misc
 static gint  dlusersPerSlot=-1;
 static gint  ulusersPerSlot=-1;
@@ -2608,6 +2618,7 @@ static gint  ni_pduType=-1;
 static gint  ni_pduLength=-1;
 static gint  ni_noisePlusInterference=-1;
 static gint  maxNIcmdsPerSlot=-1;
+static gint  ni_numSupportedNumerologies=-1;
 //PRACH
 static gint prach_tag = -1;
 static gint prach_length = -1;
