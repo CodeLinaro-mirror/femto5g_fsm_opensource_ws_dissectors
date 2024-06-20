@@ -893,6 +893,10 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &ni_noisePlusInterference ,
         { "ni_noisePlusInterference ", "fapi_sdk.msg_data.NI_IND.ni_noisePlusInterference",
+        FT_INT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &noisePlusInterference ,
+        { "noisePlusInterference ", "fapi_sdk.msg_data.NI_IND.noisePlusInterference",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &maxNIcmdsPerSlot ,
@@ -7059,7 +7063,6 @@ void dissect_INTRUSIVE_CAL_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
 
 dissect_NI_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-    guint8 val8;
     guint16 val16, pdu_count = 0, rb_count = 0;
     guint32 val32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
@@ -7067,7 +7070,8 @@ dissect_NI_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* ple
     proto_tree* fapi_sdk_msg_dsc2 = NULL;
     proto_item* ti1;
     proto_item* ti2;
-    guint8 pdu_idx = 0, rb_idx = 0;
+    guint8 pdu_idx = 0, rb_idx = 0, val8;
+    gint8 ni_val = 0;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
     val16 = sci_tvb_get_ntohs(tvb, *plen);
@@ -7086,7 +7090,7 @@ dissect_NI_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* ple
     for (pdu_idx = 0; pdu_idx < pdu_count; pdu_idx++)
     {
         ti1 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk, tvb, *plen, 4,
-            "Num_PDU_count[%d]", pdu_count);
+            "Num_PDU_count[%d]", pdu_idx);
         fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti1, ett_fapi_sdk_msg_data_subtree1);
         val16 = sci_tvb_get_ntohs(tvb, *plen);
         proto_tree_add_uint(fapi_sdk_msg_dsc1, ni_pduType, tvb, *plen, 2, val16);
@@ -7115,7 +7119,17 @@ dissect_NI_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* ple
             fapi_sdk_msg_dsc2 = proto_item_add_subtree(ti2, ett_fapi_sdk_msg_data_subtree1);
 
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc2, ni_noisePlusInterference, tvb, *plen, 1, val8);
+            if(val8 != UNALLOCATED_RB_NI_VAL)
+            {
+                ni_val = val8 - NI_START_VALUE;
+                proto_tree_add_int(fapi_sdk_msg_dsc2, ni_noisePlusInterference,
+                    tvb, *plen, 1, ni_val);
+            }
+            else
+            {
+                proto_tree_add_uint(fapi_sdk_msg_dsc2, noisePlusInterference,
+                    tvb, *plen, 1, val8);
+            }
             *plen += 1;
         }
     }

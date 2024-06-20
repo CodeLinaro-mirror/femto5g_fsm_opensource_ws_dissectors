@@ -62,6 +62,9 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 #define NTA_OFFSET_CONFIG         0x0070
 #define NUM_RB_BITMAP             36
 #define NI_PHY_CAPABILITY         0x0002
+#define NI_START_VALUE            130
+#define UNALLOCATED_RB_NI_VAL     255
+
 /*********************************
     *  MAC-PHY Interface message
     *  types
@@ -2617,6 +2620,7 @@ static gint  ni_numrbs=-1;
 static gint  ni_pduType=-1;
 static gint  ni_pduLength=-1;
 static gint  ni_noisePlusInterference=-1;
+static gint  noisePlusInterference=-1;
 static gint  maxNIcmdsPerSlot=-1;
 static gint  ni_numSupportedNumerologies=-1;
 //PRACH
