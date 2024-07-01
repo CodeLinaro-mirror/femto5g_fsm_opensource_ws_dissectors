@@ -126,6 +126,7 @@ typedef enum
     RX_DATA_MESSAGE         = 0x145,
     UCI_INDICATION          = 0x146,
     RACH_IND                = 0x147,
+    SRS_IND                 = 0x148,
     FAPI_E_SLOT_IND         = 0x149,
     FAPI_E_NI_IND           = 0x14A,
     FAPI_PDCCH              = 0x150,
@@ -354,7 +355,11 @@ typedef enum
     FAPI_E_INVALID_IPA_HEADER_LENGTH                   = 101,
     FAPI_E_INVALID_FAPI_HEADER_LENGTH                  = 102,
     FAPI_E_MAX_CARRIERS_EXCEEDED                       = 103,
-    FAPI_E_INCORRECT_NO_OF_SEGMENTS                    = 104,
+    //NI INVALID CONFIG
+    FAPI_E_PHY_NI_PER_SLOT_MAX_EXCEED                  = 120,
+    FAPI_E_PHY_NI_INVALID_CONFIG                       = 121,
+    //SRS INVALID CONFIG
+    FAPI_E_PHY_SRS_PER_SLOT_MAX_EXCEED                 = 130,
 }FAPI_E_PHY_INVALID_MSG_TYPE;
 typedef enum
 {
@@ -485,28 +490,33 @@ typedef enum
 typedef enum
 {
     /* SRS CMD SUB ERROR CODES */
-    SRS_PDU_HANDLE                  =   0x0,
-    SRS_PDU_RNTI                    =   0x1,
-    SRS_PDU_TX_DIRECT_LOC           =   0x2,
-    SRS_PDU_UL_FREQ_SHIFT           =   0x3,
-    SRS_PDU_NUM_RES_CFG             =   0x4,
-    SRS_PDU_RES_CONFIG_ID           =   0x5,
-    SRS_PDU_RES_NUM_ANT_PORT        =   0x6,
-    SRS_PDU_RES_NUM_SYMB            =   0x7,
-    SRS_PDU_RES_NUM_REPET           =   0x8,
-    SRS_PDU_RES_TIME_START_POS      =   0x9,
-    SRS_PDU_RES_CONFIG_IDX          =   0xA,
-    SRS_PDU_RES_SEQ_ID              =   0xB,
-    SRS_PDU_RES_BANDWIDTH_IDX       =   0xC,
-    SRS_PDU_RES_COMB_SIZE           =   0xD,
-    SRS_PDU_RES_COMB_OFFSET         =   0xE,
-    SRS_PDU_RES_CYCLIC_OFFSET       =   0xF,
-    SRS_PDU_RES_CYCLIC_SHIFT        =   0x10,
-    SRS_PDU_RES_FREQ_POS            =   0x11,
-    SRS_PDU_RES_FREQ_SHIFT          =   0x12,
-    SRS_PDU_RES_FREQ_HOPPING        =   0x13,
-    SRS_PDU_RES_GROUP_SEQ_HOP       =   0x14,
-    SRS_PDU_RES_TX_COUNT            =   0x15,
+    SRS_PDU_HANDLE                              =   0x0,
+    SRS_PDU_TX_DIRECT_LOC                       =   0x1,
+    SRS_PDU_UL_FREQ_SHIFT                       =   0x2,
+    SRS_PDU_USAGE                               =   0x3,
+    SRS_PDU_RES_NUM_ANT_PORT                    =   0x4,
+    SRS_PDU_RES_NUM_SYMB                        =   0x5,
+    SRS_PDU_RES_NUM_REPET                       =   0x6,
+    SRS_PDU_RES_TIME_START_POS                  =   0x7,
+    SRS_PDU_RES_CONFIG_IDX                      =   0x8,
+    SRS_PDU_RES_SEQ_ID                          =   0x9,
+    SRS_PDU_RES_BANDWIDTH_IDX                   =   0xA,
+    SRS_PDU_RES_COMB_SIZE                       =   0xB,
+    SRS_PDU_RES_COMB_OFFSET                     =   0xC,
+    SRS_PDU_RES_CYCLIC_SHIFT                    =   0xD,
+    SRS_PDU_RES_FREQ_POS                        =   0xE,
+    SRS_PDU_RES_FREQ_SHIFT                      =   0xF,
+    SRS_PDU_RES_FREQ_HOPPING                    =   0x10,
+    SRS_PDU_RES_GROUP_SEQ_HOP                   =   0x11,
+    SRS_PDU_RES_TX_COUNT                        =   0x12,
+    SRS_PDU_RES_PRG_SIZE                        =   0x13,
+    SRS_PDU_CODEBOOK_SUBSET                     =   0x14,
+    SRS_PDU_CODEBOOK_RANK                       =   0x15,
+    SRS_PDU_CODEBOOK_FULL_PWR_TX_MODE           =   0x16,
+    SRS_PDU_CODEBOOK_FULL_PWR_TX_SCALE_FACTOR   =   0x17,
+    SRS_PDU_BWP_LOC                             =   0x18,
+    SRS_PDU_BWP_BW                              =   0x19,
+    SRS_PDU_BWP_CP                              =   0x1A,
 }RX_SUB_ERROR_CODE_SRS;
 typedef enum
 {
@@ -631,6 +641,7 @@ typedef enum
     CSI_RS_PORT                     =   0xA,
     CSI_RS_DIG_BF_INDES             =   0xB,
 }TX_SUB_ERROR_CODE_CSIRS;
+
 static const value_string sub_error_RX_PRACH[] = {
     { PRACH_CONFIG_INDEX , "PRACH_CONFIG_INDEX" },
     { PRACH_PHY_CELL_ID, "PRACH_PHY_CELL_ID"},
@@ -750,11 +761,9 @@ static const value_string sub_error_RX_PUSCH_LOW[] = {
 };
 static const value_string sub_error_RX_SRS[] = {
     { SRS_PDU_HANDLE , "SRS_PDU_HANDLE" },
-    { SRS_PDU_RNTI , "SRS_PDU_RNTI" },
     { SRS_PDU_TX_DIRECT_LOC , "SRS_PDU_TX_DIRECT_LOC" },
     { SRS_PDU_UL_FREQ_SHIFT , "SRS_PDU_UL_FREQ_SHIFT" },
-    { SRS_PDU_NUM_RES_CFG , "SRS_PDU_NUM_RES_CFG" },
-    { SRS_PDU_RES_CONFIG_ID , "SRS_PDU_RES_CONFIG_ID" },
+    { SRS_PDU_USAGE , "SRS_PDU_USAGE" },
     { SRS_PDU_RES_NUM_ANT_PORT , "SRS_PDU_RES_NUM_ANT_PORT" },
     { SRS_PDU_RES_NUM_SYMB , "SRS_PDU_RES_NUM_SYMB" },
     { SRS_PDU_RES_NUM_REPET , "SRS_PDU_RES_NUM_REPET" },
@@ -764,13 +773,20 @@ static const value_string sub_error_RX_SRS[] = {
     { SRS_PDU_RES_BANDWIDTH_IDX , "SRS_PDU_RES_BANDWIDTH_IDX" },
     { SRS_PDU_RES_COMB_SIZE , "SRS_PDU_RES_COMB_SIZE" },
     { SRS_PDU_RES_COMB_OFFSET , "SRS_PDU_RES_COMB_OFFSET" },
-    { SRS_PDU_RES_CYCLIC_OFFSET , "SRS_PDU_RES_CYCLIC_OFFSET" },
     { SRS_PDU_RES_CYCLIC_SHIFT , "SRS_PDU_RES_CYCLIC_SHIFT" },
     { SRS_PDU_RES_FREQ_POS , "SRS_PDU_RES_FREQ_POS" },
     { SRS_PDU_RES_FREQ_SHIFT , "SRS_PDU_RES_FREQ_SHIFT" },
     { SRS_PDU_RES_FREQ_HOPPING , "SRS_PDU_RES_FREQ_HOPPING" },
     { SRS_PDU_RES_GROUP_SEQ_HOP , "SRS_PDU_RES_GROUP_SEQ_HOP" },
     { SRS_PDU_RES_TX_COUNT , "SRS_PDU_RES_TX_COUNT" },
+    { SRS_PDU_RES_PRG_SIZE , "SRS_PDU_RES_PRG_SIZE" },
+    { SRS_PDU_CODEBOOK_SUBSET , "SRS_PDU_CODEBOOK_SUBSET" },
+    { SRS_PDU_CODEBOOK_RANK , "SRS_PDU_CODEBOOK_RANK" },
+    { SRS_PDU_CODEBOOK_FULL_PWR_TX_MODE , "SRS_PDU_CODEBOOK_FULL_PWR_TX_MODE" },
+    { SRS_PDU_CODEBOOK_FULL_PWR_TX_SCALE_FACTOR , "SRS_PDU_CODEBOOK_FULL_PWR_TX_SCALE_FACTOR" },
+    { SRS_PDU_BWP_LOC , "SRS_PDU_BWP_LOC" },
+    { SRS_PDU_BWP_BW , "SRS_PDU_BWP_BW" },
+    { SRS_PDU_BWP_CP , "SRS_PDU_BWP_CP" },
     { 0, NULL }
 };
 static const value_string sub_error_TX_CORESET[] = {
@@ -950,7 +966,9 @@ static const value_string invalid_message_type[] = {
     { FAPI_E_INVALID_IPA_HEADER_LENGTH, "FAPI_E_INVALID_IPA_HEADER_LENGTH"},
     { FAPI_E_INVALID_FAPI_HEADER_LENGTH,"FAPI_E_INVALID_FAPI_HEADER_LENGTH"},
     { FAPI_E_MAX_CARRIERS_EXCEEDED,     "FAPI_E_MAX_CARRIERS_EXCEEDED"},
-    { FAPI_E_INCORRECT_NO_OF_SEGMENTS,  "FAPI_E_INCORRECT_NO_OF_SEGMENTS"},
+    { FAPI_E_PHY_NI_PER_SLOT_MAX_EXCEED,  "FAPI_E_PHY_NI_PER_SLOT_MAX_EXCEED"},
+    { FAPI_E_PHY_NI_INVALID_CONFIG,  "FAPI_E_PHY_NI_INVALID_CONFIG"},
+    { FAPI_E_PHY_SRS_PER_SLOT_MAX_EXCEED,  "FAPI_E_PHY_SRS_PER_SLOT_MAX_EXCEED"},
     { 0, NULL }
 };
 static const value_string pie_e_header_fragment_string[] = {
@@ -1023,6 +1041,8 @@ static const value_string fapi_msg_header_string[] = {
     {FAPI_E_TX_RX_PULL_IND, "FAPI_E_TX_RX_PULL_IND"},
     {FAPI_E_IQ_DATA_CMD, "FAPI_E_IQ_DATA_CMD"},
     {FAPI_E_IQ_DATA_RSP, "FAPI_E_IQ_DATA_RSP"},
+    {SRS_IND, "FAPI_E_SRS_IND"},
+    {FAPI_E_NI_IND, "FAPI_E_NI_IND"},
     { 0, NULL }
 };
 /* FAPI Error Codes */
@@ -2234,7 +2254,6 @@ static gint  maxNumTrsConfigsPerCarrier=-1;
 static gint  maxNumCsiimPdusPerSlot=-1;
 static gint  dlChannelPerPduWeight=-1;
 static gint  maxDlChannelWeightedSumPerSymbol=-1;
-
 //Srs
 static gint  maxNumPortsPerUe=-1;
 static gint  maxNumSymbolsPerUe=-1;
@@ -2250,7 +2269,32 @@ static gint  maxNumSrsPdusPerSlot=-1;
 static gint  fullPowerTxMode=-1;
 static gint  cyclicShiftHoppingSupport=-1;
 static gint  combOffssetHoppingSupport=-1;
-
+static gint  usage=-1;
+static gint  numAntPorts=-1;
+static gint  numSymbols=-1;
+static gint  numRepetitions=-1;
+static gint  timeStartPosition=-1;
+static gint  configIndex=-1;
+static gint  sequenceId=-1;
+static gint  bandwidthIndex=-1;
+static gint  combSize=-1;
+static gint  combOffset=-1;
+static gint  cyclicShift=-1;
+static gint  frequencyPosition=-1;
+static gint  frequencyShift=-1;
+static gint  frequencyHopping=-1;
+static gint  groupOrSequenceHopping=-1;
+static gint  counter=-1;
+static gint  codebookSubset=-1;
+static gint  maxRank=-1;
+static gint  fullPowerTxScaleFactor=-1;
+static gint  srs_numerology=-1;
+static gint  srs_pducount=-1;
+static gint  rank=-1;
+static gint  widebandSnrDb=-1;
+static gint  numPrgs=-1;
+static gint  perPrgSnrDb=-1;
+static gint  handle=-1;
 //Misc
 static gint  dlusersPerSlot=-1;
 static gint  ulusersPerSlot=-1;
