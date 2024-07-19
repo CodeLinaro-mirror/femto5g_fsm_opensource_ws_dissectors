@@ -57,6 +57,7 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 #define TIME_FREQ_MUX_SIZE              (16)
 #define FAPI_E_NL_ASYNC_CAPABILITY      (0x0003)
 #define FAPI_E_NL_SYNC_CAPABILITY       (0x0004)
+#define DIGITAL_BEAM_CONFIG             (0x0030)
 #define NL_CONFIG                       (0x0080)
 
 /*********************************

@@ -10078,45 +10078,82 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
         proto_tree_add_int(fapi_sdk_msg_dsc_carriera, referenceSsPbchPower, tvb, *plen, 1, val18);
         *plen += 1;
     }
-    paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc1, proto_fapi_sdk, tvb, *plen, 6,
-    "Digital Beam Config TLV");
-    fapi_sdk_msg_dsc4 = proto_item_add_subtree(paramtree2, ett_fapi_sdk_msg_data_subtree1);
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc4, BFtag, tvb, *plen, 2, val);
-    *plen += 2;
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc4, BFlength, tvb, *plen, 2, val);
-    *plen += 2;
-    vali1 = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc4, BFnumEntries, tvb, *plen, 2, vali1);
-    *plen += 2;
-    for(i=0;i<vali1;i++)
+
+    data_remaining = tvb_length_remaining(tvb, *plen);
+    if (data_remaining > 0)
     {
-        paramtree4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc4, proto_fapi_sdk, tvb, *plen, 2,
-        "Digital Beam Config[%d]",i);
-        fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree4, ett_fapi_sdk_msg_data_subtree1);
-        vali8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc5, numRows, tvb, *plen, 1, vali8);
-        *plen += 1;
-        for(j=0;j<vali8;j++)
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        if (val == DIGITAL_BEAM_CONFIG)
         {
-            paramtree5 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc5, proto_fapi_sdk, tvb, *plen, 2,
-            "Digital Beam Row[%d]",j);
-            fapi_sdk_msg_dsc10 = proto_item_add_subtree(paramtree5, ett_fapi_sdk_msg_data_subtree1);
-            valk8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(fapi_sdk_msg_dsc10, numColumns, tvb, *plen, 1, valk8);
-            *plen += 1;
-            for(k=0;k<valk8;k++)
+            paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc1,
+                             proto_fapi_sdk, tvb, *plen, 6,
+                             "Digital Beam Config TLV");
+            fapi_sdk_msg_dsc4 = proto_item_add_subtree(paramtree2,
+                                    ett_fapi_sdk_msg_data_subtree1);
+
+            val = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc4, BFtag, tvb, *plen, 2,
+                val);
+            *plen += 2;
+
+            val = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc4, BFlength, tvb, *plen, 2,
+                val);
+            *plen += 2;
+
+            vali1 = sci_tvb_get_ntohs(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc4, BFnumEntries, tvb, *plen,
+                2, vali1);
+            *plen += 2;
+
+            for(i = 0; i < vali1; i++)
             {
-                paramtree6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc10, proto_fapi_sdk, tvb, *plen, 4,
-                "Digital Beam Values[%d][%d]",j,k);
-                fapi_sdk_msg_dsc6 = proto_item_add_subtree(paramtree6, ett_fapi_sdk_msg_data_subtree1);
-                val = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc6, digBeamValReal, tvb, *plen, 2, val);
-                *plen += 2;
-                val = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc6, digBeamValImag, tvb, *plen, 2, val);
-                *plen += 2;
+                paramtree4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc4,
+                                 proto_fapi_sdk, tvb, *plen, 2,
+                                 "Digital Beam Config[%d]",i);
+                fapi_sdk_msg_dsc5 = proto_item_add_subtree(paramtree4,
+                                        ett_fapi_sdk_msg_data_subtree1);
+
+                vali8 = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc5, numRows, tvb, *plen,
+                    1, vali8);
+                *plen += 1;
+
+                for(j = 0; j < vali8; j++)
+                {
+                    paramtree5 =
+                        proto_tree_add_protocol_format(fapi_sdk_msg_dsc5,
+                        proto_fapi_sdk, tvb, *plen, 2,
+                        "Digital Beam Row[%d]",j);
+                    fapi_sdk_msg_dsc10 = proto_item_add_subtree(paramtree5,
+                                             ett_fapi_sdk_msg_data_subtree1);
+
+                    valk8 = tvb_get_guint8(tvb, *plen);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc10, numColumns, tvb,
+                        *plen, 1, valk8);
+                    *plen += 1;
+
+                    for(k = 0; k < valk8; k++)
+                    {
+                        paramtree6 =
+                            proto_tree_add_protocol_format(fapi_sdk_msg_dsc10,
+                            proto_fapi_sdk, tvb, *plen, 4,
+                            "Digital Beam Values[%d][%d]",j,k);
+                        fapi_sdk_msg_dsc6 =
+                            proto_item_add_subtree(paramtree6,
+                            ett_fapi_sdk_msg_data_subtree1);
+
+                        val = sci_tvb_get_ntohs(tvb, *plen);
+                        proto_tree_add_uint(fapi_sdk_msg_dsc6, digBeamValReal,
+                            tvb, *plen, 2, val);
+                        *plen += 2;
+
+                        val = sci_tvb_get_ntohs(tvb, *plen);
+                        proto_tree_add_uint(fapi_sdk_msg_dsc6, digBeamValImag,
+                            tvb, *plen, 2, val);
+                        *plen += 2;
+                    }
+                }
             }
         }
     }
