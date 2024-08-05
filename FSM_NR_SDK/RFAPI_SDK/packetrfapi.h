@@ -97,6 +97,32 @@ typedef enum
   RF_MSG_ID_END            = 0x0030,
 } RFAPI_E_MSG_TYPE;
 
+typedef enum RfApiStatusCodes
+{
+  RF_MSG_OK                  = 0x0000,
+  RF_ERR_NOT_SUPPORTED       = 0x0001,
+  RF_ERR_INVALID_MSG         = 0x0002,
+  RF_ERR_INVALID_PARAM       = 0x0003,
+  RF_ERR_NO_INIT             = 0x0004,
+  RF_ERR_DATA_ACCESS         = 0x0005,
+  RF_ERR_CARR_CONFIGURED     = 0x0006,
+  RF_ERR_CARR_NOT_CONFIGURED = 0x0007,
+  RF_ERR_CARR_ENABLED        = 0x0008,
+  RF_ERR_CARR_DISABLED       = 0x0009,
+  RF_ERR_INTERNAL_FAULT      = 0x000A,
+  RF_ERR_NULL_POINTER        = 0x000B,
+  RF_ERR_BAND_NOT_SUPPORTED  = 0x000C,
+  RF_ERR_PATH_NOT_SUPPORTED  = 0x000D,
+  RF_ERR_FREQ_NOT_SUPPORTED  = 0x000E,
+  RF_ERR_EXECTIME_LATE       = 0x000F,
+  RF_ERR_TIMEOUT             = 0x0010,
+  RF_ERR_INVALID_REQ         = 0x0011,
+  RF_ERR_INVALID_CONFIG      = 0x0012,
+  RF_ERR_TXMEAS_BUSY         = 0x0013,
+  RF_ERR_GS_NOT_CONVERGED    = 0x0014,
+  RF_ERR_LAST,
+}RfApiStatusCodes_t;
+
 typedef enum
 {
   NO_PARAM,
