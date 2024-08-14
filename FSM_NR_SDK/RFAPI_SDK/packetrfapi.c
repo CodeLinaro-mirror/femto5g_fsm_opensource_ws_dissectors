@@ -2276,29 +2276,32 @@ dissect_rf_nl_get_conv_gs_rsp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tre
   proto_tree_add_uint(rfapiSdkMsgDsc, status2, tvb, *plen, sizeof(statust), statust);
   *plen += sizeof(statust);
 
-  numRxPathsNLConvgst = tvb_get_guint8(tvb, *plen);
-  proto_tree_add_uint(rfapiSdkMsgDsc, numRxPathsNLConvgs, tvb, *plen,
-                      sizeof(numRxPathsNLConvgst), numRxPathsNLConvgst);
-  *plen += sizeof(numRxPathsNLConvgst);
-
-  packLen = sizeof(pathIdNLConvgst) + sizeof(gainIdxNLConvgst);
-  for(numRxDevicesItr = 0; numRxDevicesItr < numRxPathsNLConvgst; numRxDevicesItr++)
+  if (statust == RF_MSG_OK)
   {
-    tiDevices = proto_tree_add_protocol_format(rfapiSdkMsgDsc,
-      proto_rfapi_sdk, tvb, *plen, packLen, "RxPath[%d]", numRxDevicesItr);
+    numRxPathsNLConvgst = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(rfapiSdkMsgDsc, numRxPathsNLConvgs, tvb, *plen,
+                        sizeof(numRxPathsNLConvgst), numRxPathsNLConvgst);
+    *plen += sizeof(numRxPathsNLConvgst);
 
-    rfapiSdkMsgDsc1 = proto_item_add_subtree(tiDevices,
-      ett_rfapi_sdk_msg_data_subtree1);
+    packLen = sizeof(pathIdNLConvgst) + sizeof(gainIdxNLConvgst);
+    for(numRxDevicesItr = 0; numRxDevicesItr < numRxPathsNLConvgst; numRxDevicesItr++)
+    {
+      tiDevices = proto_tree_add_protocol_format(rfapiSdkMsgDsc,proto_rfapi_sdk, tvb, *plen,
+                                                 packLen, "RxPath[%d]", numRxDevicesItr);
 
-    pathIdNLConvgst = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc1, pathIdNLConvgs, tvb, *plen,
-                        sizeof(pathIdNLConvgst), pathIdNLConvgst);
-    *plen += sizeof(pathIdNLConvgst);
+      rfapiSdkMsgDsc1 = proto_item_add_subtree(tiDevices,
+                                               ett_rfapi_sdk_msg_data_subtree1);
 
-    gainIdxNLConvgst = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(rfapiSdkMsgDsc1, gainIdxNLConvgs, tvb, *plen,
-                       sizeof(gainIdxNLConvgst), gainIdxNLConvgst);
-    *plen += sizeof(gainIdxNLConvgst);
+      pathIdNLConvgst = sci_tvb_get_ntohs(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc1, pathIdNLConvgs, tvb, *plen,
+                          sizeof(pathIdNLConvgst), pathIdNLConvgst);
+      *plen += sizeof(pathIdNLConvgst);
+
+      gainIdxNLConvgst = tvb_get_guint8(tvb, *plen);
+      proto_tree_add_uint(rfapiSdkMsgDsc1, gainIdxNLConvgs, tvb, *plen,
+                          sizeof(gainIdxNLConvgst), gainIdxNLConvgst);
+      *plen += sizeof(gainIdxNLConvgst);
+    }
   }
 }
 
