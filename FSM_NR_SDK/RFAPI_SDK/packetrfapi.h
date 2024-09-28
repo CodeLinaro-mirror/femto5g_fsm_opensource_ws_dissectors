@@ -83,11 +83,43 @@ typedef enum
   RF_SET_THRESHOLDS_RSP    = 0x0022,
   RF_SET_DPD_PARAMS_REQ    = 0x0023,
   RF_SET_DPD_PARAMS_RSP    = 0x0024,
-  RF_READ_REG_REQ          = 0x0025,
-  RF_READ_REG_RSP          = 0x0026,
-  RF_WRITE_REG_REQ         = 0x0027,
-  RF_WRITE_REG_RSP         = 0x0028,
+  RF_NL_RXAGC_CTRL_REQ     = 0x0025,
+  RF_NL_RXAGC_CTRL_RSP     = 0x0026,
+  RF_NL_GET_CONV_GS_REQ    = 0x0027,
+  RF_NL_GET_CONV_GS_RSP    = 0x0028,
+  RF_NL_SET_PARAM_REQ      = 0x0029,
+  RF_NL_SET_PARAM_RSP      = 0x002A,
+  RF_READ_REG_REQ          = 0x002B,
+  RF_READ_REG_RSP          = 0x002C,
+  RF_WRITE_REG_REQ         = 0x002D,
+  RF_WRITE_REG_RSP         = 0x002E,
 } RFAPI_E_MSG_TYPE;
+
+typedef enum RfApiStatusCodes
+{
+  RF_MSG_OK                  = 0x0000,
+  RF_ERR_NOT_SUPPORTED       = 0x0001,
+  RF_ERR_INVALID_MSG         = 0x0002,
+  RF_ERR_INVALID_PARAM       = 0x0003,
+  RF_ERR_NO_INIT             = 0x0004,
+  RF_ERR_DATA_ACCESS         = 0x0005,
+  RF_ERR_CARR_CONFIGURED     = 0x0006,
+  RF_ERR_CARR_NOT_CONFIGURED = 0x0007,
+  RF_ERR_CARR_ENABLED        = 0x0008,
+  RF_ERR_CARR_DISABLED       = 0x0009,
+  RF_ERR_INTERNAL_FAULT      = 0x000A,
+  RF_ERR_NULL_POINTER        = 0x000B,
+  RF_ERR_BAND_NOT_SUPPORTED  = 0x000C,
+  RF_ERR_PATH_NOT_SUPPORTED  = 0x000D,
+  RF_ERR_FREQ_NOT_SUPPORTED  = 0x000E,
+  RF_ERR_EXECTIME_LATE       = 0x000F,
+  RF_ERR_TIMEOUT             = 0x0010,
+  RF_ERR_INVALID_REQ         = 0x0011,
+  RF_ERR_INVALID_CONFIG      = 0x0012,
+  RF_ERR_TXMEAS_BUSY         = 0x0013,
+  RF_ERR_GS_NOT_CONVERGED    = 0x0014,
+  RF_ERR_LAST,
+}RfApiStatusCodes_t;
 
 typedef enum
 {
@@ -140,7 +172,8 @@ static const value_string rfapi_status_string[] = {
   {0x00011 , "RF_ERR_INVALID_REQ"},
   {0x00012 , "RF_ERR_INVALID_CONFIG"},
   {0x00013 , "RF_ERR_TXMEAS_BUSY"},
-  {0x00014 , "RF_ERR_LAST"},
+  {0x00014 , "RF_ERR_GS_NOT_CONVERGED"},
+  {0x00015 , "RF_ERR_LAST"},
 };
 
 static const value_string rfapi_msg_header_string[] = {
@@ -180,6 +213,12 @@ static const value_string rfapi_msg_header_string[] = {
   { RF_SET_THRESHOLDS_RSP, "RF_SET_THRESHOLDS_RSP"},
   { RF_SET_DPD_PARAMS_REQ, "RF_SET_DPD_PARAMS_REQ"},
   { RF_SET_DPD_PARAMS_RSP, "RF_SET_DPD_PARAMS_RSP"},
+  { RF_NL_RXAGC_CTRL_REQ, "RF_NL_RXAGC_CTRL_REQ"},
+  { RF_NL_RXAGC_CTRL_RSP, "RF_NL_RXAGC_CTRL_RSP"},
+  { RF_NL_GET_CONV_GS_REQ, "RF_NL_GET_CONV_GS_REQ"},
+  { RF_NL_GET_CONV_GS_RSP, "RF_NL_GET_CONV_GS_RSP"},
+  { RF_NL_SET_PARAM_REQ, "RF_NL_SET_PARAM_REQ"},
+  { RF_NL_SET_PARAM_RSP, "RF_NL_SET_PARAM_RSP"},
   { RF_READ_REG_REQ, "RF_READ_REG_REQ"},
   { RF_READ_REG_RSP, "RF_READ_REG_RSP"},
   { RF_WRITE_REG_REQ, "RF_WRITE_REG_REQ"},
@@ -304,6 +343,17 @@ static gint  setTxPowerAlarm = -1;
 static gint  preDpdAclrThreshold = -1;
 static gint  dpdTrainingAclrThreshold = -1;
 static gint  ilpcTimer = -1;
+static gint  pathIdNLRxagc = -1;
+static gint  gainIdxNLRxagc = -1;
+static gint  forceGainNLRxagc = -1;
+static gint  numRxPathsNLRxagc = -1;
+static gint  maxIterNLSetparam = -1;
+static gint  dwellTime_msNLSetparam = -1;
+static gint  agc_step_down_dB10NLSetparam = -1;
+static gint  riseThreshold_dBFS10NLSetparam = -1;
+static gint  pathIdNLConvgs = -1;
+static gint  gainIdxNLConvgs = -1;
+static gint  numRxPathsNLConvgs = -1;
 
 static gint ett_rfapi_sdk_msg_header = -1;
 static gint ett_rfapi_sdk_msg_phy = -1;
