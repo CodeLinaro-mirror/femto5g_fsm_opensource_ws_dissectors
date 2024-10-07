@@ -57,84 +57,101 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 
 #define LEFT_SHIFT_1_BY(x)        (1 << (x))
 
-#define RSSI_RANGE                128
-#define TDD_UL_DL_CONFIG          0x0060
-#define NTA_OFFSET_CONFIG         0x0070
-#define NUM_RB_BITMAP             36
-#define NI_PHY_CAPABILITY         0x0002
-#define NI_START_VALUE            130
-#define UNALLOCATED_RB_NI_VAL     255
-
+#define RSSI_RANGE                 128
+#define TDD_UL_DL_CONFIG           0x0060
+#define NTA_OFFSET_CONFIG          0x0070
+#define NUM_RB_BITMAP              36
+#define NI_PHY_CAPABILITY          0x0002
+#define NI_START_VALUE             130
+#define UNALLOCATED_RB_NI_VAL      255
+#define FAPI_E_NL_ASYNC_CAPABILITY 0x0003
+#define FAPI_E_NL_SYNC_CAPABILITY  0x0004
+#define NL_CONFIG                  0x0080
+#define DIGITAL_BEAM_CONFIG        0x0030
 /*********************************
     *  MAC-PHY Interface message
     *  types
 *********************************/
 typedef enum
 {
-    FAPI_E_PARAM_REQ        = 0x00,
-    FAPI_E_PARAM_RSP        = 0x01,
-    FAPI_E_CONFIG_REQ       = 0x02,
-    FAPI_E_CONFIG_RSP       = 0x03,
-    FAPI_E_START_REQ        = 0x04,
-    FAPI_E_STOP_REQ         = 0x05,
-    FAPI_E_STOP_IND         = 0x06,
-    FAPI_E_UE_CONFIG_REQ    = 0x07,
-    FAPI_E_UE_CONFIG_RSP    = 0x08,
-    FAPI_E_ERROR_IND        = 0x09,
-    FAPI_E_UE_RELEASE_REQ   = 0x0a,
-    FAPI_E_UE_RELEASE_RSP   = 0x0b,
-    FAPI_E_DL_CONFIG_REQ    = 0x80,
-    FAPI_E_UL_CONFIG_REQ    = 0x81,
-    FAPI_E_SF_IND           = 0x82,
-    FAPI_E_HI_DCI0_REQ      = 0x83,
-    FAPI_E_TX_REQ           = 0x84,
-    FAPI_E_HARQ_IND         = 0x85,
-    FAPI_E_CRC_IND          = 0x86,
-    FAPI_E_RX_ULSCH_IND     = 0x87,
-    FAPI_E_RACH_IND         = 0x88,
-    FAPI_E_SRS_IND          = 0x89,
-    FAPI_E_RX_SR_IND        = 0x8a,
-    FAPI_E_RX_CQI_IND       = 0x8b,
-    FAPI_E_RX_VSM_MEAS_IND  = 0x8c,
-    FAPI_E_RX_VSM_NI_IND    = 0x8d,
-    FAPI_E_VSM_CFG_REPORT   = 0x8e,
-    FAPI_E_VSM_INFRA_REQ    = 0x8f,
-    FAPI_E_TX_RX_PULL_IND   = 0x90,
-    FAPI_E_IQ_DATA_CMD      = 0x91,
-    FAPI_E_IQ_DATA_RSP      = 0x92,
-    PNF_CAPABILITY_REQ      = 0x100,
-    FAPI_E_PNF_CAPABILITY_RSP= 0x101,
-    PNF_CONFIG_REQ          = 0x102,
-    PNF_CONFIG_RESP         = 0x103,
-    PNF_Start_request       = 0x104,
-    PNF_START_RESP          = 0x105,
-    PNF_STOP_REQ            = 0x106,
-    PNF_STOP_RESP           = 0x107,
-    PHY_CAPABILITY_REQ      = 0x110,
-    PHY_CAPABILITY_RESP     = 0x111,
-    PHY_CONFIG_REQ          = 0x112,
-    PHY_CONFIG_RESP         = 0x113,
-    PHY_START_REQ           = 0x114,
-    PHY_START_RESP          = 0x115,
-    PHY_STOP_REQ            = 0x116,
-    PHY_STOP_RESP           = 0x117,
-    Error_Indication        = 0x118,
-    TX_CONTROL_MESSAGE      = 0x140,
-    RX_CONTROL_MESSAGE      = 0x142,
-    TX_DATA_MESSAGE         = 0x143,
-    ULSCH_Decode_indication = 0x144,
-    RX_DATA_MESSAGE         = 0x145,
-    UCI_INDICATION          = 0x146,
-    RACH_IND                = 0x147,
-    SRS_IND                 = 0x148,
-    FAPI_E_SLOT_IND         = 0x149,
-    FAPI_E_NI_IND           = 0x14A,
-    FAPI_PDCCH              = 0x150,
-    FAPI_CSI_RS             = 0x151,
-    FAPI_PDSCH              = 0x152,
-    FAPI_E_INFRA_CONTROL_CMD= 0x200,
-    FAPI_E_INTRUSIVE_CAL_REQ= 0x201,
-    FAPI_E_INTRUSIVE_CAL_RSP= 0x202,
+    FAPI_E_PARAM_REQ                  = 0x00,
+    FAPI_E_PARAM_RSP                  = 0x01,
+    FAPI_E_CONFIG_REQ                 = 0x02,
+    FAPI_E_CONFIG_RSP                 = 0x03,
+    FAPI_E_START_REQ                  = 0x04,
+    FAPI_E_STOP_REQ                   = 0x05,
+    FAPI_E_STOP_IND                   = 0x06,
+    FAPI_E_UE_CONFIG_REQ              = 0x07,
+    FAPI_E_UE_CONFIG_RSP              = 0x08,
+    FAPI_E_ERROR_IND                  = 0x09,
+    FAPI_E_UE_RELEASE_REQ             = 0x0a,
+    FAPI_E_UE_RELEASE_RSP             = 0x0b,
+    FAPI_E_DL_CONFIG_REQ              = 0x80,
+    FAPI_E_UL_CONFIG_REQ              = 0x81,
+    FAPI_E_SF_IND                     = 0x82,
+    FAPI_E_HI_DCI0_REQ                = 0x83,
+    FAPI_E_TX_REQ                     = 0x84,
+    FAPI_E_HARQ_IND                   = 0x85,
+    FAPI_E_CRC_IND                    = 0x86,
+    FAPI_E_RX_ULSCH_IND               = 0x87,
+    FAPI_E_RACH_IND                   = 0x88,
+    FAPI_E_SRS_IND                    = 0x89,
+    FAPI_E_RX_SR_IND                  = 0x8a,
+    FAPI_E_RX_CQI_IND                 = 0x8b,
+    FAPI_E_RX_VSM_MEAS_IND            = 0x8c,
+    FAPI_E_RX_VSM_NI_IND              = 0x8d,
+    FAPI_E_VSM_CFG_REPORT             = 0x8e,
+    FAPI_E_VSM_INFRA_REQ              = 0x8f,
+    FAPI_E_TX_RX_PULL_IND             = 0x90,
+    FAPI_E_IQ_DATA_CMD                = 0x91,
+    FAPI_E_IQ_DATA_RSP                = 0x92,
+    PNF_CAPABILITY_REQ                = 0x100,
+    FAPI_E_PNF_CAPABILITY_RSP         = 0x101,
+    PNF_CONFIG_REQ                    = 0x102,
+    PNF_CONFIG_RESP                   = 0x103,
+    PNF_Start_request                 = 0x104,
+    PNF_START_RESP                    = 0x105,
+    PNF_STOP_REQ                      = 0x106,
+    PNF_STOP_RESP                     = 0x107,
+    PHY_CAPABILITY_REQ                = 0x110,
+    PHY_CAPABILITY_RESP               = 0x111,
+    PHY_CONFIG_REQ                    = 0x112,
+    PHY_CONFIG_RESP                   = 0x113,
+    PHY_START_REQ                     = 0x114,
+    PHY_START_RESP                    = 0x115,
+    PHY_STOP_REQ                      = 0x116,
+    PHY_STOP_RESP                     = 0x117,
+    Error_Indication                  = 0x118,
+    TX_CONTROL_MESSAGE                = 0x140,
+    RX_CONTROL_MESSAGE                = 0x142,
+    TX_DATA_MESSAGE                   = 0x143,
+    ULSCH_Decode_indication           = 0x144,
+    RX_DATA_MESSAGE                   = 0x145,
+    UCI_INDICATION                    = 0x146,
+    RACH_IND                          = 0x147,
+    SRS_IND                           = 0x148,
+    FAPI_E_SLOT_IND                   = 0x149,
+    FAPI_E_NI_IND                     = 0x14A,
+    FAPI_PDCCH                        = 0x150,
+    FAPI_CSI_RS                       = 0x151,
+    FAPI_PDSCH                        = 0x152,
+    FAPI_NL_ASYNC_CELL_SEARCH_REQ     = 0x170,
+    FAPI_NL_ASYNC_CELL_SEARCH_RESP    = 0x171,
+    FAPI_NL_CLOCK_SYNC_START_REQ      = 0x172,
+    FAPI_NL_CLOCK_SYNC_START_RESP     = 0x173,
+    FAPI_NL_CLOCK_TRACK_UPDATE_REQ    = 0x174,
+    FAPI_NL_CLOCK_TRACK_UPDATE_RESP   = 0x175,
+    FAPI_NL_SYNC_CELL_SEARCH_REQ      = 0x176,
+    FAPI_NL_SYNC_CELL_SEARCH_RESP     = 0x177,
+    FAPI_NL_CLOCK_HOLDOVER_START_REQ  = 0x178,
+    FAPI_NL_CLOCK_HOLDOVER_START_RESP = 0x179,
+    FAPI_NL_CLOCK_HOLDOVER_STOP_REQ   = 0x17A,
+    FAPI_NL_CLOCK_HOLDOVER_STOP_RESP  = 0x17B,
+    FAPI_NL_CLOCK_SYNC_STOP_REQ       = 0x17C,
+    FAPI_NL_CLOCK_SYNC_STOP_RESP      = 0x17D,
+    FAPI_E_INFRA_CONTROL_CMD          = 0x200,
+    FAPI_E_INTRUSIVE_CAL_REQ          = 0x201,
+    FAPI_E_INTRUSIVE_CAL_RSP          = 0x202,
 } FAPI_E_MSG_TYPE;
 typedef enum
 {
@@ -1035,6 +1052,20 @@ static const value_string fapi_msg_header_string[] = {
     {FAPI_CSI_RS,"FAPI_CSI_RS"},
     {ULSCH_Decode_indication,"ULSCH_Decode_indication"},
     {RACH_IND, "Rach_Ind"},
+    {FAPI_NL_ASYNC_CELL_SEARCH_REQ, "FAPI_NL_ASYNC_CELL_SEARCH_REQ"},
+    {FAPI_NL_ASYNC_CELL_SEARCH_RESP, "FAPI_NL_ASYNC_CELL_SEARCH_RESP"},
+    {FAPI_NL_CLOCK_SYNC_START_REQ, "FAPI_NL_CLOCK_SYNC_START_REQ"},
+    {FAPI_NL_CLOCK_SYNC_START_RESP, "FAPI_NL_CLOCK_SYNC_START_RESP"},
+    {FAPI_NL_CLOCK_TRACK_UPDATE_REQ, "FAPI_NL_CLOCK_TRACK_UPDATE_REQ"},
+    {FAPI_NL_CLOCK_TRACK_UPDATE_RESP, "FAPI_NL_CLOCK_TRACK_UPDATE_RESP"},
+    {FAPI_NL_SYNC_CELL_SEARCH_REQ,   "FAPI_NL_SYNC_CELL_SEARCH_REQ"},
+    {FAPI_NL_SYNC_CELL_SEARCH_RESP, "FAPI_NL_SYNC_CELL_SEARCH_RESP"},
+    {FAPI_NL_CLOCK_HOLDOVER_START_REQ, "FAPI_NL_CLOCK_HOLDOVER_START_REQ"},
+    {FAPI_NL_CLOCK_HOLDOVER_START_RESP, "FAPI_NL_CLOCK_HOLDOVER_START_RESP"},
+    {FAPI_NL_CLOCK_HOLDOVER_STOP_REQ, "FAPI_NL_CLOCK_HOLDOVER_STOP_REQ"},
+    {FAPI_NL_CLOCK_HOLDOVER_STOP_RESP, "FAPI_NL_CLOCK_HOLDOVER_STOP_RESP"},
+    {FAPI_NL_CLOCK_SYNC_STOP_REQ, "FAPI_NL_CLOCK_SYNC_STOP_REQ"},
+    {FAPI_NL_CLOCK_SYNC_STOP_RESP, "FAPI_NL_CLOCK_SYNC_STOP_RESP"},
     {FAPI_E_INFRA_CONTROL_CMD, "FAPI_E_INFRA_CONTROL_CMD"},
     {FAPI_E_INTRUSIVE_CAL_REQ, "FAPI_E_INTRUSIVE_CAL_REQ"},
     {FAPI_E_INTRUSIVE_CAL_RSP, "FAPI_E_INTRUSIVE_CAL_RSP"},
@@ -1116,6 +1147,7 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {8      , "FAPI_E_MSG_TX_ERR"},
     {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
     {11     , "FAPI_E_MSG_CAL_ONGOING"},
+    {12     , "FAPI_E_MSG_NL_SYNC_FAIL"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -2486,7 +2518,7 @@ static gint  dmrsPorts=-1;
 static gint  erSFN=-1;
 static gint  erSlot=-1;
 static gint  ermsgId=-1;
-static gint  ererrorCode=-1;
+static gint  errorCode=-1;
 static gint  sub_error_code_PDSCH=-1;
 static gint  sub_error_code_PDCCH=-1;
 static gint  sub_error_code_SSB=-1;
@@ -2804,6 +2836,80 @@ static gint pullIndCarrid=-1;
 static gint pullIndPortid=-1;
 static gint pullIndPayload=-1;
 static gint pullIndCapType=-1;
+//NL
+static gint numFrequencyRasters=-1;
+static gint frequencyRaster=-1;
+static gint numPCIs=-1;
+static gint pci=-1;
+static gint ssPbchResourceMappingCase=-1;
+static gint ssbTxPeriodicity=-1;
+static gint searchDuration=-1;
+static gint reportMIBCRCStatus=-1;
+static gint rsrp=-1;
+static gint rsrq=-1;
+static gint timeoffset=-1;
+static gint freqOffset=-1;
+static gint timeUncertainity=-1;
+static gint freqUncertainity=-1;
+static gint isMIBDetected=-1;
+/* For NL (Network Listen) */
+/* For NL ASYNC TLV in PNF Capability */
+static gint  nl_async_tag=-1;
+static gint  nl_async_length=-1;
+static gint  nlAsyncSupportedOperations=-1;
+static gint  nlAsyncNumSupportedNumerologies=-1;
+static gint  nlAsyncnumerology=-1;
+static gint  nlAsyncSupportedBandwidth=-1;
+static gint  nlAsyncMaxNumCarriersConfig=-1;
+static gint  nlAsyncConcurrentOperationWithTxRx=-1;
+static gint  nlAsyncSSBPeriodSupport=-1;
+static gint  nlAsyncSsPbchResourceMappingCase=-1;
+static gint  nlAsyncClkSyncSupport=-1;
+static gint  nlAsyncMaxNumSyncRastersPerCarrier=-1;
+static gint  nlAsyncMaxNumPcisRptPerRaster=-1;
+static gint  nlAsyncMaxCellSearchDuration=-1;
+static gint  nlAsyncDetectMIB=-1;
+static gint  nlAsyncDecodeSIB=-1;
+static gint  nlAsyncSIBPeriodSupport=-1;
+static gint  nlAsyncSIBMaxTimeout=-1;
+/* For NL SYNC TLV in PNF Capability */
+static gint  nl_sync_tag=-1;
+static gint  nl_sync_length=-1;
+static gint  nlSyncSupportedOperations=-1;
+static gint  nlSyncNumSupportedNumerologies=-1;
+static gint  nlSyncnumerology=-1;
+static gint  nlSyncSupportedBandwidth=-1;
+static gint  nlSyncMaxNumCarriersConfig=-1;
+static gint  nlSyncConcurrentOperationWithTxRx=-1;
+static gint  nlSyncSSBPeriodSupport=-1;
+static gint  nlSyncSsPbchResourceMappingCase=-1;
+static gint  nlSyncCellSrchCmdProcessLatency=-1;
+static gint  nlSyncCellSrchReportPrepareLatency=-1;
+static gint  nlSyncCellSrchMaxNumSyncRastersPerCarrier=-1;
+static gint  nlSyncCellSrchMaxNumSyncRastersPerSlot=-1;
+static gint  nlSyncCellSrchMaxNumPcisRptPerRaster=-1;
+static gint  nlSyncCellSrchDetectMIB=-1;
+static gint  nlSyncTrackCmdProcessLatency=-1;
+static gint  nlSyncTrackReportPrepareLatency=-1;
+static gint  nlSyncMinPrachToNlCmdGap=-1;
+static gint  nlSyncMinNlCmdToPrachGap=-1;
+/* For NL TLV in PNF CONFIG */
+static gint  pnf_nl_tag=-1;
+static gint  pnf_nl_length=-1;
+static gint  n_Carriers=-1;
+static gint  phy_Id=-1;
+static gint  nlConcurrentOperationWithPhyTxRx=-1;
+static gint  nlOperationMode=-1;
+/* For NL SYNC APIs */
+static gint additionalPhaseOffset=-1;
+static gint decodeMIBforSFN=-1;
+static gint ssbBurstBitmap=-1;
+static gint ssbSlotToPpsOffset=-1;
+static gint sfnAtNextPps=-1;
+static gint syncMode=-1;
+static gint timeOffsetUncertainityThreshold=-1;
+static gint freqOffsetUncertainityThreshold=-1;
+static gint nlSyncNumSlots=-1;
 
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
