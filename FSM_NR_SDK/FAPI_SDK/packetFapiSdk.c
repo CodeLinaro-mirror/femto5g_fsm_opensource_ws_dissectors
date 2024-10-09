@@ -7237,6 +7237,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
     proto_item* ti7;
     proto_item* ti8;
     proto_item* ti9;
+    proto_item* ti10;
     guint8 Num1_PDU_TLVs;
     guint8 Num1_PDU_TLVs1;
     guint8 Num1_PDU_TLVs2;
@@ -7256,6 +7257,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
     proto_tree* fapi_sdk_msg_dsc9 = NULL;
     proto_tree* fapi_sdk_msg_dsc10 = NULL;
     proto_tree* fapi_sdk_msg_dsc11 = NULL;
+    proto_tree* fapi_sdk_msg_dsc12 = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
     val = sci_tvb_get_ntohs(tvb, *plen);
@@ -7283,7 +7285,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
         proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_pduLength, tvb, *plen, 2, val);
         *plen += 2;
 
-        if(type1==1)
+        if(type1 == UCI_PUCCH_PDU)
         {
             val = sci_tvb_get_ntohs(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc2, uci_tag, tvb, *plen, 2, val);
@@ -7307,7 +7309,7 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
            for (Num1_PDU_TLVs1 = 0; Num1_PDU_TLVs1 < valei8; Num1_PDU_TLVs1++)
             {
                 ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk,
-                    tvb, *plen, 1, "FAPI_S_UCI_PAYLOAD[%d]", Num1_PDU_TLVs1);
+                    tvb, *plen, 3, "FAPI_S_UCI_PAYLOAD[%d]", Num1_PDU_TLVs1);
                 fapi_sdk_msg_dsc3 = proto_item_add_subtree(ti2, ett_fapi_sdk_msg_data_subtree1);
                 val8 = tvb_get_guint8(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc3, uci_uciPayloadCrcStatus,
@@ -7330,38 +7332,23 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
                 if( (val_bit != 0) && (val_bit & 1))
                 {
                     ti3 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk,
-                        tvb, *plen, 7, "pucchMeasurements");
+                        tvb, *plen, 3, "pucchMeasurements");
                     fapi_sdk_msg_dsc5 = proto_item_add_subtree(ti3,
                         ett_fapi_sdk_msg_data_subtree1);
                     val8 = tvb_get_guint8(tvb, *plen);
-                    val81=(float)val8 / 2 - 64;
+                    val81 = (float)val8 / 2 - 64;
                     proto_tree_add_float(fapi_sdk_msg_dsc5, ulSnr, tvb, *plen, 1, val81);
                     *plen += 1;
                     val = sci_tvb_get_ntohs(tvb, *plen);
                     proto_tree_add_uint(fapi_sdk_msg_dsc5, timingAdvance, tvb, *plen, 2, val);
                     *plen += 2;
-                    val = sci_tvb_get_ntohs(tvb, *plen);
-
-                    for (loop_var = 0; loop_var < 2; loop_var++)
-                    {
-                        ti4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc5,
-                            proto_fapi_sdk, tvb, *plen, 2, "RSSI[%d]", loop_var);
-                        fapi_sdk_msg_dsc6 = proto_item_add_subtree(ti4,
-                            ett_fapi_sdk_msg_data_subtree1);
-
-                        val = sci_tvb_get_ntohs(tvb, *plen);
-                        valf = ((float)(val - 1280)) / 10;
-                        proto_tree_add_float(fapi_sdk_msg_dsc6, rssi, tvb, *plen, 2, valf);
-                        *plen += 2;
-                    }
-
                 }
             }
         }
-            if(type1==0)
+            if(type1 == UCI_PUSCH_PDU)
             {
                 ti4 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk,
-                    tvb, *plen, 1, "Base UCI PUSCH PDU");
+                    tvb, *plen, 12, "Base UCI PUSCH PDU");
                 fapi_sdk_msg_dsc6 = proto_item_add_subtree(ti4, ett_fapi_sdk_msg_data_subtree1);
                 val = sci_tvb_get_ntohs(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc6, pusch_UCI_tag, tvb, *plen, 2, val);
@@ -7378,75 +7365,98 @@ dissect_UCI_INDICATION(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
                 val = sci_tvb_get_ntohs(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc6, pucch_RNTI, tvb, *plen, 2, val);
                 *plen += 2;
-                ti5 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk, tvb, *plen, 1,
-                "HARQ INFO");
+                ti5 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk,
+                    tvb, *plen, 3, "HARQ INFO");
                 fapi_sdk_msg_dsc7 = proto_item_add_subtree(ti5, ett_fapi_sdk_msg_data_subtree1);
                 valw = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc7, pucch1_harqAckBitLength, tvb, *plen, 2, valw);
+                proto_tree_add_uint(fapi_sdk_msg_dsc7, pucch1_harqAckBitLength,
+                    tvb, *plen, 2, valw);
                 *plen += 2;
                 valq = tvb_get_guint8(tvb, *plen);
-                //valq = (valq+7)/8;
                 proto_tree_add_uint(fapi_sdk_msg_dsc7, pucch_harqAckCrcStatus, tvb, *plen, 1, valq);
                 *plen += 1;
-                for (Num1_PDU_TLVs3 = 0; Num1_PDU_TLVs3 < (((int)valw+7)/8); Num1_PDU_TLVs3++)
+                for (Num1_PDU_TLVs3 = 0; Num1_PDU_TLVs3 < (((int)valw + 7) / 8); Num1_PDU_TLVs3++)
                 {
-                    ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 1,
-                    "pucch_harqAckBits[%d]", Num1_PDU_TLVs3);
+                    ti6 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk,
+                        tvb, *plen, 1, "pucch_harqAckBits[%d]", Num1_PDU_TLVs3);
                     fapi_sdk_msg_dsc8= proto_item_add_subtree(ti6, ett_fapi_sdk_msg_data_subtree1);
                     val8 = tvb_get_guint8(tvb, *plen);
                     proto_tree_add_uint(fapi_sdk_msg_dsc8, pucch_harqAckBits, tvb, *plen, 1, val8);
                     *plen += 1;
                 }
-                ti7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk, tvb, *plen, 1,
-                "UCI CSI1 INFO");
+                ti7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk,
+                    tvb, *plen, 3, "UCI CSI1 INFO");
                 fapi_sdk_msg_dsc9 = proto_item_add_subtree(ti7, ett_fapi_sdk_msg_data_subtree1);
                 valw = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart1BitLength, tvb, *plen, 2, valw);
+                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart1BitLength,
+                    tvb, *plen, 2, valw);
                 *plen += 2;
                 valq = tvb_get_guint8(tvb, *plen);
-                //valq = (valq+7)/8;
-                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart1CrcStatus, tvb, *plen, 1, valq);
+                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart1CrcStatus,
+                    tvb, *plen, 1, valq);
                 *plen += 1;
-                for (Num1_PDU_TLVs4 = 0; Num1_PDU_TLVs4 < (((int)valw+7)/8); Num1_PDU_TLVs4++)
+                for (Num1_PDU_TLVs4 = 0; Num1_PDU_TLVs4 < (((int)valw + 7) / 8); Num1_PDU_TLVs4++)
                 {
-                    ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk, tvb, *plen, 1,
-                    "csiPart1Bits[%d]", Num1_PDU_TLVs4);
-                    fapi_sdk_msg_dsc10 = proto_item_add_subtree(ti8, ett_fapi_sdk_msg_data_subtree1);
+                    ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk,
+                        tvb, *plen, 1, "csiPart1Bits[%d]", Num1_PDU_TLVs4);
+                    fapi_sdk_msg_dsc10 = proto_item_add_subtree
+                        (ti8, ett_fapi_sdk_msg_data_subtree1);
                     val8 = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(fapi_sdk_msg_dsc10, pucch_csiPart1Bits, tvb, *plen, 1, val8);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc10, pucch_csiPart1Bits,
+                        tvb, *plen, 1, val8);
                     *plen += 1;
                 }
-                ti7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk, tvb, *plen, 1,
-                "UCI CSI2 INFO");
+                ti7 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk,
+                    tvb, *plen, 3, "UCI CSI2 INFO");
                 fapi_sdk_msg_dsc9 = proto_item_add_subtree(ti7, ett_fapi_sdk_msg_data_subtree1);
                 valw = sci_tvb_get_ntohs(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart2BitLength, tvb, *plen, 2, valw);
+                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart2BitLength,
+                    tvb, *plen, 2, valw);
                 *plen += 2;
                 valq = tvb_get_guint8(tvb, *plen);
-                //valq = (valq+7)/8;
-                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart2CrcStatus, tvb, *plen, 1, valq);
+                proto_tree_add_uint(fapi_sdk_msg_dsc9, pucch_csiPart2CrcStatus,
+                    tvb, *plen, 1, valq);
                 *plen += 1;
-                for (Num1_PDU_TLVs4 = 0; Num1_PDU_TLVs4 < (((int)valw+7)/8); Num1_PDU_TLVs4++)
+                for (Num1_PDU_TLVs4 = 0; Num1_PDU_TLVs4 < (((int)valw  + 7) / 8); Num1_PDU_TLVs4++)
                 {
-                    ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk, tvb, *plen, 1,
-                    "csiPart2Bits[%d]", Num1_PDU_TLVs4);
-                    fapi_sdk_msg_dsc10 = proto_item_add_subtree(ti8, ett_fapi_sdk_msg_data_subtree1);
+                    ti8 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc9, proto_fapi_sdk,
+                        tvb, *plen, 1,
+                        "csiPart2Bits[%d]", Num1_PDU_TLVs4);
+                    fapi_sdk_msg_dsc10 = proto_item_add_subtree
+                        (ti8, ett_fapi_sdk_msg_data_subtree1);
                     val8 = tvb_get_guint8(tvb, *plen);
-                    proto_tree_add_uint(fapi_sdk_msg_dsc10, pucch_csiPart2Bits, tvb, *plen, 1, val8);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc10, pucch_csiPart2Bits,
+                        tvb, *plen, 1, val8);
                     *plen += 1;
                 }
                 if(valx!=0)
                 {
-                    ti9 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk, tvb, *plen, 1,
-                    "DMRS PDU");
-                    fapi_sdk_msg_dsc11 = proto_item_add_subtree(ti9, ett_fapi_sdk_msg_data_subtree1);
+                    ti9 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc6, proto_fapi_sdk,
+                        tvb, *plen, 3,
+                        "DMRS PDU");
+                    fapi_sdk_msg_dsc11 = proto_item_add_subtree
+                        (ti9, ett_fapi_sdk_msg_data_subtree1);
                     valq = tvb_get_guint8(tvb, *plen);
-                    valq1 = (gint16)(valq - 127 )/2;
+                    valq1 = (gint16)(valq - 127 ) / 2;
                     proto_tree_add_int(fapi_sdk_msg_dsc11, pusch_ulSnr, tvb, *plen, 1, valq1);
                     *plen += 1;
                     val = sci_tvb_get_ntohs(tvb, *plen);
-                    proto_tree_add_uint(fapi_sdk_msg_dsc11, pusch_timingAdvance, tvb, *plen, 2, val);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc11, pusch_timingAdvance,
+                        tvb, *plen, 2, val);
                     *plen += 2;
+
+                    for (loop_var = 0; loop_var < 2; loop_var++)
+                    {
+                        ti10 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc11,
+                            proto_fapi_sdk, tvb, *plen, 2, "RSSI[%d]", loop_var);
+                        fapi_sdk_msg_dsc12 = proto_item_add_subtree(ti10,
+                            ett_fapi_sdk_msg_data_subtree1);
+                        val = sci_tvb_get_ntohs(tvb, *plen);
+                        valf = ((float)(val - 1280)) / 10;
+                        proto_tree_add_float(fapi_sdk_msg_dsc12, rssi, tvb, *plen, 2, valf);
+                        *plen += 2;
+                    }
+
                 }
             }
     }
