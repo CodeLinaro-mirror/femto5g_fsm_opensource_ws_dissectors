@@ -1017,7 +1017,7 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &isMIBdetected,
         { "isMIBdetected",
-        "fapi_sdk.msg_data.NL_ASYNC_CELL_SEARCH_RSP.numPCIs",
+        "fapi_sdk.msg_data.NL_ASYNC_CELL_SEARCH_RSP.isMIBdetected",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &ssPbchResourceMappingCase,
@@ -2968,6 +2968,10 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &infra_repeat,
         { "repeat", "fapi_sdk.msg_data_INFRA_CMD.repeat",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &infra_nlSlotAdvance,
+        { "nlSlotAdvance", "fapi_sdk.msg_data_INFRA_CMD.nlSlotAdvance",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &infra_tag2,
@@ -7172,6 +7176,10 @@ void dissect_INFRA_CMD(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
             *plen += 2;
             val8 = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_repeat, tvb, *plen, 1, val8);
+            *plen += 1;
+            val8 = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_nlSlotAdvance, tvb,
+                *plen, 1, val8);
             *plen += 1;
         }
         if(type1==4)
@@ -11910,6 +11918,14 @@ dissect_NL_ASYNC_CELL_SEARCH_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* 
             2, error_cod);
         break;
         case MSG_INVALID_CONFIG:
+        proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen,
+            2, error_cod);
+        break;
+        case MSG_NL_TLV_INVALID:
+        proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen,
+            2, error_cod);
+        break;
+        case MSG_NL_EARLY_EXIT:
         proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen,
             2, error_cod);
         break;
