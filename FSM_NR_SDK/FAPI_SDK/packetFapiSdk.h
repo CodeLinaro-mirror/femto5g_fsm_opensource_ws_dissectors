@@ -195,6 +195,15 @@ typedef enum
     MSG_INVALID_SFN             = 6,
     MSG_HI_ERR                  = 7,
     MSG_TX_ERR                  = 8,
+    MSG_PROC_TIMEOUT            = 9,
+    MSG_DPD_TX_WP_DROP          = 10,
+    MSG_NL_SYNC_FAIL            = 12,
+    MSG_TX_ON_NL_SLOT           = 13,
+    MSG_RX_ON_NL_SLOT           = 14,
+    MSG_NL_ON_TX_SLOT           = 15,
+    MSG_NL_ON_RX_SLOT           = 16,
+    MSG_NL_TLV_INVALID          = 17,
+    MSG_NL_EARLY_EXIT           = 18,
 // vendor specific error types will start at an offset of 200
     GLOB_PARAM_ERR              = 200, // vendor specific error type, for global params in a FAPI message.
     N_PDU_LIMIT_SURPASSED       = 201, // vendor specific error type, PHY number of PDUs limitation was surpassed.
@@ -998,6 +1007,15 @@ static const value_string msg_error_codes_string[] = {
     {MSG_INVALID_SFN    , "MSG_INVALID_SFN"},
     {MSG_HI_ERR         , "MSG_HI_ERR"},
     {MSG_TX_ERR         , "MSG_TX_ERR"},
+    {MSG_PROC_TIMEOUT   , "MSG_PROC_TIMEOUT"},
+    {MSG_DPD_TX_WP_DROP , "MSG_DPD_TX_WP_DROP"},
+    {MSG_NL_SYNC_FAIL   , "MSG_NL_SYNC_FAIL"},
+    {MSG_TX_ON_NL_SLOT  , "MSG_TX_ON_NL_SLOT"},
+    {MSG_RX_ON_NL_SLOT  , "MSG_RX_ON_NL_SLOT"},
+    {MSG_NL_ON_TX_SLOT  , "MSG_NL_ON_TX_SLOT"},
+    {MSG_NL_ON_RX_SLOT  , "MSG_NL_ON_RX_SLOT"},
+    {MSG_NL_TLV_INVALID , "MSG_NL_TLV_INVALID"},
+    {MSG_NL_EARLY_EXIT  , "MSG_NL_EARLY_EXIT"},
     // vendor specific error types will start at an offset of 200
     {GLOB_PARAM_ERR     , "GLOB_PARAM_ERR"},
     {N_PDU_LIMIT_SURPASSED, "N_PDU_LIMIT_SURPASSED"},
@@ -2576,6 +2594,7 @@ static gint infra_targetSfn=-1;
 static gint infra_targetSlot=-1;
 static gint infra_timingAdvance=-1;
 static gint infra_repeat=-1;
+static gint infra_nlSlotAdvance=-1;
 static gint infra_tag2=-1;
 static gint infra_length2=-1;
 static gint infra_gpio2=-1;
