@@ -7578,14 +7578,14 @@ dissect_SRS_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* pl
 
 dissect_NI_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-    guint16 val16, pdu_count = 0, rb_count = 0;
+    guint16 val16, pdu_count = 0, rb_count = 0, rb_idx = 0;
     guint32 val32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     proto_tree* fapi_sdk_msg_dsc1 = NULL;
     proto_tree* fapi_sdk_msg_dsc2 = NULL;
     proto_item* ti1;
     proto_item* ti2;
-    guint8 pdu_idx = 0, rb_idx = 0, val8;
+    guint8 pdu_idx = 0, val8;
     gint8 ni_val = 0;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
