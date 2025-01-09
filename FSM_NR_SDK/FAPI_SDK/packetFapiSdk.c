@@ -995,11 +995,11 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &rsrp,
         { "rsrp", "fapi_sdk.msg_data.NL_ASYNC_CELL_SEARCH_RSP.rsrp",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_INT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &rsrq,
         { "rsrq", "fapi_sdk.msg_data.NL_ASYNC_CELL_SEARCH_RSP.rsrq",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_FLOAT, BASE_NONE, NULL, 0x0,
         NULL, HFILL } },
         { &timeoffset,
         { "timeoffset",
@@ -1391,11 +1391,11 @@ void proto_register_fapi_sdk(void)
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnf_tag,
-        { "pnf tag", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_tag",
-        FT_UINT16, BASE_DEC, NULL, 0x0,
+        { "tag", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_tag",
+        FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnf_length,
-        { "pnf length", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_length",
+        { "length", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_length",
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnftype,
@@ -10386,12 +10386,6 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
     val2 = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(tree, PNF_CAPABILITY_RSP_num_TLV, tvb, *plen, 2, val2);
     *plen += 2;
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(tree, pnf_tag, tvb, *plen, 2, val);
-    *plen += 2;
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(tree, pnf_length, tvb, *plen, 2, val);
-    *plen += 2;
 
     tlv_tree = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
         proto_fapi_sdk, tvb, *plen, 2, "PHY_TLV");
@@ -10399,6 +10393,13 @@ dissect_PNF_RESP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
         ett_fapi_sdk_msg_data_subtree1);
     fapi_sdk_msg_dsc1 = proto_item_add_subtree(tlv_subtree,
         ett_fapi_sdk_msg_data_subtree1);
+
+    val = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc1, pnf_tag, tvb, *plen, 2, val);
+    *plen += 2;
+    val = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc1, pnf_length, tvb, *plen, 2, val);
+    *plen += 2;
 
     paramtree = proto_tree_add_protocol_format(fapi_sdk_msg_dsc1,
         proto_fapi_sdk, tvb, *plen, 61, "PHYParameters");
@@ -11890,7 +11891,9 @@ dissect_NL_ASYNC_CELL_SEARCH_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* 
 {
     guint16 error_cod;
     guint8 val8;
+    float valf;
     guint16 val;
+    gint16  val16_modified;
     guint8 i;
     guint8 j;
     guint8 num_freq_rasters;
@@ -11982,13 +11985,15 @@ dissect_NL_ASYNC_CELL_SEARCH_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* 
                 ett_fapi_sdk_msg_data_subtree1);
 
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(ss_measurements_tlv_tree,rsrp, tvb, *plen, 1,
-                val8);
+            val16_modified = (val8 - 140);
+            proto_tree_add_int(ss_measurements_tlv_tree, rsrp, tvb, *plen, 1,
+                val16_modified);
             *plen += 1;
 
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(ss_measurements_tlv_tree,rsrq, tvb, *plen, 1,
-                val8);
+            valf = (float)val8/2 - 23;
+            proto_tree_add_float(ss_measurements_tlv_tree, rsrq, tvb, *plen, 1,
+                valf);
             *plen += 1;
 
             val32 = sci_tvb_get_ntohl(tvb, *plen);
