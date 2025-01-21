@@ -604,6 +604,10 @@ void proto_register_fapi_sdk(void)
         { "errorCode", "fapi_sdk.msg_data.ERROR_INDICATION.errorCode",
         FT_UINT8, BASE_DEC, VALS(FAPI_E_ERROR_CODEs), 0x0,
         NULL, HFILL } },
+        { &slotSegmentType,
+        { "slotSegmentType", "fapi_sdk.msg_data.ERROR_INDICATION.slotSegmentType",
+        FT_UINT8, BASE_DEC, VALS(FAPI_E_PULL_IND_SEG_TYPE), 0x0,
+        NULL, HFILL } },
         { &pdu_index_error,
         { "Pdu_index", "fapi_sdk.msg_data.ERROR_INDICATION.pdu_index_error",
         FT_UINT8, BASE_DEC, NULL, 0x0,
@@ -1191,11 +1195,11 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &rsrp,
         { "rsrp", "fapi_sdk.msg_data.PHY_CONFIG.rsrp",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_INT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &rsrq,
         { "rsrq", "fapi_sdk.msg_data.PHY_CONFIG.rsrq",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_FLOAT, BASE_NONE, NULL, 0x0,
         NULL, HFILL } },
         { &timeoffset,
         { "timeoffset", "fapi_sdk.msg_data.PHY_CONFIG.timeoffset",
@@ -1599,11 +1603,11 @@ void proto_register_fapi_sdk(void)
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnf_tag,
-        { "pnf tag", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_tag",
-        FT_UINT16, BASE_DEC, NULL, 0x0,
+        { "tag", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_tag",
+        FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnf_length,
-        { "pnf length", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_length",
+        { "length", "fapi_sdk.msg_data.PNF_CAPABILITY_RSP.pnf_length",
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &pnftype,
@@ -9988,6 +9992,10 @@ dissect_TX_RX_PULL_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
     }
     *plen += 1;
 
+    val8 = tvb_get_guint8(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, slotSegmentType, tvb, *plen, 1, val8);
+    *plen += 1;
+
     cnt = 0;
     do
     {
@@ -10726,6 +10734,8 @@ proto_tree* tree, guint32* plen)
    guint8  num_freq_ratsers;
    guint8  num_pcis;
    gint32 val32;
+   float valf;
+   gint16  val16_modified;
    proto_tree* fapi_sdk_msg_dsc = NULL;
    proto_item* paramtree2;
    proto_item* paramtree3;
@@ -10736,7 +10746,7 @@ proto_tree* tree, guint32* plen)
 
    fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
    error_cod = sci_tvb_get_ntohs(tvb, *plen);
-   proto_tree_add_uint(fapi_sdk_msg_dsc, PNF_CAPABILITY_RSP_error_code, tvb,
+   proto_tree_add_uint(fapi_sdk_msg_dsc, errorCode, tvb,
        *plen, 2, error_cod);
    *plen += 2;
 
@@ -10784,13 +10794,15 @@ proto_tree* tree, guint32* plen)
                                        ett_fapi_sdk_msg_data_subtree1);
 
          val8 = tvb_get_guint8(tvb, *plen);
-         proto_tree_add_uint(SSMeasurements_tlv_tree,rsrp, tvb, *plen, 1,
-             val8);
+         val16_modified = (val8 - 140);
+         proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+             val16_modified);
          *plen += 1;
 
          val8 = tvb_get_guint8(tvb, *plen);
-         proto_tree_add_uint(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
-             val8);
+         valf = (float)val8/2 - 23;
+         proto_tree_add_float(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
+             valf);
          *plen += 1;
 
          val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
@@ -10863,6 +10875,9 @@ proto_tree* tree, guint32* plen)
     guint8  val8,i;
     guint16 val;
     gint32 val32;
+    guint32 uval32;
+    float valf;
+    gint16  val16_modified;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     proto_tree* fapi_sdk_msg_dsc1 = NULL;
     proto_tree* SSMeasurements_tlv_tree = NULL;
@@ -10880,9 +10895,9 @@ proto_tree* tree, guint32* plen)
                  tvb, *plen, 1, "ssbBurstBitmap[%d]", i);
         fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
                                 ett_fapi_sdk_msg_data_subtree1);
-        val32 = sci_tvb_get_ntohl(tvb, *plen);
-        proto_tree_add_int(fapi_sdk_msg_dsc1, ssbBurstBitmap,
-            tvb, *plen, 4,val32);
+        uval32 = sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
+            tvb, *plen, 4, uval32);
         *plen += 4;
     }
 
@@ -10890,9 +10905,9 @@ proto_tree* tree, guint32* plen)
     proto_tree_add_uint(fapi_sdk_msg_dsc, ssbIndex, tvb, *plen, 1, val8);
     *plen += 1;
 
-    val32 = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
-        val32);
+    uval32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
+        uval32);
     *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
@@ -10906,11 +10921,15 @@ proto_tree* tree, guint32* plen)
                                   ett_fapi_sdk_msg_data_subtree1);
 
     val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree,rsrp, tvb, *plen, 1, val8);
+    val16_modified = (val8 - 140);
+    proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+        val16_modified);
     *plen += 1;
 
     val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1, val8);
+    valf = (float)val8/2 - 23;
+    proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+        valf);
     *plen += 1;
 
     val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
@@ -10940,6 +10959,9 @@ proto_tree* tree, guint32* plen)
     guint8  val8,i,j,k;
     guint16 val;
     gint32 val32;
+    guint32 uval32;
+    float valf;
+    gint16  val16_modified;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     proto_tree* fapi_sdk_msg_dsc1 = NULL;
     proto_tree* SSMeasurements_tlv_tree = NULL;
@@ -11015,9 +11037,9 @@ proto_tree* tree, guint32* plen)
                          proto_fapi_sdk, tvb, *plen, 1, "ssbBurstBitmap[%d]", k);
                 fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
                                         ett_fapi_sdk_msg_data_subtree1);
-                val32 = sci_tvb_get_ntohl(tvb, *plen);
-                proto_tree_add_int(fapi_sdk_msg_dsc1, ssbBurstBitmap,
-                    tvb, *plen, 4,val32);
+                uval32 = sci_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
+                    tvb, *plen, 4, uval32);
                 *plen += 4;
             }
             val8 = tvb_get_guint8(tvb, *plen);
@@ -11035,13 +11057,15 @@ proto_tree* tree, guint32* plen)
             SSMeasurements_tlv_tree = proto_item_add_subtree(paramtree4,
                                           ett_fapi_sdk_msg_data_subtree1);
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(SSMeasurements_tlv_tree,rsrp, tvb, *plen, 1,
-                val8);
+            val16_modified = (val8 - 140);
+            proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+                val16_modified);
             *plen += 1;
 
             val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
-                val8);
+            valf = (float)val8/2 - 23;
+            proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+                valf);
             *plen += 1;
 
             val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
@@ -11197,6 +11221,9 @@ proto_tree* tree, guint32* plen)
     guint8  val8;
     guint16 val;
     gint32 val32;
+    guint32 uval32;
+    float valf;
+    gint16  val16_modified;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     proto_tree* SSMeasurements_tlv_tree = NULL;
     proto_item* ti2;
@@ -11220,9 +11247,9 @@ proto_tree* tree, guint32* plen)
     proto_tree_add_uint(fapi_sdk_msg_dsc, errorCode, tvb, *plen, 2, val);
     *plen += 2;
 
-    val32 = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
-        val32);
+    uval32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
+        uval32);
     *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
@@ -11236,13 +11263,15 @@ proto_tree* tree, guint32* plen)
                                   ett_fapi_sdk_msg_data_subtree1);
 
     val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree,rsrp, tvb, *plen, 1,
-        val8);
+    val16_modified = (val8 - 140);
+    proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+        val16_modified);
     *plen += 1;
 
     val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
-        val8);
+    valf = (float)val8/2 - 23;
+    proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+        valf);
     *plen += 1;
 
     val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
@@ -13506,11 +13535,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
         col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_HOLDOVER_START_REQ");
         break;
         case FAPI_NL_CLOCK_HOLDOVER_START_RESP:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                 *plen, -1, "Message Data (%s)",
-                  val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-        col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_HOLDOVER_START_RESP");
-        dissect_FAPI_NL_CLOCK_HOLDOVER_START_RESP(tvb, pinfo, ti, plen);
+        col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_HOLDOVER_START_RESP");
+        for (i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_HOLDOVER_START_RESP(tvb, pinfo, ti, plen);
+        }
         break;
         case FAPI_NL_CLOCK_HOLDOVER_STOP_REQ:
         ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
@@ -13519,11 +13551,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
         col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_HOLDOVER_STOP_REQ");
         break;
         case FAPI_NL_CLOCK_HOLDOVER_STOP_RESP:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                  *plen, -1, "Message Data (%s)",
-                   val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_HOLDOVER_STOP_RESP");
-        dissect_FAPI_NL_CLOCK_HOLDOVER_STOP_RESP(tvb, pinfo, ti, plen);
+        for (i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_HOLDOVER_STOP_RESP(tvb, pinfo, ti, plen);
+        }
         break;
         case FAPI_NL_CLOCK_SYNC_STOP_REQ:
         ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
@@ -13532,11 +13567,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
         col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_SYNC_STOP_REQ");
         break;
         case FAPI_NL_CLOCK_SYNC_STOP_RESP:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                  *plen, -1, "Message Data (%s)",
-                   val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-        col_add_str(pinfo->cinfo, COL_INFO, "FAPI_NL_CLOCK_SYNC_STOP_RESP");
-        dissect_FAPI_NL_CLOCK_SYNC_STOP_RESP(tvb, pinfo, ti, plen);
+        col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_SYNC_STOP_RESP");
+        for (i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_SYNC_STOP_RESP(tvb, pinfo, ti, plen);
+        }
         break;
         case PNF_STOP_REQ:
         ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
@@ -13796,22 +13834,16 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
         dissect_IQ_DATA_RSP(tvb, pinfo, ti, plen);
         break;
         case FAPI_E_NI_IND:
-        col_add_str(pinfo->cinfo, COL_INFO, "NI_INDICATION");
-        for(i = 0; i< Num_phy; i++)
-        {
-            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
-                "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-            dissect_NI_IND(tvb, pinfo, ti, plen);
-        }
+        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+            "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+        col_add_str(pinfo->cinfo, COL_INFO, "NI_IND");
+        dissect_NI_IND(tvb, pinfo, ti, plen);
         break;
         case SRS_IND:
+        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+            "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "SRS_IND");
-        for(i = 0; i< Num_phy; i++)
-        {
-            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
-                "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-            dissect_SRS_IND(tvb, pinfo, ti, plen);
-        }
+        dissect_SRS_IND(tvb, pinfo, ti, plen);
         break;
         /*5G Ennds*/
         /*case FAPI_E_VSM_CFG_REPORT:

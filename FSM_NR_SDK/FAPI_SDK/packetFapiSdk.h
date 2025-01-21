@@ -1148,6 +1148,19 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
     {11     , "FAPI_E_MSG_CAL_ONGOING"},
     {12     , "FAPI_E_MSG_NL_SYNC_FAIL"},
+    {13     , "FAPI_E_MSG_TX_ON_NL_SLOT"},
+    {14     , "FAPI_E_MSG_RX_ON_NL_SLOT"},
+    {15     , "FAPI_E_MSG_NL_ON_TX_SLOT"},
+    {16     , "FAPI_E_MSG_NL_ON_RX_SLOT"},
+    {17     , "FAPI_E_MSG_NL_TLV_INVALID"},
+    {18     , "FAPI_E_MSG_NL_EARLY_EXIT"},
+    { 0     , NULL }
+};
+
+static const value_string FAPI_E_PULL_IND_SEG_TYPE[] = {
+    {0      , "FAPI_E_PULL_FIRST_SLOT_SEGMENT"},
+    {1      , "FAPI_E_PULL_INTERMEDIATE_SLOT_SEGMENT"},
+    {2      , "FAPI_E_PULL_LAST_SLOT_SEGMENT"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -2836,6 +2849,7 @@ static gint pullIndCarrid=-1;
 static gint pullIndPortid=-1;
 static gint pullIndPayload=-1;
 static gint pullIndCapType=-1;
+static gint slotSegmentType=-1;
 //NL
 static gint numFrequencyRasters=-1;
 static gint frequencyRaster=-1;
