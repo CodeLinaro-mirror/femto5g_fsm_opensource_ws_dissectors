@@ -1981,7 +1981,7 @@ void proto_register_fapi_sdk(void)
         NULL, HFILL } },
         { &frequencyShift,
         { "frequencyShift", "fapi_sdk.msg_data.RX_CONTROL.frequencyShift",
-        FT_UINT8, BASE_DEC, NULL, 0x0,
+        FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &frequencyHopping,
         { "frequencyHopping", "fapi_sdk.msg_data.RX_CONTROL.frequencyHopping",
@@ -9018,9 +9018,9 @@ dissect_FAPI_SRS(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* p
     val8 = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc2, frequencyPosition, tvb, *plen, 1, val8);
     *plen += 1;
-    val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc2, frequencyShift, tvb, *plen, 1, val8);
-    *plen += 1;
+    val16 = sci_tvb_get_ntohs(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc2, frequencyShift, tvb, *plen, 2, val16);
+    *plen += 2;
     val8 = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc2, frequencyHopping, tvb, *plen, 1, val8);
     *plen += 1;
