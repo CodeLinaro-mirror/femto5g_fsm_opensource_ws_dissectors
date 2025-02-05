@@ -1193,12 +1193,20 @@ void proto_register_fapi_sdk(void)
         { "nlSyncNumSlots", "fapi_sdk.msg_data.PHY_CONFIG.nlSyncNumSlots",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &slotStartTime,
+        { "slotStartTime", "fapi_sdk.msg_data.PHY_CONFIG.slotStartTime",
+        FT_UINT32, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
         { &rsrp,
         { "rsrp", "fapi_sdk.msg_data.PHY_CONFIG.rsrp",
         FT_INT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
         { &rsrq,
         { "rsrq", "fapi_sdk.msg_data.PHY_CONFIG.rsrq",
+        FT_FLOAT, BASE_NONE, NULL, 0x0,
+        NULL, HFILL } },
+        { &sinr,
+        { "sinr", "fapi_sdk.msg_data.PHY_CONFIG.sinr",
         FT_FLOAT, BASE_NONE, NULL, 0x0,
         NULL, HFILL } },
         { &timeoffset,
@@ -10805,6 +10813,12 @@ proto_tree* tree, guint32* plen)
              valf);
          *plen += 1;
 
+         val8 = tvb_get_guint8(tvb, *plen);
+         valf = (float)val8/2 - 64;
+         proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
+             valf);
+         *plen += 1;
+
          val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
          proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
              4, val32);
@@ -10929,6 +10943,12 @@ proto_tree* tree, guint32* plen)
     val8 = tvb_get_guint8(tvb, *plen);
     valf = (float)val8/2 - 23;
     proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+        valf);
+    *plen += 1;
+
+    val8 = tvb_get_guint8(tvb, *plen);
+    valf = (float)val8/2 - 64;
+    proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
         valf);
     *plen += 1;
 
@@ -11065,6 +11085,12 @@ proto_tree* tree, guint32* plen)
             val8 = tvb_get_guint8(tvb, *plen);
             valf = (float)val8/2 - 23;
             proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+                valf);
+            *plen += 1;
+
+            val8 = tvb_get_guint8(tvb, *plen);
+            valf = (float)val8/2 - 64;
+            proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
                 valf);
             *plen += 1;
 
@@ -11274,6 +11300,12 @@ proto_tree* tree, guint32* plen)
         valf);
     *plen += 1;
 
+    val8 = tvb_get_guint8(tvb, *plen);
+    valf = (float)val8/2 - 64;
+    proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
+        valf);
+    *plen += 1;
+
     val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
     proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
         4,val32);
@@ -11302,6 +11334,7 @@ proto_tree* tree, guint32* plen)
     guint8  val8;
     guint16 val;
     gint32 val32;
+    guint32 uval32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
@@ -11319,9 +11352,14 @@ proto_tree* tree, guint32* plen)
         tvb, *plen, 1, val8);
     *plen += 1;
 
+    uval32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, slotStartTime, tvb, *plen, 4,
+        uval32);
+    *plen += 4;
+
     val8 = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, ssPbchResourceMappingCase, tvb,
-        *plen, 1,val8);
+        *plen, 1, val8);
     *plen += 1;
 
     val8 = tvb_get_guint8(tvb, *plen);

@@ -2861,6 +2861,7 @@ static gint searchDuration=-1;
 static gint reportMIBCRCStatus=-1;
 static gint rsrp=-1;
 static gint rsrq=-1;
+static gint sinr=-1;
 static gint timeoffset=-1;
 static gint freqOffset=-1;
 static gint timeUncertainity=-1;
@@ -2924,6 +2925,7 @@ static gint syncMode=-1;
 static gint timeOffsetUncertainityThreshold=-1;
 static gint freqOffsetUncertainityThreshold=-1;
 static gint nlSyncNumSlots=-1;
+static gint slotStartTime=-1;
 
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;
