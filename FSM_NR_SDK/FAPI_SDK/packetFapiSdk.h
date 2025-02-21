@@ -1158,9 +1158,11 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
 };
 
 static const value_string FAPI_E_PULL_IND_SEG_TYPE[] = {
-    {0      , "FAPI_E_PULL_FIRST_SLOT_SEGMENT"},
-    {1      , "FAPI_E_PULL_INTERMEDIATE_SLOT_SEGMENT"},
-    {2      , "FAPI_E_PULL_LAST_SLOT_SEGMENT"},
+    {0      , "FAPI_E_PULL_SINGLE_SLOT_SEGMENT"},
+    {1      , "FAPI_E_PULL_FIRST_SLOT_SEGMENT"},
+    {2      , "FAPI_E_PULL_INTERMEDIATE_SLOT_SEGMENT"},
+    {3      , "FAPI_E_PULL_LAST_SLOT_SEGMENT"},
+    {4      , "FAPI_E_PULL_LAST_CC_RX_SLOT_SEGMENT"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
@@ -2828,6 +2830,7 @@ static gint infra_targetSfn=-1;
 static gint infra_targetSlot=-1;
 static gint infra_timingAdvance=-1;
 static gint infra_repeat=-1;
+static gint infra_nlSlotAdvance=-1;
 static gint infra_tag2=-1;
 static gint infra_length2=-1;
 static gint infra_gpio2=-1;

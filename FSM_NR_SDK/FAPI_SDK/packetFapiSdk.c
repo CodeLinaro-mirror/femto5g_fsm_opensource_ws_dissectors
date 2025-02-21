@@ -3330,6 +3330,10 @@ void proto_register_fapi_sdk(void)
         { "repeat", "fapi_sdk.msg_data_INFRA_CMD.repeat",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &infra_nlSlotAdvance,
+        { "nlSlotAdvance", "fapi_sdk.msg_data_INFRA_CMD.nlSlotAdvance",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
         { &infra_tag2,
         { "tag", "fapi_sdk.msg_data_INFRA_CMD.infra_tag2",
         FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -7399,6 +7403,10 @@ void dissect_INFRA_CMD(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guin
             *plen += 2;
             val8 = tvb_get_guint8(tvb, *plen);
             proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_repeat, tvb, *plen, 1, val8);
+            *plen += 1;
+            val8 = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc3, infra_nlSlotAdvance, tvb,
+                *plen, 1, val8);
             *plen += 1;
         }
 
