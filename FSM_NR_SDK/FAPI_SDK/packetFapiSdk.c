@@ -7493,8 +7493,8 @@ void dissect_INTRUSIVE_CAL_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
 
 dissect_SRS_IND(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
-    guint16 val16, pdu_count = 0, prg_count = 0;
-    guint8 pdu_idx = 0, val8, prg_idx = 0;
+    guint16 val16, pdu_count = 0, prg_count = 0, prg_idx;
+    guint8 pdu_idx = 0, val8;
     guint32 val32;
     float snr_val = 0, wb_snr_val = 0;
     proto_tree* fapi_sdk_msg_dsc = NULL;
@@ -13880,16 +13880,22 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree,
         dissect_IQ_DATA_RSP(tvb, pinfo, ti, plen);
         break;
         case FAPI_E_NI_IND:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
-            "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
-        col_add_str(pinfo->cinfo, COL_INFO, "NI_IND");
-        dissect_NI_IND(tvb, pinfo, ti, plen);
+        col_add_str(pinfo->cinfo, COL_INFO, "NI_INDICATION");
+        for(i = 0; i< Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+                "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_NI_IND(tvb, pinfo, ti, plen);
+        }
         break;
         case SRS_IND:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
-            "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "SRS_IND");
-        dissect_SRS_IND(tvb, pinfo, ti, plen);
+        for(i = 0; i< Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb, *plen, -1,
+                "Message Data (%s)", val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_SRS_IND(tvb, pinfo, ti, plen);
+        }
         break;
         /*5G Ennds*/
         /*case FAPI_E_VSM_CFG_REPORT:
