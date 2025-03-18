@@ -1161,8 +1161,7 @@ static const value_string FAPI_E_PULL_IND_SEG_TYPE[] = {
     {0      , "FAPI_E_PULL_SINGLE_SLOT_SEGMENT"},
     {1      , "FAPI_E_PULL_FIRST_SLOT_SEGMENT"},
     {2      , "FAPI_E_PULL_INTERMEDIATE_SLOT_SEGMENT"},
-    {3      , "FAPI_E_PULL_LAST_SLOT_SEGMENT"},
-    {4      , "FAPI_E_PULL_LAST_CC_RX_SLOT_SEGMENT"},
+    {3      , "FAPI_E_PULL_LAST_CC_RX_SLOT_SEGMENT"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */

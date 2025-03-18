@@ -10766,88 +10766,94 @@ proto_tree* tree, guint32* plen)
        *plen, 2, error_cod);
    *plen += 2;
 
-   val8 = tvb_get_guint8(tvb, *plen);
-   num_freq_ratsers = val8;
-   proto_tree_add_uint(fapi_sdk_msg_dsc,numFrequencyRasters, tvb, *plen, 1,
-       val8);
-   *plen += 1;
-   for(i = 0; i < num_freq_ratsers; i++)
-   {
-      paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
-                       proto_fapi_sdk, tvb, *plen, 1, "Frequency Raster Ind");
-      Frequncy_Raster_Info_tlv_tree = proto_item_add_subtree(paramtree2,
-                                          ett_fapi_sdk_msg_data_subtree1);
-      val = sci_tvb_get_ntohs(tvb, *plen);
-      proto_tree_add_uint(Frequncy_Raster_Info_tlv_tree, frequencyRaster, tvb,
-          *plen, 2, val);
-      *plen += 2;
+    if (error_cod ==  MSG_OK)
+    {
+        val8 = tvb_get_guint8(tvb, *plen);
+        num_freq_ratsers = val8;
+        proto_tree_add_uint(fapi_sdk_msg_dsc,numFrequencyRasters, tvb, *plen,
+            1, val8);
+        *plen += 1;
+        for(i = 0; i < num_freq_ratsers; i++)
+        {
+           paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
+                            proto_fapi_sdk, tvb, *plen, 1,
+                            "Frequency Raster Ind");
+           Frequncy_Raster_Info_tlv_tree =
+               proto_item_add_subtree(paramtree2,
+               ett_fapi_sdk_msg_data_subtree1);
+           val = sci_tvb_get_ntohs(tvb, *plen);
+           proto_tree_add_uint(Frequncy_Raster_Info_tlv_tree, frequencyRaster,
+               tvb, *plen, 2, val);
+           *plen += 2;
 
-      val8 = tvb_get_guint8(tvb, *plen);
-      proto_tree_add_uint(Frequncy_Raster_Info_tlv_tree, numPCIs, tvb, *plen,
-          1, val8);
-      num_pcis = val8;
-      *plen += 1;
+           val8 = tvb_get_guint8(tvb, *plen);
+           proto_tree_add_uint(Frequncy_Raster_Info_tlv_tree, numPCIs, tvb,
+               *plen, 1, val8);
+           num_pcis = val8;
+           *plen += 1;
 
-      for(j = 0; j < num_pcis; j++)
-      {
-         paramtree3 =
-             proto_tree_add_protocol_format(Frequncy_Raster_Info_tlv_tree,
-             proto_fapi_sdk, tvb, *plen, 1,"PCI Info");
-         PCI_Info_tlv_tree = proto_item_add_subtree(paramtree3,
-                                 ett_fapi_sdk_msg_data_subtree1);
-         val = sci_tvb_get_ntohs(tvb, *plen);
-         proto_tree_add_uint(PCI_Info_tlv_tree,pci, tvb, *plen, 2, val);
-         *plen += 2;
+           for(j = 0; j < num_pcis; j++)
+           {
+              paramtree3 =
+                  proto_tree_add_protocol_format(Frequncy_Raster_Info_tlv_tree,
+                  proto_fapi_sdk, tvb, *plen, 1,"PCI Info");
+              PCI_Info_tlv_tree = proto_item_add_subtree(paramtree3,
+                                      ett_fapi_sdk_msg_data_subtree1);
+              val = sci_tvb_get_ntohs(tvb, *plen);
+              proto_tree_add_uint(PCI_Info_tlv_tree,pci, tvb, *plen, 2, val);
+              *plen += 2;
 
-         val8 = tvb_get_guint8(tvb, *plen);
-         proto_tree_add_uint(PCI_Info_tlv_tree,isMIBDetected, tvb, *plen, 1,
-             val8);
-         *plen += 1;
+              val8 = tvb_get_guint8(tvb, *plen);
+              proto_tree_add_uint(PCI_Info_tlv_tree,isMIBDetected, tvb, *plen,
+                  1, val8);
+              *plen += 1;
 
-         paramtree4 = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
-                          proto_fapi_sdk, tvb, *plen, 1,"SS Measurements");
-         SSMeasurements_tlv_tree = proto_item_add_subtree(paramtree4,
-                                       ett_fapi_sdk_msg_data_subtree1);
+              paramtree4 = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
+                               proto_fapi_sdk, tvb, *plen, 1,
+                               "SS Measurements");
+              SSMeasurements_tlv_tree = proto_item_add_subtree(paramtree4,
+                                            ett_fapi_sdk_msg_data_subtree1);
 
-         val8 = tvb_get_guint8(tvb, *plen);
-         val16_modified = (val8 - 140);
-         proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
-             val16_modified);
-         *plen += 1;
+              val8 = tvb_get_guint8(tvb, *plen);
+              val16_modified = (val8 - 140);
+              proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+                  val16_modified);
+              *plen += 1;
 
-         val8 = tvb_get_guint8(tvb, *plen);
-         valf = (float)val8/2 - 23;
-         proto_tree_add_float(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
-             valf);
-         *plen += 1;
+              val8 = tvb_get_guint8(tvb, *plen);
+              valf = (float)val8/2 - 23;
+              proto_tree_add_float(SSMeasurements_tlv_tree,rsrq, tvb, *plen, 1,
+                  valf);
+              *plen += 1;
 
-         val8 = tvb_get_guint8(tvb, *plen);
-         valf = (float)val8/2 - 64;
-         proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
-             valf);
-         *plen += 1;
+              val8 = tvb_get_guint8(tvb, *plen);
+              valf = (float)val8/2 - 64;
+              proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen,
+                  1, valf);
+              *plen += 1;
 
-         val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-         proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
-             4, val32);
-         *plen += 4;
+              val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+              proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb,
+                  *plen, 4, val32);
+              *plen += 4;
 
-         val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-         proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb, *plen,
-             4, val32);
-         *plen += 4;
+              val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+              proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb,
+                  *plen, 4, val32);
+              *plen += 4;
 
-         val = sci_tvb_get_ntohs(tvb, *plen);
-         proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity, tvb,
-             *plen, 2, val);
-         *plen += 2;
+              val = sci_tvb_get_ntohs(tvb, *plen);
+              proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity,
+                  tvb, *plen, 2, val);
+              *plen += 2;
 
-         val = sci_tvb_get_ntohs(tvb, *plen);
-         proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity, tvb,
-             *plen, 2, val);
-         *plen += 2;
-      }
-   }
+              val = sci_tvb_get_ntohs(tvb, *plen);
+              proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity,
+                  tvb, *plen, 2, val);
+              *plen += 2;
+           }
+        }
+    }
 }
 
 static void
@@ -10911,75 +10917,80 @@ proto_tree* tree, guint32* plen)
     proto_tree_add_uint(fapi_sdk_msg_dsc, errorCode, tvb, *plen, 2, val);
     *plen += 2;
 
-    for (i = 0; i < 2; i++)
+    if (val == MSG_OK)
     {
-        ti = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk,
-                 tvb, *plen, 1, "ssbBurstBitmap[%d]", i);
-        fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
-                                ett_fapi_sdk_msg_data_subtree1);
+        for (i = 0; i < 2; i++)
+        {
+            ti = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
+                     proto_fapi_sdk, tvb, *plen, 1, "ssbBurstBitmap[%d]", i);
+            fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
+                                    ett_fapi_sdk_msg_data_subtree1);
+            uval32 = sci_tvb_get_ntohl(tvb, *plen);
+            proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
+                tvb, *plen, 4, uval32);
+            *plen += 4;
+        }
+
+        val8 = tvb_get_guint8(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc, ssbIndex, tvb, *plen, 1, val8);
+        *plen += 1;
+
         uval32 = sci_tvb_get_ntohl(tvb, *plen);
-        proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
-            tvb, *plen, 4, uval32);
+        proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen,
+            4, uval32);
         *plen += 4;
+
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc, sfnAtNextPps, tvb, *plen, 2,
+            val);
+        *plen += 2;
+
+        ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk,
+                  tvb, *plen, 1,"SS Measurements");
+
+        SSMeasurements_tlv_tree = proto_item_add_subtree(ti2,
+                                      ett_fapi_sdk_msg_data_subtree1);
+
+        val8 = tvb_get_guint8(tvb, *plen);
+        val16_modified = (val8 - 140);
+        proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+            val16_modified);
+        *plen += 1;
+
+        val8 = tvb_get_guint8(tvb, *plen);
+        valf = (float)val8/2 - 23;
+        proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+            valf);
+        *plen += 1;
+
+        val8 = tvb_get_guint8(tvb, *plen);
+        valf = (float)val8/2 - 64;
+        proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
+            valf);
+        *plen += 1;
+
+        val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
+            4, val32);
+        *plen += 4;
+
+        val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb, *plen,
+            4, val32);
+        *plen += 4;
+
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity, tvb,
+            *plen, 2, val);
+        *plen += 2;
+
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity, tvb,
+            *plen, 2, val);
+        *plen += 2;
     }
-
-    val8 = tvb_get_guint8(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc, ssbIndex, tvb, *plen, 1, val8);
-    *plen += 1;
-
-    uval32 = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
-        uval32);
-    *plen += 4;
-
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc, sfnAtNextPps, tvb, *plen, 2, val);
-    *plen += 2;
-
-    ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk,
-              tvb, *plen, 1,"SS Measurements");
-
-    SSMeasurements_tlv_tree = proto_item_add_subtree(ti2,
-                                  ett_fapi_sdk_msg_data_subtree1);
-
-    val8 = tvb_get_guint8(tvb, *plen);
-    val16_modified = (val8 - 140);
-    proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
-        val16_modified);
-    *plen += 1;
-
-    val8 = tvb_get_guint8(tvb, *plen);
-    valf = (float)val8/2 - 23;
-    proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
-        valf);
-    *plen += 1;
-
-    val8 = tvb_get_guint8(tvb, *plen);
-    valf = (float)val8/2 - 64;
-    proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
-        valf);
-    *plen += 1;
-
-    val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen, 4,
-        val32);
-    *plen += 4;
-
-    val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb, *plen, 4,
-        val32);
-    *plen += 4;
-
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity, tvb, *plen,
-        2, val);
-    *plen += 2;
-
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity, tvb, *plen,
-        2, val);
-    *plen += 2;
 }
+
 static void
 dissect_FAPI_NL_SYNC_CELL_SEARCH_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
@@ -11020,110 +11031,118 @@ proto_tree* tree, guint32* plen)
     proto_tree_add_uint(fapi_sdk_msg_dsc, errorCode, tvb, *plen, 2, val);
     *plen += 2;
 
-    val8 = tvb_get_guint8(tvb, *plen);
-    num_freq_ratsers = val8;
-    proto_tree_add_uint(fapi_sdk_msg_dsc,numFrequencyRasters, tvb, *plen, 1,
-        val8);
-    *plen += 1;
-
-    for(i = 0; i < num_freq_ratsers; i++)
+    if (val == MSG_OK)
     {
-        paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
-                         proto_fapi_sdk, tvb, *plen, 1,
-                         "Frequency Raster Ind");
-
-        Frequncy_Raster_Ind_tlv_tree = proto_item_add_subtree(paramtree2,
-                                           ett_fapi_sdk_msg_data_subtree1);
-
-        val = sci_tvb_get_ntohs(tvb, *plen);
-        proto_tree_add_uint(Frequncy_Raster_Ind_tlv_tree, frequencyRaster,
-            tvb, *plen, 2, val);
-        *plen += 2;
-
         val8 = tvb_get_guint8(tvb, *plen);
-        proto_tree_add_uint(Frequncy_Raster_Ind_tlv_tree,numPCIs, tvb, *plen,
+        num_freq_ratsers = val8;
+        proto_tree_add_uint(fapi_sdk_msg_dsc,numFrequencyRasters, tvb, *plen,
             1, val8);
-        num_pcis = val8;
         *plen += 1;
 
-        for(j = 0; j < num_pcis; j++)
+        for(i = 0; i < num_freq_ratsers; i++)
         {
-            paramtree3 =
-                proto_tree_add_protocol_format(Frequncy_Raster_Ind_tlv_tree,
-                proto_fapi_sdk, tvb, *plen, 1,"PCI Info[%d]",j);
+            paramtree2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc,
+                             proto_fapi_sdk, tvb, *plen, 1,
+                             "Frequency Raster Ind");
 
-            PCI_Info_tlv_tree = proto_item_add_subtree(paramtree3,
+            Frequncy_Raster_Ind_tlv_tree =
+                proto_item_add_subtree(paramtree2,
                 ett_fapi_sdk_msg_data_subtree1);
 
             val = sci_tvb_get_ntohs(tvb, *plen);
-            proto_tree_add_uint(PCI_Info_tlv_tree, pci, tvb, *plen, 2, val);
+            proto_tree_add_uint(Frequncy_Raster_Ind_tlv_tree, frequencyRaster,
+                tvb, *plen, 2, val);
             *plen += 2;
 
-            for (k = 0; k < 2; k++)
+            val8 = tvb_get_guint8(tvb, *plen);
+            proto_tree_add_uint(Frequncy_Raster_Ind_tlv_tree,numPCIs, tvb,
+                *plen, 1, val8);
+            num_pcis = val8;
+            *plen += 1;
+
+            for(j = 0; j < num_pcis; j++)
             {
-                ti = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
-                         proto_fapi_sdk, tvb, *plen, 1, "ssbBurstBitmap[%d]", k);
-                fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
-                                        ett_fapi_sdk_msg_data_subtree1);
-                uval32 = sci_tvb_get_ntohl(tvb, *plen);
-                proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
-                    tvb, *plen, 4, uval32);
+                paramtree3 =
+                    proto_tree_add_protocol_format(Frequncy_Raster_Ind_tlv_tree,
+                    proto_fapi_sdk, tvb, *plen, 1,"PCI Info[%d]",j);
+
+                PCI_Info_tlv_tree = proto_item_add_subtree(paramtree3,
+                    ett_fapi_sdk_msg_data_subtree1);
+
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(PCI_Info_tlv_tree, pci, tvb, *plen, 2,
+                    val);
+                *plen += 2;
+
+                for (k = 0; k < 2; k++)
+                {
+                    ti = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
+                             proto_fapi_sdk, tvb, *plen, 1,
+                             "ssbBurstBitmap[%d]", k);
+                    fapi_sdk_msg_dsc1 = proto_item_add_subtree(ti,
+                                            ett_fapi_sdk_msg_data_subtree1);
+                    uval32 = sci_tvb_get_ntohl(tvb, *plen);
+                    proto_tree_add_uint(fapi_sdk_msg_dsc1, ssbBurstBitmap,
+                        tvb, *plen, 4, uval32);
+                    *plen += 4;
+                }
+                val8 = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(PCI_Info_tlv_tree, ssbIndex, tvb, *plen,
+                    1, val8);
+                *plen += 1;
+
+                val8 = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(PCI_Info_tlv_tree,isMIBDetected, tvb,
+                    *plen, 1, val8);
+                *plen += 1;
+
+                paramtree4 = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
+                                 proto_fapi_sdk, tvb, *plen, 1,
+                                 "SS Measurements");
+                SSMeasurements_tlv_tree = proto_item_add_subtree(paramtree4,
+                                              ett_fapi_sdk_msg_data_subtree1);
+                val8 = tvb_get_guint8(tvb, *plen);
+                val16_modified = (val8 - 140);
+                proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen,
+                    1, val16_modified);
+                *plen += 1;
+
+                val8 = tvb_get_guint8(tvb, *plen);
+                valf = (float)val8/2 - 23;
+                proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb,
+                    *plen, 1, valf);
+                *plen += 1;
+
+                val8 = tvb_get_guint8(tvb, *plen);
+                valf = (float)val8/2 - 64;
+                proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb,
+                    *plen, 1, valf);
+                *plen += 1;
+
+                val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb,
+                    *plen, 4,val32);
                 *plen += 4;
+
+                val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+                proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb,
+                    *plen, 4,val32);
+                *plen += 4;
+
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity,
+                    tvb, *plen, 2, val);
+                *plen += 2;
+
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity,
+                    tvb, *plen, 2, val);
+                *plen += 2;
             }
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(PCI_Info_tlv_tree, ssbIndex, tvb, *plen, 1,
-                val8);
-            *plen += 1;
-
-            val8 = tvb_get_guint8(tvb, *plen);
-            proto_tree_add_uint(PCI_Info_tlv_tree,isMIBDetected, tvb, *plen,
-                1, val8);
-            *plen += 1;
-
-            paramtree4 = proto_tree_add_protocol_format(PCI_Info_tlv_tree,
-                             proto_fapi_sdk, tvb, *plen, 1,"SS Measurements");
-            SSMeasurements_tlv_tree = proto_item_add_subtree(paramtree4,
-                                          ett_fapi_sdk_msg_data_subtree1);
-            val8 = tvb_get_guint8(tvb, *plen);
-            val16_modified = (val8 - 140);
-            proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
-                val16_modified);
-            *plen += 1;
-
-            val8 = tvb_get_guint8(tvb, *plen);
-            valf = (float)val8/2 - 23;
-            proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
-                valf);
-            *plen += 1;
-
-            val8 = tvb_get_guint8(tvb, *plen);
-            valf = (float)val8/2 - 64;
-            proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
-                valf);
-            *plen += 1;
-
-            val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb,
-                *plen, 4,val32);
-            *plen += 4;
-
-            val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-            proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb,
-                *plen, 4,val32);
-            *plen += 4;
-
-            val = sci_tvb_get_ntohs(tvb, *plen);
-            proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity,
-                tvb, *plen, 2, val);
-            *plen += 2;
-
-            val = sci_tvb_get_ntohs(tvb, *plen);
-            proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity,
-                tvb, *plen, 2, val);
-            *plen += 2;
         }
     }
 }
+
 static void
 dissect_FAPI_NL_CLOCK_SYNC_STOP_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
@@ -11248,6 +11267,7 @@ proto_tree* tree, guint32* plen)
         }
     }
 }
+
 static void
 dissect_FAPI_NL_CLOCK_TRACK_UPDATE_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
@@ -11281,60 +11301,64 @@ proto_tree* tree, guint32* plen)
     proto_tree_add_uint(fapi_sdk_msg_dsc, errorCode, tvb, *plen, 2, val);
     *plen += 2;
 
-    uval32 = sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen, 4,
-        uval32);
-    *plen += 4;
+    if (val == MSG_OK)
+    {
+        uval32 = sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc, ssbSlotToPpsOffset, tvb, *plen,
+            4, uval32);
+        *plen += 4;
 
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(fapi_sdk_msg_dsc, sfnAtNextPps, tvb, *plen, 2, val);
-    *plen += 2;
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(fapi_sdk_msg_dsc, sfnAtNextPps, tvb, *plen, 2,
+            val);
+        *plen += 2;
 
-    ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk,
-              tvb, *plen, 1,"SS Measurements");
+        ti2 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc, proto_fapi_sdk,
+                  tvb, *plen, 1,"SS Measurements");
 
-    SSMeasurements_tlv_tree = proto_item_add_subtree(ti2,
-                                  ett_fapi_sdk_msg_data_subtree1);
+        SSMeasurements_tlv_tree = proto_item_add_subtree(ti2,
+                                      ett_fapi_sdk_msg_data_subtree1);
 
-    val8 = tvb_get_guint8(tvb, *plen);
-    val16_modified = (val8 - 140);
-    proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
-        val16_modified);
-    *plen += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        val16_modified = (val8 - 140);
+        proto_tree_add_int(SSMeasurements_tlv_tree, rsrp, tvb, *plen, 1,
+            val16_modified);
+        *plen += 1;
 
-    val8 = tvb_get_guint8(tvb, *plen);
-    valf = (float)val8/2 - 23;
-    proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
-        valf);
-    *plen += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        valf = (float)val8/2 - 23;
+        proto_tree_add_float(SSMeasurements_tlv_tree, rsrq, tvb, *plen, 1,
+            valf);
+        *plen += 1;
 
-    val8 = tvb_get_guint8(tvb, *plen);
-    valf = (float)val8/2 - 64;
-    proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
-        valf);
-    *plen += 1;
+        val8 = tvb_get_guint8(tvb, *plen);
+        valf = (float)val8/2 - 64;
+        proto_tree_add_float(SSMeasurements_tlv_tree, sinr, tvb, *plen, 1,
+            valf);
+        *plen += 1;
 
-    val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
-        4,val32);
-    *plen += 4;
+        val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_int(SSMeasurements_tlv_tree, timeoffset, tvb, *plen,
+            4,val32);
+        *plen += 4;
 
-    val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
-    proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb, *plen, 4,
-        val32);
-    *plen += 4;
+        val32 = (gint32)sci_tvb_get_ntohl(tvb, *plen);
+        proto_tree_add_int(SSMeasurements_tlv_tree, freqOffset, tvb, *plen,
+            4, val32);
+        *plen += 4;
 
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity, tvb, *plen,
-        2, val);
-    *plen += 2;
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(SSMeasurements_tlv_tree, timeUncertainity, tvb,
+            *plen, 2, val);
+        *plen += 2;
 
-    val = sci_tvb_get_ntohs(tvb, *plen);
-    proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity, tvb, *plen,
-        2, val);
-    *plen += 2;
-
+        val = sci_tvb_get_ntohs(tvb, *plen);
+        proto_tree_add_uint(SSMeasurements_tlv_tree, freqUncertainity, tvb,
+            *plen, 2, val);
+        *plen += 2;
+    }
 }
+
 static void
 dissect_FAPI_NL_CLOCK_TRACK_UPDATE_REQ(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
