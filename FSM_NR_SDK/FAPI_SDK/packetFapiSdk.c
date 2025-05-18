@@ -971,6 +971,11 @@ void proto_register_fapi_sdk(void)
         "fapi_sdk.msg_data.PNF_CONFIG.PNF_CAPABILITY_RSP_error_code",
         FT_UINT16, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &nl_handle,
+        { "handle",
+        "fapi_sdk.msg_data.NL_SYNC_RSP.handle",
+        FT_UINT32, BASE_HEX, NULL, 0x0,
+        NULL, HFILL } },
         { &ssbBurstBitmap,
         { "ssbBurstBitmap",
         "fapi_sdk.msg_data.NL_SYNC_RSP.ssbBurstBitmap",
@@ -11960,6 +11965,7 @@ static void
 dissect_NL_ASYNC_CELL_SEARCH_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32* plen)
 {
     guint8 val8;
+    guint32 val32;
     guint8 i;
     guint8 j;
     guint16 val;
@@ -11972,6 +11978,11 @@ dissect_NL_ASYNC_CELL_SEARCH_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* 
     proto_tree* pci_tlv_tree = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+
     val8 = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, ssPbchResourceMappingCase, tvb,
         *plen, 1,val8);
@@ -12053,6 +12064,11 @@ dissect_NL_ASYNC_CELL_SEARCH_RSP(tvbuff_t* tvb, packet_info* pinfo, proto_tree* 
     proto_tree* ss_measurements_tlv_tree = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+
     error_cod = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen,
         2, error_cod);
@@ -12167,6 +12183,11 @@ proto_tree* tree, guint32* plen)
     proto_tree* fapi_sdk_msg_dsc = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+
     val8 = tvb_get_guint8(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, ssPbchResourceMappingCase, tvb,
         *plen, 1, val8);
@@ -12216,6 +12237,11 @@ proto_tree* tree, guint32* plen)
     proto_item* ti2;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
     *plen += 2;
@@ -12303,6 +12329,7 @@ proto_tree* tree, guint32* plen)
 {
     guint8  val8,i,j;
     guint16 val;
+    guint32 val32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     guint8 num_pcis;
     guint8 num_freq_rasters;
@@ -12312,6 +12339,10 @@ proto_tree* tree, guint32* plen)
     proto_tree* PCI_tlv_tree = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, nlSfn, tvb, *plen, 2, val);
@@ -12405,6 +12436,10 @@ proto_tree* tree, guint32* plen)
     proto_tree* PCI_Info_tlv_tree = NULL;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, nlSfn, tvb, *plen, 2, val);
@@ -12549,6 +12584,10 @@ proto_tree* tree, guint32* plen)
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
 
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, nlSfn, tvb, *plen, 2, val);
     *plen += 2;
@@ -12630,6 +12669,10 @@ proto_tree* tree, guint32* plen)
     proto_item* ti2;
 
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, nlSfn, tvb, *plen, 2, val);
@@ -12713,8 +12756,13 @@ dissect_FAPI_NL_CLOCK_SYNC_STOP_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
 {
     guint16 val;
+    guint32 val32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
@@ -12726,8 +12774,13 @@ dissect_FAPI_NL_CLOCK_HOLDOVER_START_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
 {
     guint16 val;
+    guint32 val32;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
@@ -12739,12 +12792,57 @@ dissect_FAPI_NL_CLOCK_HOLDOVER_STOP_RESP(tvbuff_t* tvb, packet_info* pinfo,
 proto_tree* tree, guint32* plen)
 {
     guint16 val;
+    guint32 val32;
+
     proto_tree* fapi_sdk_msg_dsc = NULL;
     fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 
     val = sci_tvb_get_ntohs(tvb, *plen);
     proto_tree_add_uint(fapi_sdk_msg_dsc, config_resp_msg_ok, tvb, *plen, 2, val);
     *plen += 2;
+}
+
+static void
+dissect_FAPI_NL_CLOCK_HOLDOVER_START_REQ(tvbuff_t* tvb, packet_info* pinfo,
+    proto_tree* tree, guint32* plen)
+{
+    guint32 val32;
+    proto_tree* fapi_sdk_msg_dsc = NULL;
+    fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+}
+
+static void
+dissect_FAPI_NL_CLOCK_HOLDOVER_STOP_REQ(tvbuff_t* tvb, packet_info* pinfo,
+    proto_tree* tree, guint32* plen)
+{
+    guint32 val32;
+    proto_tree* fapi_sdk_msg_dsc = NULL;
+    fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
+}
+
+static void
+dissect_FAPI_NL_CLOCK_SYNC_STOP_REQ(tvbuff_t* tvb, packet_info* pinfo,
+    proto_tree* tree, guint32* plen)
+{
+    guint32 val32;
+    proto_tree* fapi_sdk_msg_dsc = NULL;
+    fapi_sdk_msg_dsc = proto_item_add_subtree(tree, ett_fapi_sdk_msg_header);
+
+    val32 = sci_tvb_get_ntohl(tvb, *plen);
+    proto_tree_add_uint(fapi_sdk_msg_dsc, nl_handle, tvb, *plen, 4, val32);
+    *plen += 4;
 }
 
 static void
@@ -13043,10 +13141,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
         }
         break;
         case FAPI_NL_CLOCK_HOLDOVER_START_REQ:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                  *plen, -1, "Message Data (%s)",
-                  val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_HOLDOVER_START_REQ");
+        for(i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_HOLDOVER_START_REQ(tvb, pinfo, ti, plen);
+        }
         break;
         case FAPI_NL_CLOCK_HOLDOVER_START_RESP:
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_HOLDOVER_START_RESP");
@@ -13059,10 +13161,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
         }
         break;
         case FAPI_NL_CLOCK_HOLDOVER_STOP_REQ:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                 *plen, -1, "Message Data (%s)",
-                  val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_HOLDOVER_STOP_REQ");
+        for (i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_HOLDOVER_STOP_REQ(tvb, pinfo, ti, plen);
+        }
         break;
         case FAPI_NL_CLOCK_HOLDOVER_STOP_RESP:
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_HOLDOVER_STOP_RESP");
@@ -13075,10 +13181,14 @@ dissect_fapi_msg_data(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, int m
         }
         break;
         case FAPI_NL_CLOCK_SYNC_STOP_REQ:
-        ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
-                  *plen, -1, "Message Data (%s)",
-                   val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_SYNC_STOP_REQ");
+        for (i = 0; i < Num_phy; i++)
+        {
+            ti = proto_tree_add_protocol_format(tree, proto_fapi_sdk, tvb,
+                     *plen, -1, "Message Data (%s)",
+                     val_to_str(msg_type, fapi_msg_header_string, "Unknown"));
+            dissect_FAPI_NL_CLOCK_SYNC_STOP_REQ(tvb, pinfo, ti, plen);
+        }
         break;
         case FAPI_NL_CLOCK_SYNC_STOP_RESP:
         col_add_str(pinfo->cinfo, COL_INFO, "NL_CLOCK_SYNC_STOP_RESP");

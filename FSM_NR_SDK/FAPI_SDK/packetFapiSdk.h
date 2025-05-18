@@ -3107,6 +3107,7 @@ static gint  numFrequencyRasters_req=-1;
 static gint  frequencyRaster_req=-1;
 static gint  numPcis_req=-1;
 static gint  pci_req=-1;
+static gint  nl_handle=-1;
 
 /* For NL ASYNC CELL SEARCH RSP */
 static gint numFrequencyRasters=-1;
