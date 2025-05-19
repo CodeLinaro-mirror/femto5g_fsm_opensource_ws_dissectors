@@ -2869,6 +2869,7 @@ static gint freqOffset=-1;
 static gint timeUncertainity=-1;
 static gint freqUncertainity=-1;
 static gint isMIBDetected=-1;
+static gint nl_handle=-1;
 /* For NL (Network Listen) */
 /* For NL ASYNC TLV in PNF Capability */
 static gint  nl_async_tag=-1;
