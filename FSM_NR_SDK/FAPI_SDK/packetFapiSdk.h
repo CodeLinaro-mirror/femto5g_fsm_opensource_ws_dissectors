@@ -57,13 +57,14 @@ pdu_lengths_t   ul_pdu_lengths[MAX_UL_IND_PDUS];
 
 #define LEFT_SHIFT_1_BY(x)        (1 << (x))
 
-#define RSSI_RANGE                128
-#define TDD_UL_DL_CONFIG          0x0060
-#define NTA_OFFSET_CONFIG         0x0070
-#define NUM_RB_BITMAP             36
-#define NI_PHY_CAPABILITY         0x0002
-#define NI_START_VALUE            130
-#define UNALLOCATED_RB_NI_VAL     255
+#define RSSI_RANGE                     128
+#define TDD_UL_DL_CONFIG               0x0060
+#define NTA_OFFSET_CONFIG              0x0070
+#define NUM_RB_BITMAP                  36
+#define NI_PHY_CAPABILITY              0x0002
+#define NI_START_VALUE                 130
+#define UNALLOCATED_RB_NI_VAL          255
+#define FAPI_E_PRACH_CONFIG_EXTENSION  0x0090
 
 /*********************************
     *  MAC-PHY Interface message
@@ -2804,6 +2805,11 @@ static gint pullIndCarrid=-1;
 static gint pullIndPortid=-1;
 static gint pullIndPayload=-1;
 static gint pullIndCapType=-1;
+static gint PrachConfigExttag=-1;
+static gint PrachConfigExtlength=-1;
+static gint prachRangeExtensionMode=-1;
+static gint reserved1=-1;
+static gint reserved2=-1;
 
 static gint hf_fapi_sdk_msg_header_sf_sfn = -1;
 static gint hf_fapi_sdk_msg_header_sfn = -1;

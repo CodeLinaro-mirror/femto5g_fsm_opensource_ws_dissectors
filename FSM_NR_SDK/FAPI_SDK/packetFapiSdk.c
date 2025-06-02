@@ -1252,6 +1252,25 @@ void proto_register_fapi_sdk(void)
         { "nTimingAdvanceOffset", "fapi_sdk.msg_data.PNF_CONFIG_REQ.nTimingAdvanceOffset",
         FT_UINT8, BASE_DEC, NULL, 0x0,
         NULL, HFILL } },
+        { &PrachConfigExttag,
+        { "tag", "fapi_sdk.msg_data.PNF_CONFIG_REQ.PrachConfigExttag",
+        FT_UINT16, BASE_HEX_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &PrachConfigExtlength,
+        { "length", "fapi_sdk.msg_data.PNF_CONFIG_REQ.PrachConfigExtlength",
+        FT_UINT16, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &prachRangeExtensionMode,
+        { "prachRangeExtensionMode", "fapi_sdk.msg_data.PNF_CONFIG_REQ.prachRangeExtensionMode",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &reserved1,
+        { "reserved1", "fapi_sdk.msg_data.PNF_CONFIG_REQ.reserved1",
+        FT_UINT8, BASE_DEC, NULL, 0x0,
+        NULL, HFILL } },
+        { &reserved2,
+        { "reserved2", "fapi_sdk.msg_data.PNF_CONFIG.reserved2",
+        FT_UINT16, BASE_DEC, NULL, 0x0,NULL, HFILL } },
         { &TddCfgtag,
         { "TddCfgtag", "fapi_sdk.msg_data.PNF_CONFIG_REQ.TddCfgtag",
         FT_UINT16, BASE_DEC, NULL, 0x0,
@@ -10430,6 +10449,7 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
     proto_item* paramtree7;
     proto_item* paramtree8;
     proto_item* paramtree9;
+    proto_item* prach_config_ext_tree;
     proto_tree* fapi_sdk_msg_dsc = NULL;
     proto_tree* fapi_sdk_msg_dsc_carriera = NULL;
     proto_tree* fapi_sdk_msg_dsc1 = NULL;
@@ -10446,6 +10466,7 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
     proto_tree* fapi_sdk_msg_dsc12 = NULL;
     proto_tree* fapi_sdk_msg_dsc13 = NULL;
     proto_tree* fapi_sdk_msg_dsc14 = NULL;
+    proto_tree* fapi_sdk_msg_dsc18 = NULL;
     proto_tree* fapi_sdk_msg_pdu_dsc1 = NULL;
     proto_tree* fapi_sdk_msg_pdu_dsc2 = NULL;
     proto_tree* fapi_sdk_msg_pdu_dsc3 = NULL;
@@ -10767,6 +10788,40 @@ dissect_CONFIG_REQ(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
                 val8 = tvb_get_guint8(tvb, *plen);
                 proto_tree_add_uint(fapi_sdk_msg_dsc14, nTimingAdvanceOffset, tvb, *plen, 1, val8);
                 *plen += 1;
+            }
+        }
+        data_remaining = tvb_length_remaining(tvb, *plen);
+        if(data_remaining > 0)
+        {
+            val = sci_tvb_get_ntohs(tvb, *plen);
+            if (val == FAPI_E_PRACH_CONFIG_EXTENSION)
+            {
+                prach_config_ext_tree =
+                    proto_tree_add_protocol_format(fapi_sdk_msg_dsc1,
+                    proto_fapi_sdk, tvb, *plen, 5, "PRACH CONFIG EXT");
+                fapi_sdk_msg_dsc18 =
+                    proto_item_add_subtree(prach_config_ext_tree,
+                    ett_fapi_sdk_msg_data_subtree1);
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc18, PrachConfigExttag,
+                    tvb, *plen, 2, val);
+                *plen += 2;
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc18, PrachConfigExtlength,
+                    tvb, *plen, 2, val);
+                *plen += 2;
+                val8 = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc18,
+                    prachRangeExtensionMode, tvb, *plen, 1, val8);
+                *plen += 1;
+                val8 = tvb_get_guint8(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc18, reserved1, tvb,
+                    *plen, 1, val8);
+                *plen += 1;
+                val = sci_tvb_get_ntohs(tvb, *plen);
+                proto_tree_add_uint(fapi_sdk_msg_dsc18, reserved2, tvb, *plen,
+                    2, val);
+                *plen += 2;
             }
         }
     }
