@@ -216,6 +216,7 @@ typedef enum
     MSG_NL_ON_RX_SLOT           = 16,
     MSG_NL_TLV_INVALID          = 17,
     MSG_NL_EARLY_EXIT           = 18,
+    MSG_DPD_NL_WP_DROP          = 19,
 // vendor specific error types will start at an offset of 200
     GLOB_PARAM_ERR              = 200, // vendor specific error type, for global params in a FAPI message.
     N_PDU_LIMIT_SURPASSED       = 201, // vendor specific error type, PHY number of PDUs limitation was surpassed.
@@ -1040,6 +1041,7 @@ static const value_string msg_error_codes_string[] = {
     {MSG_NL_ON_RX_SLOT  , "MSG_NL_ON_RX_SLOT"},
     {MSG_NL_TLV_INVALID , "MSG_NL_TLV_INVALID"},
     {MSG_NL_EARLY_EXIT  , "MSG_NL_EARLY_EXIT"},
+    {MSG_DPD_NL_WP_DROP  , "MSG_DPD_NL_WP_DROP"},
     // vendor specific error types will start at an offset of 200
     {GLOB_PARAM_ERR     , "GLOB_PARAM_ERR"},
     {N_PDU_LIMIT_SURPASSED, "N_PDU_LIMIT_SURPASSED"},
