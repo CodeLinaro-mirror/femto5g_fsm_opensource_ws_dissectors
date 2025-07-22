@@ -8848,7 +8848,7 @@ dissect_FAPI_PDCCH(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, guint32*
         proto_tree_add_uint(fapi_sdk_msg_dsc2, coresetPduIndex, tvb, *plen, 1, val8);
         *plen += 1;
     }
-    paramtree5 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 6,
+    paramtree5 = proto_tree_add_protocol_format(fapi_sdk_msg_dsc2, proto_fapi_sdk, tvb, *plen, 5,
     "BWP");
     fapi_sdk_msg_dsc15 = proto_item_add_subtree(paramtree5, ett_fapi_sdk_msg_data_subtree1);
     val = sci_tvb_get_ntohs(tvb, *plen);

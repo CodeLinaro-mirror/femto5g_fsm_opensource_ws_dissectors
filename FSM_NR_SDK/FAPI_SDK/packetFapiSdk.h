@@ -1081,6 +1081,8 @@ static const value_string FAPI_E_ERROR_CODEs[] = {
     {7      , "FAPI_E_MSG_UL_DCI_ERR"},
     {8      , "FAPI_E_MSG_TX_ERR"},
     {10     , "FAPI_E_MSG_DPD_TX_WP_DROP"},
+    {13     , "FAPI_E_MSG_TX_ON_NL_SLOT"},
+    {14     , "FAPI_E_MSG_RX_ON_NL_SLOT"},
     { 0     , NULL }
 };
 /* FAPI Sub Error Codes */
